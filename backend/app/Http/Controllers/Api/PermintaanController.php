@@ -131,17 +131,7 @@ class PermintaanController extends Controller
             ]);
             $p->save();
 
-            if ($request->hasFile('lampiran')) {
-                $file = $request->file('lampiran');
-
-                Lampiran::create([
-                    'permintaan_id' => $p->id,
-                    'nama_file' => $file->getClientOriginalName(),
-                    'path' => $file->store('lampiran', 'public'),
-                    'ukuran' => $file->getSize(),
-                    'tipe' => $file->getMimeType(),
-                ]);
-            }
+            $this->simpanLampiran($request, $p);
 
             RiwayatStatus::create([
                 'permintaan_id' => $p->id,
@@ -161,6 +151,90 @@ class PermintaanController extends Controller
             null,
             201
         );
+    }
+
+    /**
+     * PUT /api/permintaan/{id} — koreksi isi permintaan oleh operator pemilik
+     * selama masih berstatus Diajukan (policy yang sama dengan web).
+     */
+    public function update(Request $request, int $id)
+    {
+        $permintaan = Permintaan::find($id);
+
+        if (! $permintaan) {
+            return ApiResponse::error('Data permintaan tidak ditemukan.', 404);
+        }
+
+        if (! $request->user()->can('update', $permintaan)) {
+            return ApiResponse::error('Anda tidak berhak mengubah permintaan ini.', 403);
+        }
+
+        $validator = Validator($request->all(), [
+            'judul' => ['required', 'string', 'max:150'],
+            'jenis' => ['required', 'in:'.implode(',', Konstanta::JENIS)],
+            'deskripsi' => ['required', 'string', 'min:10', 'max:5000'],
+            'target_tanggal' => ['required', 'date', 'after_or_equal:today'],
+            'lampiran' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
+        ], [], [
+            'judul' => 'Judul',
+            'jenis' => 'Jenis',
+            'deskripsi' => 'Deskripsi',
+            'target_tanggal' => 'Target waktu',
+            'lampiran' => 'Lampiran',
+        ]);
+
+        if ($validator->fails()) {
+            return ApiResponse::error('Validasi input gagal.', 422, $validator->errors()->toArray());
+        }
+
+        DB::transaction(function () use ($validator, $request, $permintaan) {
+            $data = $validator->validated();
+            unset($data['lampiran']);
+            $permintaan->update($data);
+            $this->simpanLampiran($request, $permintaan);
+        });
+
+        $permintaan->load(['perangkatDaerah', 'pemohon', 'developer', 'riwayat', 'lampiran']);
+
+        return ApiResponse::success($permintaan->toApiArray(true), 'Permintaan berhasil diperbarui.');
+    }
+
+    /**
+     * DELETE /api/permintaan/{id} — hapus oleh operator pemilik
+     * selama masih berstatus Diajukan (policy yang sama dengan web).
+     */
+    public function destroy(Request $request, int $id)
+    {
+        $permintaan = Permintaan::find($id);
+
+        if (! $permintaan) {
+            return ApiResponse::error('Data permintaan tidak ditemukan.', 404);
+        }
+
+        if (! $request->user()->can('delete', $permintaan)) {
+            return ApiResponse::error('Anda tidak berhak menghapus permintaan ini.', 403);
+        }
+
+        $permintaan->delete();
+
+        return ApiResponse::success(null, 'Permintaan berhasil dihapus.');
+    }
+
+    private function simpanLampiran(Request $request, Permintaan $p): void
+    {
+        if (! $request->hasFile('lampiran')) {
+            return;
+        }
+
+        $file = $request->file('lampiran');
+
+        Lampiran::create([
+            'permintaan_id' => $p->id,
+            'nama_file' => $file->getClientOriginalName(),
+            'path' => $file->store('lampiran', 'public'),
+            'ukuran' => $file->getSize(),
+            'tipe' => $file->getMimeType(),
+        ]);
     }
 
     /**

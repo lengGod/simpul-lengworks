@@ -132,4 +132,44 @@ class AlurPermintaanTest extends TestCase
             ->getJson('/api/developers')
             ->assertForbidden();
     }
+
+    public function test_operator_dapat_mengoreksi_dan_menghapus_miliknya_saat_diajukan(): void
+    {
+        $operator = User::where('username', 'operator.dinas')->firstOrFail();
+        $miliknya = Permintaan::where('pemohon_id', $operator->id)
+            ->where('status', 'diajukan')
+            ->firstOrFail();
+        $token = $operator->createToken('test')->plainTextToken;
+
+        $this->withToken($token)->putJson('/api/permintaan/'.$miliknya->id, [
+            'judul' => 'Judul hasil koreksi',
+            'jenis' => 'perbaikan_bug',
+            'deskripsi' => 'Deskripsi hasil koreksi melalui API mobile.',
+            'target_tanggal' => now()->addMonths(2)->toDateString(),
+        ])->assertOk()
+            ->assertJsonPath('data.judul', 'Judul hasil koreksi');
+
+        $this->withToken($token)
+            ->deleteJson('/api/permintaan/'.$miliknya->id)
+            ->assertOk();
+
+        $this->assertDatabaseMissing('permintaan', ['id' => $miliknya->id]);
+    }
+
+    public function test_operator_tidak_dapat_mengubah_permintaan_orang_lain(): void
+    {
+        $operatorKecamatan = User::where('username', 'operator.kecamatan')->firstOrFail();
+        $milikDinas = Permintaan::where('pemohon_id', User::where('username', 'operator.dinas')->firstOrFail()->id)
+            ->where('status', 'diajukan')
+            ->firstOrFail();
+
+        $this->withToken($operatorKecamatan->createToken('test')->plainTextToken)
+            ->putJson('/api/permintaan/'.$milikDinas->id, [
+                'judul' => 'Judul coba ubah orang lain',
+                'jenis' => 'aplikasi_baru',
+                'deskripsi' => 'Deskripsi uji penolakan akses koreksi.',
+                'target_tanggal' => now()->addMonth()->toDateString(),
+            ])
+            ->assertForbidden();
+    }
 }

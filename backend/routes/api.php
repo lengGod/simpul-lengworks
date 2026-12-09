@@ -18,5 +18,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Endpoint tambahan (nilai tambah)
     Route::post('/permintaan', [PermintaanController::class, 'store']);
+    Route::put('/permintaan/{id}', [PermintaanController::class, 'update'])->whereNumber('id');
+    Route::delete('/permintaan/{id}', [PermintaanController::class, 'destroy'])->whereNumber('id');
     Route::post('/permintaan/{id}/status', [PermintaanController::class, 'ubahStatus'])->whereNumber('id');
 });

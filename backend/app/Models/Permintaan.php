@@ -92,6 +92,7 @@ class Permintaan extends Model
             $data += [
                 'deskripsi' => $this->deskripsi,
                 'pemohon' => $this->pemohon?->name,
+                'pemohon_id' => $this->pemohon_id,
                 'developer' => $this->developer?->name,
                 'developer_id' => $this->developer_id,
                 'perangkat_daerah_id' => $this->perangkat_daerah_id,

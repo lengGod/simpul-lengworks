@@ -156,7 +156,11 @@ Pengguna tetap bisa memilih 5/25/50 lewat menu di bawah tabel; API menerima
 parameter yang sama (`per_page`, `page`). Saat tabel memuat data, overlay
 "Memuat data..." dengan lingkaran berputar tampil di dalam container tabel
 (`.table-wrap`), digerakkan event `processing.dt` DataTables; indikator
-memuat bawaan DataTables dimatikan agar tidak dobel. Area isi tabel dibuat scroll sendiri
+memuat bawaan DataTables dimatikan agar tidak dobel. Overlay dicari ulang
+dari elemen tabel setiap gambar ulang karena DataTables mengganti elemen
+pembungkusnya. Prefetch Turbo dimatikan (`turbo-prefetch=false`) karena di
+server pengembangan satu-utas puluhan prefetch latar belakang terlihat
+seperti aplikasi terus-menerus fetch dan menunda navigasi yang sebenarnya. Area isi tabel dibuat scroll sendiri
 (`.table-scroll`, header `sticky`) supaya saat data digeser, filter dan
 pagination di luar tabel tetap diam. Catatan bug: CSS bawaan DataTables
 memberi `position: relative` pada kolom yang bisa diurutkan sehingga sticky

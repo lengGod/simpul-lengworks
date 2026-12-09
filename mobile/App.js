@@ -60,7 +60,7 @@ function TabBarGelembung({ state, navigation }) {
 
   return (
     <View
-      style={[styles.tabBar, { paddingBottom: insets.bottom + 8 }]}
+      style={[styles.tabBar, { paddingBottom: 10, marginBottom: Math.max(12, insets.bottom + 10) }]}
       onLayout={(e) => {
         const w = e.nativeEvent.layout.width;
         if (!sudahLayout.current) {
@@ -71,7 +71,6 @@ function TabBarGelembung({ state, navigation }) {
         setLebar(w);
       }}
     >
-      <View style={styles.garisAtas} />
       <Animated.View style={[styles.gelembung, { transform: [{ translateX: posisi }] }]}>
         <Ionicons name={IKON_TAB[ruteAktif.name].aktif} size={26} color="#FFFFFF" />
       </Animated.View>
@@ -160,18 +159,24 @@ export default function App() {
 
 const styles = StyleSheet.create({
   muat: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F7F4EC' },
+  // Container navigasi melayang (floating pill): terpisah dari tepi
+  // layar dengan sudut membulat penuh, border tema, dan bayangan.
   tabBar: {
     backgroundColor: '#FFFEFB',
-    paddingTop: 22,
+    marginHorizontal: 18,
+    borderWidth: 1.5,
+    borderColor: '#173A34',
+    borderRadius: 34,
+    paddingTop: 18,
+    elevation: 8,
+    shadowColor: '#173A34',
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
   },
-  // Garis atas container utuh membentang penuh; gelembung yang menonjol
-  // di atasnya menutupinya tepat di titik gelembung berada, sehingga
-  // garis terlihat menyambung menyentuh kedua sisi gelembung dan
-  // "celahnya" ikut berpindah mengikuti gelembung.
-  garisAtas: { position: 'absolute', top: 0, left: 0, right: 0, height: 1.5, backgroundColor: '#173A34' },
   gelembung: {
     position: 'absolute',
-    top: -16,
+    top: -20,
     left: 0,
     width: 56,
     height: 56,

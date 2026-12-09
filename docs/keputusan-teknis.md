@@ -13,6 +13,7 @@ dijelaskan ulang tanpa melihat kode. Baca ini sebelum sesi uji 11 Desember.
 | Satu `PermintaanService` untuk semua perubahan status | Web dan API memakai aturan yang sama. Kalau aturan diubah, cukup satu tempat. |
 | `PermintaanPolicy` + middleware `role` | Hak akses ditegakkan di backend, bukan hanya menyembunyikan tombol (sesuai Bagian 3.1). |
 | Tabel tanpa akhiran jamak | Eloquent akan mengira `perangkat_daerah` → `perangkat_daerahs`. Setiap model memakai `$table` eksplisit. |
+| MySQL/MariaDB sejak awal | Sesuai Bagian 5.3. Migrasi dan indeks diuji langsung di MariaDB 11.8 lokal, bukan hanya SQLite. |
 | `expo-secure-store` untuk token | Token tidak disimpan sebagai teks biasa di AsyncStorage (Bagian 4.3). |
 | Alamat API di `mobile/config.js` | Panitia tinggal mengubah satu baris; tidak perlu membuka tiap layar. |
 | Status disimpan huruf kecil (`diajukan`) | Contoh respons di dokumen memakai huruf kecil. Label di UI tetap "Diajukan". |

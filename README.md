@@ -107,8 +107,8 @@ Buka `http://localhost:8000`. Halaman login akan muncul.
 
 > **Catatan lingkungan uji:** di komputer pengembangan yang hanya punya PHP 8.5,
 > `php artisan serve` bisa gagal karena modul curl. Alternatif yang terbukti jalan:
-> `php -S 127.0.0.1:8000 -t public`. Panitia memakai PHP 8.2/8.3 di Ubuntu, jadi
-> perintah `php artisan serve` tetap disarankan di README ini.
+> `php -S 127.0.0.1:8000 -t public`. Database lokal sudah disiapkan dengan MySQL
+> (MariaDB) yang sama seperti lingkungan panitia.
 
 ### Instalasi mobile
 

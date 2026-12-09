@@ -4,7 +4,7 @@ Prototipe tugas seleksi **Tenaga Ahli Full Stack Developer (Web & Mobile Applica
 Dinas Komunikasi dan Informatika Kabupaten Lampung Utara 2026.
 
 - **Nama peserta:** _(isi nama Anda)_
-- **Backend:** Laravel 12 (PHP 8.2+, di lingkungan pengembangan PHP 8.5)
+- **Backend:** Laravel 12 (PHP 8.2+, di lingkungan pengembangan PHP 8.3)
 - **Frontend web:** Blade + Bootstrap 5 + DataTables (CDN)
 - **Database:** MySQL 8 / MariaDB 10.6+ (SQLite dipakai untuk uji lokal)
 - **API:** Laravel Sanctum (Bearer token)
@@ -105,10 +105,10 @@ php artisan serve --host=0.0.0.0 --port=8000
 
 Buka `http://localhost:8000`. Halaman login akan muncul.
 
-> **Catatan lingkungan uji:** di komputer pengembangan yang hanya punya PHP 8.5,
-> `php artisan serve` bisa gagal karena modul curl. Alternatif yang terbukti jalan:
-> `php -S 127.0.0.1:8000 -t public`. Database lokal sudah disiapkan dengan MySQL
-> (MariaDB) yang sama seperti lingkungan panitia.
+> **Catatan lingkungan uji:** gunakan PHP 8.2–8.3 agar `php artisan serve` berjalan
+> normal. Bila terpaksa memakai PHP 8.5 yang mengalami kendala modul curl,
+> alternatifnya adalah `php -S 0.0.0.0:8000 -t public`. Database lokal memakai
+> MySQL 8.0 yang sama seperti lingkungan panitia.
 
 ### Instalasi mobile
 

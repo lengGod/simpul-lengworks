@@ -51,7 +51,7 @@
             </svg>
             <div>
                 <div class="brand-name">Simpul</div>
-                <div class="brand-sub">Diskominfo Kabupaten Contoh</div>
+                <div class="brand-sub">Diskominfo</div>
             </div>
         </a>
 
@@ -117,8 +117,7 @@
             </div>
         </div>
         <div class="footer-copy">
-            Dinas Komunikasi dan Informatika Kabupaten Lampung Utara<br>
-            Tugas Seleksi Full Stack Developer 2026 · &copy; {{ now()->year }}
+            &copy; {{ now()->year }} Galang Samudro
         </div>
     </div>
 </footer>

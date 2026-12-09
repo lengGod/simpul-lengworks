@@ -48,7 +48,9 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
     z-index: 1030;
     background: var(--ink);
     color: #eaf0ed;
-    box-shadow: 0 2px 14px rgba(23, 58, 52, .18);
+    /* Tanpa bayangan: bayangan lama tampil sebagai garis tipis
+       yang menggantung saat konten digulir di bawah topbar. */
+    box-shadow: none;
 }
 .topbar-inner {
     display: flex;
@@ -781,8 +783,19 @@ body { overflow-x: clip; }
         margin: 0 0 10px;
     }
 
-    .app-footer { padding: 16px 18px; }
-    .app-footer-inner { justify-content: center; text-align: center; }
+    /* Footer mobile tersusun vertikal di tengah: ikon di atas,
+       nama, deskripsi, lalu copyright — tidak ada ikon yatim di kiri. */
+    .app-footer { padding: 20px 18px 22px; }
+    .app-footer-inner {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-align: center;
+    }
+    .footer-brand { flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+    .footer-brand .brand-name { font-size: 17px; }
+    .footer-desc { max-width: 300px; }
     .footer-copy { text-align: center; }
 }
 

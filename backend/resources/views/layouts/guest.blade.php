@@ -53,7 +53,7 @@
             </svg>
             <div>
                 <div class="brand-name">Simpul</div>
-                <div class="brand-sub">Diskominfo Kabupaten Contoh</div>
+                <div class="brand-sub">Diskominfo</div>
             </div>
         </div>
 

@@ -14,7 +14,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { api } from '../services/api';
-import { flashBerhasil, flashGagal, flashPeringatan } from '../utils/flash';
+import { flashGagal, flashPeringatan } from '../utils/flash';
+import ModalKonfirmasi from '../components/ModalKonfirmasi';
 
 const OPSI_JENIS = [
   {
@@ -79,6 +80,7 @@ export default function AjukanScreen({ navigation, route }) {
   const [lampiran, setLampiran] = useState(null);
   const [loading, setLoading] = useState(false);
   const [memuatAwal, setMemuatAwal] = useState(modeEdit);
+  const [modalSukses, setModalSukses] = useState(null);
 
   useEffect(() => {
     if (!modeEdit) return;
@@ -143,21 +145,49 @@ export default function AjukanScreen({ navigation, route }) {
 
       if (modeEdit) {
         await api.ubah(editId, dataKirim, lampiran);
-        flashBerhasil('Permintaan berhasil diperbarui.');
-        navigation.goBack();
+        setModalSukses({ mode: 'edit', id: editId, pesan: 'Permintaan berhasil diperbarui.' });
         return;
       }
 
       const hasil = await api.buat(dataKirim, lampiran);
-      flashBerhasil(`Permintaan berhasil diajukan dengan nomor ${hasil.data.nomor}.`);
-      setJudul('');
-      setDeskripsi('');
-      setTarget('');
-      setLampiran(null);
+      setModalSukses({
+        mode: 'buat',
+        id: hasil.data.id,
+        pesan: `Permintaan berhasil diajukan dengan nomor ${hasil.data.nomor}.`,
+      });
     } catch (error) {
       flashGagal('Gagal', error.detail || error.message);
     } finally {
       setLoading(false);
+    }
+  }
+
+  function bersihForm() {
+    setJudul('');
+    setDeskripsi('');
+    setTarget('');
+    setLampiran(null);
+  }
+
+  function tutupModalSukses() {
+    const mode = modalSukses?.mode;
+    setModalSukses(null);
+    if (mode === 'edit') {
+      navigation.goBack();
+    } else {
+      bersihForm();
+    }
+  }
+
+  function lihatDetailModal() {
+    const data = modalSukses;
+    if (!data) return;
+    setModalSukses(null);
+    if (data.mode === 'edit') {
+      navigation.goBack();
+    } else {
+      bersihForm();
+      navigation.navigate('Detail', { id: data.id });
     }
   }
 
@@ -281,6 +311,21 @@ export default function AjukanScreen({ navigation, route }) {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <ModalKonfirmasi
+        visible={!!modalSukses}
+        onBatal={tutupModalSukses}
+        onYa={lihatDetailModal}
+        judul="Berhasil"
+        sub="Permintaan tersimpan."
+        isi={modalSukses?.pesan}
+        ikon="checkmark-circle-outline"
+        labelBatal="Tutup"
+        labelYa="Lihat detail"
+        warnaYa="#173A34"
+        warnaIkon="#2F5D3C"
+        latarIkon="#D2EAD9"
+      />
     </KeyboardAvoidingView>
   );
 }

@@ -6,6 +6,7 @@ import {
   ImageBackground,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -46,8 +47,17 @@ export default function LoginScreen() {
   return (
     <ImageBackground source={require('../assets/login-bg.png')} style={styles.latar} resizeMode="cover">
     <KeyboardAvoidingView
-      style={[styles.layar, { paddingTop: insets.top }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={styles.layar}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+    <ScrollView
+      contentContainerStyle={[
+        styles.isi,
+        { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 20 },
+      ]}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets={true}
+      showsVerticalScrollIndicator={false}
     >
       <View style={styles.brand}>
         <Image source={require('../assets/icon.png')} style={styles.logoAplikasi} />
@@ -95,6 +105,7 @@ export default function LoginScreen() {
 
         <Text style={styles.kaki}>Akun uji: admin / Admin#2026{'\n'}dev1 / Dev#2026 · operator.dinas / Operator#2026</Text>
       </View>
+    </ScrollView>
     </KeyboardAvoidingView>
     </ImageBackground>
   );
@@ -102,7 +113,11 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   latar: { flex: 1, backgroundColor: '#173A34' },
-  layar: { flex: 1, justifyContent: 'space-between', padding: 24, paddingTop: 70 },
+  layar: { flex: 1 },
+  // Bisa di-scroll: di layar tinggi/pixel tampil sama seperti sebelumnya
+  // (brand di atas, form di bawah), di layar pendek atau font sistem
+  // besar konten menggeser ke atas alih-alih saling menumpuk.
+  isi: { flexGrow: 1, justifyContent: 'space-between', padding: 24 },
   brand: { alignItems: 'center' },
   logoAplikasi: {
     width: 84,
@@ -131,6 +146,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 22,
     marginBottom: 20,
+    marginTop: 24,
   },
   judul: { fontSize: 26, fontWeight: '800', color: '#173A34' },
   petunjuk: { fontSize: 12, color: '#5F6D68', marginBottom: 20 },

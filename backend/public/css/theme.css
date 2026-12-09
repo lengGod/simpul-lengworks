@@ -185,6 +185,14 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
     overflow: hidden;
     z-index: 1080; /* di atas modal Bootstrap (1055) */
 }
+/* Area opsi dropdown bisa di-scroll sendiri (wheel & sentuh),
+   dengan batas tinggi wajar agar tidak menutupi layar. */
+.ts-dropdown-content {
+    max-height: min(240px, 42vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
 .ts-dropdown .option.active { background: #f8f3e7; }
 .ts-dropdown .option.selected { background: #e8f3ec; }
 .panel-dark .ts-dropdown { color: var(--ink-2); }

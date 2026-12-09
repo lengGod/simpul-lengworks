@@ -259,7 +259,10 @@
       // padanya dapat memicu error "not focusable" di browser.
       // Kewajiban isi tetap ditegakkan validasi server-side.
       el.removeAttribute('required');
-      el.tomselect = new TomSelect(el, {
+      var instanceTom = new TomSelect(el, {
+        // Dropdown ditempel ke <body> agar tidak terpotong oleh
+        // overflow modal; posisinya dihitung mengikuti select asalnya.
+        dropdownParent: 'body',
         placeholder: el.dataset.placeholder || 'Pilih...',
         searchField: ['text'],
         allowEmptyOption: true,
@@ -279,6 +282,38 @@
             return '<div class="not-loading">Tidak ada pilihan lain</div>';
           },
         },
+      });
+      el.tomselect = instanceTom;
+
+      // Bila dropdown meluap ke bawah viewport (mis. di dalam modal yang
+      // posisinya di bagian bawah layar), pindahkan ke atas field-nya
+      // agar semua opsi bisa terlihat dan di-scroll.
+      var sesuaikanPosisiDropdown = function () {
+        var dropdown = instanceTom.dropdown;
+        var content = dropdown.querySelector('.ts-dropdown-content');
+        var rect = dropdown.getBoundingClientRect();
+        if (!content || rect.height === 0 || rect.bottom <= window.innerHeight) return;
+
+        var controlRect = instanceTom.control.getBoundingClientRect();
+        var ruangBawah = window.innerHeight - controlRect.bottom - 8;
+        var ruangAtas = controlRect.top - 8;
+
+        if (ruangAtas > ruangBawah) {
+          content.style.maxHeight = Math.max(110, ruangAtas - 2) + 'px';
+          var tinggiBaru = dropdown.getBoundingClientRect().height;
+          dropdown.style.top = Math.max(8, controlRect.top - tinggiBaru - 6) + 'px';
+        } else {
+          content.style.maxHeight = Math.max(110, ruangBawah) + 'px';
+        }
+      };
+
+      // positionDropdown bawaan selalu menaruh dropdown di bawah field dan
+      // dipanggil ulang Tom Select setelah open selesai; karena itu
+      // penyesuaian dijalankan satu frame setelah open DAN sekali lagi
+      // setelah jeda singkat agar posisi akhir yang dikoreksi.
+      instanceTom.on('dropdown_open', function () {
+        requestAnimationFrame(sesuaikanPosisiDropdown);
+        setTimeout(sesuaikanPosisiDropdown, 150);
       });
     });
   }

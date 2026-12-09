@@ -404,8 +404,18 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
 .table-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
 .table-scroll::-webkit-scrollbar-thumb { background: #cfc7af; border-radius: 8px; }
 .table-scroll::-webkit-scrollbar-track { background: transparent; }
-.table-scroll thead th {
-    position: sticky;
+/* border-collapse dipisah agar sticky pada <th> stabil di semua browser. */
+.table-scroll table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+/* PERBAIKAN BUG: CSS DataTables memberi `position: relative` pada kolom
+   yang bisa diurutkan (.sorting/.sorting_asc/.sorting_desc) dengan
+   spesifisitas lebih tinggi dari `.table-scroll thead th`, sehingga hanya
+   kolom Jalur dan Aksi yang sticky. Selector di bawah menaikkan
+   spesifisitas DAN !important agar semua kolom header ikut sticky. */
+.table-scroll table.dataTable thead > tr > th {
+    position: sticky !important;
     top: 0;
     z-index: 3;
     background: #fffefb;
@@ -446,14 +456,23 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
 .dataTables_wrapper .dataTables_paginate {
     display: flex;
     align-items: center;
-    gap: 6px;
     padding-top: 0;
 }
-/* Bentuk pil sama seperti chip filter dan tombol pada tema aplikasi. */
-.dataTables_wrapper .dataTables_paginate .paginate_button {
+/* Markup pagination DataTables Bootstrap 5 adalah <ul class="pagination">
+   dengan <li class="page-item"> berisi <a class="page-link">. Karena itu
+   yang digayakan adalah .page-link-nya (bukan <li>-nya), dibentuk pil
+   sama seperti chip filter dan tombol pada tema aplikasi. */
+.dataTables_wrapper .dataTables_paginate .pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+.dataTables_wrapper .dataTables_paginate .page-item { margin: 0 !important; }
+.dataTables_wrapper .dataTables_paginate .page-link {
     min-width: 34px;
     height: 34px;
-    line-height: 32px;
+    line-height: 31px;
     padding: 0 12px !important;
     margin: 0 !important;
     border: 1.5px solid transparent !important;
@@ -466,25 +485,29 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
     cursor: pointer;
     transition: background .15s ease, border-color .15s ease;
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+.dataTables_wrapper .dataTables_paginate .page-link:hover {
     background: #efe9dc !important;
     border-color: #e0d7bf !important;
     color: var(--ink) !important;
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+.dataTables_wrapper .dataTables_paginate .page-link:focus {
+    box-shadow: 0 0 0 3px rgba(233, 162, 0, .35);
+    outline: none;
+}
+.dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
     background: var(--ink) !important;
     border-color: var(--ink) !important;
     color: #fff !important;
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+.dataTables_wrapper .dataTables_paginate .page-item.active .page-link:hover {
     background: var(--ink) !important;
     color: #fff !important;
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
-.dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover {
+.dataTables_wrapper .dataTables_paginate .page-item.disabled .page-link {
     opacity: .35;
     background: transparent !important;
     border-color: transparent !important;
+    color: var(--ink) !important;
     cursor: default;
 }
 .dataTables_wrapper .dataTables_paginate .ellipsis { padding: 0 2px; color: var(--muted); }

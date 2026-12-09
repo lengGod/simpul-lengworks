@@ -103,8 +103,8 @@
         </table>
     </div>
     <div class="table-footer">
-        <span>Menampilkan {{ $terbaru->count() }} dari {{ $total }} permintaan</span>
-        <span>Halaman 1 dari {{ max(1, ceil($total / 5)) }}</span>
+        <span>Menampilkan {{ $terbaru->count() }} permintaan terbaru dari {{ $total }} permintaan</span>
+        <span>Lihat halaman Permintaan untuk pencarian dan pagination lengkap</span>
     </div>
 </div>
 @endsection

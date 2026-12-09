@@ -15,16 +15,25 @@
   if (window.Swal) {
     window.Swal = window.Swal.mixin({
       customClass: {
+        container: 'simpul-backdrop',
         popup: 'simpul-popup',
         confirmButton: 'simpul-confirm',
         cancelButton: 'simpul-cancel',
       },
       buttonsStyling: false,
-      backdrop: 'rgba(23, 58, 52, 0.45)',
+      backdrop: true,
       confirmButtonText: 'OK',
       cancelButtonText: 'Batal',
     });
   }
+
+  // Ikon bawaan SweetAlert2 (lingkaran besar berwarna) diganti satu tanda
+  // di dalam lingkaran pastel kecil agar dialog terasa lebih ringan.
+  var IKON = {
+    success: '<span class="simpul-ico-ok">✓</span>',
+    warning: '<span class="simpul-ico-warn">!</span>',
+    error: '<span class="simpul-ico-err">×</span>',
+  };
 
   function tampilkanFlash() {
     var wadah = document.querySelector('.flash-payload');
@@ -42,7 +51,7 @@
     if (data.tipe === 'success') {
       window.Swal.fire({
         icon: 'success',
-        iconColor: '#2F5D3C',
+        iconHtml: IKON.success,
         title: 'Berhasil',
         text: data.pesan,
         timer: 3500,
@@ -51,14 +60,14 @@
     } else if (data.tipe === 'error') {
       window.Swal.fire({
         icon: 'warning',
-        iconColor: '#C98A00',
+        iconHtml: IKON.warning,
         title: 'Perhatian',
         text: data.pesan,
       });
     } else if (data.tipe === 'validasi' && Array.isArray(data.daftar) && data.daftar.length) {
       window.Swal.fire({
         icon: 'error',
-        iconColor: '#A43737',
+        iconHtml: IKON.error,
         title: 'Periksa kembali input Anda',
         html: '<ul><li>' + data.daftar.join('</li><li>') + '</li></ul>',
       });
@@ -94,8 +103,12 @@
         { data: 'aksi', orderable: false, searchable: false },
       ],
       order: [[0, 'desc']],
-      pageLength: 5,
-      dom: '<"table-responsive"t><"table-footer"ip>',
+      // Bawaan 10 data per halaman, sama dengan contoh `per_page` pada
+      // format respons Bagian 4.2 dokumen tugas. Pengguna tetap bisa
+      // memilih 5 / 25 / 50 lewat menu di bawah tabel.
+      pageLength: 10,
+      lengthMenu: [[5, 10, 25, 50], ['5', '10', '25', '50']],
+      dom: '<"table-responsive"t><"table-footer"ilp>',
       language: {
         url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/id.json',
         info: 'Menampilkan _START_–_END_ dari _TOTAL_ permintaan',
@@ -190,7 +203,7 @@
             var pesan = (hasil.j.errors ? Object.values(hasil.j.errors).flat().join('\n') : null)
               || hasil.j.message || 'Perubahan status gagal.';
             if (window.Swal) {
-              window.Swal.fire({ icon: 'error', iconColor: '#A43737', title: 'Tidak berhasil', text: pesan });
+              window.Swal.fire({ icon: 'error', iconHtml: IKON.error, title: 'Tidak berhasil', text: pesan });
             } else {
               window.alert(pesan);
             }
@@ -209,7 +222,7 @@
           if (window.Swal) {
             window.Swal.fire({
               icon: 'success',
-              iconColor: '#2F5D3C',
+              iconHtml: IKON.success,
               title: 'Berhasil',
               text: hasil.j.message,
               timer: 2200,
@@ -222,7 +235,7 @@
         })
         .catch(function () {
           if (window.Swal) {
-            window.Swal.fire({ icon: 'error', iconColor: '#A43737', title: 'Gagal terhubung', text: 'Tidak dapat terhubung ke server.' });
+            window.Swal.fire({ icon: 'error', iconHtml: IKON.error, title: 'Gagal terhubung', text: 'Tidak dapat terhubung ke server.' });
           } else {
             window.alert('Gagal terhubung ke server.');
           }
@@ -239,7 +252,7 @@
       if (window.Swal) {
         window.Swal.fire({
           icon: 'warning',
-          iconColor: '#C98A00',
+          iconHtml: IKON.warning,
           title: 'Hapus data ini?',
           text: 'Data yang dihapus tidak dapat dikembalikan.',
           showCancelButton: true,

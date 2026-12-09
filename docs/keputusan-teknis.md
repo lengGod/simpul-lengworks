@@ -177,7 +177,9 @@ tetap server-side karena volumenya bisa besar dan difilter di server.
 Form tambah/ubah kedua halaman master memakai satu modal yang dipakai ulang
 (isi form diambil dari atribut data tombol pemicu, tujuan & metode form
 dikirim sebagai input tersembunyi agar modal bisa dibuka kembali dengan
-benar setelah validasi gagal).
+benar setelah validasi gagal). Dropdown isian memakai Tom Select yang bisa
+dicari dan digayakan tema; instance-nya dihancurkan pada
+`turbo:before-cache` agar snapshot halaman Turbo tetap bersih.
 
 **Q: Kenapa handler JavaScript-nya memakai delegasi event?**
 A: Hotwire Turbo mengganti isi `<body>` setiap pindah halaman. Listener yang

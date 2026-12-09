@@ -291,6 +291,7 @@ Contoh respons galat 403:
 | Bootstrap Icons 1.11.3 | Ikon antarmuka web (navigasi, tombol, kartu status) | MIT |
 | @expo/vector-icons (Ionicons) | Ikon tabBar aplikasi mobile | MIT |
 | Hotwire Turbo 8.0.5 | Navigasi web tanpa reload; progress bar digayakan emas | MIT |
+| Tom Select 2.4.3 | Dropdown pintar yang bisa dicari (form & modal master) | MIT |
 | DataTables 1.13.8 | Tabel interaktif | MIT |
 | jQuery 3.7.1 | Dependency DataTables | MIT |
 | AdminLTE / template admin | **Tidak dipakai** — seluruh UI ditulis sendiri | - |

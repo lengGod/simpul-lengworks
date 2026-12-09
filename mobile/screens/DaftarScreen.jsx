@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ActivityIndicator,
@@ -23,6 +24,7 @@ const FILTER = [
 
 export default function DaftarScreen({ navigation }) {
   const { user, logout } = useAuth();
+  const insets = useSafeAreaInsets();
   const [daftar, setDaftar] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -84,7 +86,7 @@ export default function DaftarScreen({ navigation }) {
 
   return (
     <View style={styles.layar}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 20 }]}>
         <View style={styles.headerAtas}>
           <Text style={styles.logo}>Simpul</Text>
           <TouchableOpacity style={styles.keluar} onPress={logout}>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   ScrollView,
@@ -13,6 +14,7 @@ import { api } from '../services/api';
 import { formatTanggal, LABEL } from '../utils/status';
 
 export default function DetailScreen({ route, navigation }) {
+  const insets = useSafeAreaInsets();
   const id = route.params.id;
   const [data, setData] = useState(null);
   const [galat, setGalat] = useState('');
@@ -34,7 +36,7 @@ export default function DetailScreen({ route, navigation }) {
 
   return (
     <View style={styles.layar}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 18 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={styles.kembali}>← Kembali</Text>
         </TouchableOpacity>

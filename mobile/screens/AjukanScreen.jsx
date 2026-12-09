@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   Alert,
@@ -15,6 +16,7 @@ import { LABEL } from '../utils/status';
 const JENIS = ['aplikasi_baru', 'pengembangan_fitur', 'perbaikan_bug'];
 
 export default function AjukanScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [judul, setJudul] = useState('');
   const [jenis, setJenis] = useState('aplikasi_baru');
   const [deskripsi, setDeskripsi] = useState('');
@@ -49,7 +51,7 @@ export default function AjukanScreen({ navigation }) {
   }
 
   return (
-    <ScrollView style={styles.layar} contentContainerStyle={styles.isi}>
+    <ScrollView style={styles.layar} contentContainerStyle={[styles.isi, { paddingTop: insets.top + 24 }]}>
       <Text style={styles.judul}>Ajukan baru</Text>
       <Text style={styles.petunjuk}>Permintaan tersimpan dengan status Diajukan.</Text>
 

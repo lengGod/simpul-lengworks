@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Alert,
   ScrollView,
@@ -14,6 +15,7 @@ import { LABEL } from '../utils/status';
 
 export default function AkunScreen() {
   const { user, logout } = useAuth();
+  const insets = useSafeAreaInsets();
   const [url, setUrl] = useState('');
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function AkunScreen() {
   }
 
   return (
-    <ScrollView style={styles.layar} contentContainerStyle={styles.isi}>
+    <ScrollView style={styles.layar} contentContainerStyle={[styles.isi, { paddingTop: insets.top + 24 }]}>
       <Text style={styles.judul}>Akun</Text>
 
       <View style={styles.kartu}>

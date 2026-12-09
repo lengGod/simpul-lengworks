@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,6 +14,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function LoginScreen() {
   const { login } = useAuth();
+  const insets = useSafeAreaInsets();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,12 +38,12 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.layar}
+      style={[styles.layar, { paddingTop: Math.max(70, insets.top + 46) }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.brand}>
         <Text style={styles.logo}>Simpul</Text>
-        <Text style={styles.tagline}>Diskominfo Kabupaten Contoh</Text>
+        <Text style={styles.tagline}>Diskominfo</Text>
       </View>
 
       <View style={styles.form}>

@@ -112,6 +112,11 @@
       dom: '<"table-scroll"t><"table-footer"ilp>',
       language: {
         url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/id.json',
+        // Teks bawaan disesuaikan dengan konteks aplikasi (bukan kata generik).
+        processing: 'Memproses...',
+        lengthMenu: 'Tampilkan _MENU_ data',
+        zeroRecords: 'Tidak ada permintaan yang cocok dengan pencarian.',
+        emptyTable: 'Belum ada permintaan.',
         info: 'Menampilkan _START_–_END_ dari _TOTAL_ permintaan',
         paginate: { previous: '‹', next: '›' },
       },

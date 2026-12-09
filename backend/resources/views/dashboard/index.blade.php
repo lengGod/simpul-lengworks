@@ -86,7 +86,7 @@
         <a href="{{ route('permintaan.index') }}" class="btn-outline-dark"><i class="bi bi-arrow-right" aria-hidden="true"></i>Lihat semua</a>
     </div>
     <div class="table-responsive">
-        <table class="table-clean">
+        <table class="table-clean table-min">
             <thead>
                 <tr>
                     <th>Permintaan</th><th>Jalur</th><th>Status</th><th>Prioritas</th><th></th>

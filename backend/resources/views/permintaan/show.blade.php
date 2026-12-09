@@ -14,7 +14,7 @@
 <div class="card-soft">
     <div class="card-title">Posisi saat ini</div>
     @include('partials.jalur', ['status' => $permintaan->status])
-    <div class="d-flex justify-content-between mt-2" style="font-size:11px; color:var(--muted)">
+    <div class="posisi-labels d-flex justify-content-between mt-2">
         <span>Diajukan</span><span>Diverifikasi</span><span>Disetujui</span><span>Dikerjakan</span><span>Selesai</span>
     </div>
 </div>

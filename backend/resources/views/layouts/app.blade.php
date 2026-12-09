@@ -86,10 +86,9 @@
                     <div class="profile-sub" title="{{ $subProfil }}">{{ $subProfil }}</div>
                 </div>
                 <div class="avatar" aria-hidden="true">{{ $inisial }}</div>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn-outline-light"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Keluar</button>
-                </form>
+                <button type="button" class="btn-outline-light" data-logout="1">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Keluar
+                </button>
             </div>
         @endauth
     </div>
@@ -101,6 +100,34 @@
     @include('partials.alerts')
     @yield('content')
 </main>
+
+{{-- Modal konfirmasi keluar --}}
+<div class="modal fade modal-tema" id="modal-logout" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="modal-ico modal-ico-warn" aria-hidden="true"><i class="bi bi-box-arrow-right"></i></span>
+                    <div>
+                        <h5 class="modal-title">Keluar dari Simpul?</h5>
+                        <p class="modal-sub">Sesi Anda akan diakhiri di perangkat ini.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <div class="modal-body">
+                    <p class="mb-0">Data permintaan yang belum selesai tetap tersimpan dan dapat dilanjutkan kapan saja setelah masuk kembali.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline-dark" data-bs-dismiss="modal"><i class="bi bi-x-lg" aria-hidden="true"></i>Batal</button>
+                    <button type="submit" class="btn-gold"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Ya, keluar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 @stack('scripts')
 </body>

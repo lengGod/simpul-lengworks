@@ -203,6 +203,13 @@
     if (modalEl && modalEl.dataset.autopen === '1') bukaModalMaster(modalEl);
   }
 
+  /* Tombol Keluar membuka modal konfirmasi terlebih dahulu. */
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest('[data-logout]')) return;
+    var modalLogout = document.getElementById('modal-logout');
+    if (modalLogout) bukaModalMaster(modalLogout);
+  });
+
   document.addEventListener('click', function (event) {
     var pemicu = event.target.closest('[data-form-action]');
     if (!pemicu) return;

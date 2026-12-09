@@ -3,7 +3,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -14,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import StatusBadge from '../components/StatusBadge';
+import ModalKonfirmasi from '../components/ModalKonfirmasi';
 import ProgressLine from '../components/ProgressLine';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../services/api';
@@ -57,6 +57,7 @@ export default function DetailScreen({ route, navigation }) {
   const [prioritas, setPrioritas] = useState('sedang');
   const [developerTerpilih, setDeveloperTerpilih] = useState(null);
   const [daftarDeveloper, setDaftarDeveloper] = useState([]);
+  const [tampilKonfirmasiHapus, setTampilKonfirmasiHapus] = useState(false);
 
   const muat = useCallback(async () => {
     setGalat('');
@@ -92,23 +93,17 @@ export default function DetailScreen({ route, navigation }) {
     data?.status === 'diajukan' &&
     Number(data?.pemohon_id) === Number(user?.id);
 
-  function hapusPermintaan() {
-    Alert.alert('Hapus permintaan?', 'Permintaan yang dihapus tidak dapat dikembalikan.', [
-      { text: 'Batal', style: 'cancel' },
-      {
-        text: 'Ya, hapus',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api.hapus(id);
-            flashBerhasil('Permintaan berhasil dihapus.');
-            navigation.goBack();
-          } catch (error) {
-            flashGagal('Gagal menghapus', error.detail || error.message);
-          }
-        },
-      },
-    ]);
+  // Eksekusi hapus setelah dikonfirmasi lewat modal bertema
+  // (ModalKonfirmasi), bukan Alert bawaan sistem.
+  async function eksekusiHapus() {
+    setTampilKonfirmasiHapus(false);
+    try {
+      await api.hapus(id);
+      flashBerhasil('Permintaan berhasil dihapus.');
+      navigation.goBack();
+    } catch (error) {
+      flashGagal('Gagal menghapus', error.detail || error.message);
+    }
   }
 
   function transisiBoleh(ke) {
@@ -210,7 +205,7 @@ export default function DetailScreen({ route, navigation }) {
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.tombolHapus}
-                onPress={hapusPermintaan}
+                onPress={() => setTampilKonfirmasiHapus(true)}
                 accessibilityRole="button"
                 accessibilityLabel="Hapus permintaan"
               >
@@ -416,6 +411,17 @@ export default function DetailScreen({ route, navigation }) {
           </View>
         </ScrollView>
       )}
+
+      <ModalKonfirmasi
+        visible={tampilKonfirmasiHapus}
+        onBatal={() => setTampilKonfirmasiHapus(false)}
+        onYa={eksekusiHapus}
+        judul="Hapus permintaan?"
+        sub="Tindakan ini tidak dapat dibatalkan."
+        isi="Permintaan yang dihapus tidak dapat dikembalikan. Pastikan permintaan ini memang sudah tidak diperlukan."
+        ikon="trash-outline"
+        labelYa="Ya, hapus"
+      />
     </KeyboardAvoidingView>
   );
 }

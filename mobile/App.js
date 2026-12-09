@@ -40,13 +40,20 @@ function TabBarGelembung({ state, navigation }) {
     const lebarTab = lebar / jumlah;
     // useNativeDriver false karena lebar segmen garis ikut dianimasikan
     // dari nilai yang sama agar garis selalu mengikuti posisi gelembung.
-    Animated.spring(posisi, {
-      toValue: lebarTab * state.index + lebarTab / 2,
-      stiffness: 180,
-      damping: 20,
-      mass: 0.8,
-      useNativeDriver: false,
-    }).start();
+    try {
+      Animated.spring(posisi, {
+        toValue: lebarTab * state.index + lebarTab / 2,
+        stiffness: 180,
+        damping: 20,
+        mass: 0.8,
+        useNativeDriver: false,
+      }).start();
+    } catch (e) {
+      // Fast Refresh mempertahankan Animated.Value dari kode lama yang
+      // sempat memakai native driver; langsung tetapkan posisi akhirnya
+      // agar tidak crash, animasi normal jalan lagi setelah reload penuh.
+      posisi.setValue(lebarTab * state.index + lebarTab / 2);
+    }
   }, [state.index, lebar, jumlah, posisi]);
 
   const ruteAktif = state.routes[state.index];

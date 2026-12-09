@@ -97,8 +97,10 @@
       // memilih 5 / 25 / 50 lewat menu di bawah tabel.
       pageLength: 10,
       lengthMenu: [[5, 10, 25, 50], ['5', '10', '25', '50']],
+      // "table-wrap" membungkus area scroll saja, agar overlay loading
+      // (.table-loading) bisa menutupi tepat area tabelnya.
       // "table-scroll": hanya isi tabel yang bergeser, header tetap terlihat.
-      dom: '<"table-scroll"t><"table-footer"ilp>',
+      dom: '<"table-wrap"<"table-scroll"t>><"table-footer"ilp>',
       language: {
         url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/id.json',
         // Teks bawaan disesuaikan dengan konteks aplikasi (bukan kata generik).
@@ -144,6 +146,35 @@
     var instance = window.jQuery(tabel).DataTable(konfigurasi);
     daftarTabel[tabel.id] = instance;
     if (konteksPermintaan) tabelPermintaan = instance;
+
+    /* Overlay loading di dalam container tabel.
+       Event processing.dt dari DataTables memberi tahu kapan AJAX
+       mulai/selesai, jadi overlay muncul-tenggelam mengikuti prosesnya. */
+    var wrap = tabel.closest('.table-wrap');
+    if (wrap) {
+      var loading = document.createElement('div');
+      loading.className = 'table-loading';
+      loading.setAttribute('aria-live', 'polite');
+      loading.innerHTML =
+        '<span class="loading-circ" aria-hidden="true"></span><span>Memuat data...</span>';
+      wrap.appendChild(loading);
+
+      instance.on('processing.dt', function (event, settings, processing) {
+        loading.classList.toggle('tampil', !!processing);
+      });
+
+      if (serverSide) {
+        // AJAX pertama mungkin sudah berjalan sebelum handler terpasang.
+        try {
+          if (instance.settings()[0].bBusy) loading.classList.add('tampil');
+        } catch (e) { /* abaikan, handler processing.dt akan menangani berikutnya */ }
+      } else {
+        // Tabel client-side (master) tidak memicu processing.dt:
+        // tampilkan sesaat saat tabel digambar pertama kali.
+        loading.classList.add('tampil');
+        setTimeout(function () { loading.classList.remove('tampil'); }, 450);
+      }
+    }
   }
 
   function initDataTables() {

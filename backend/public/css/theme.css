@@ -481,28 +481,45 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
     padding: 40px 16px !important;
 }
 
-/* Indikator "memproses" bawaan (spinner biru) diganti pil putih bertema. */
-.dataTables_wrapper .dataTables_processing {
+/* Indikator loading berada DI DALAM container tabel (.table-wrap):
+   lingkaran berputar emas/hijau + teks "Memuat data...", menutupi area
+   tabel dengan latar krem blur tipis. Ditampilkan js/app.js lewat
+   event processing.dt milik DataTables. */
+.table-wrap { position: relative; }
+
+.table-loading {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: auto;
-    height: auto;
-    margin: 0;
-    padding: 12px 24px;
-    background: #fffefb;
-    border: 1px solid #e3ddcc;
-    border-radius: 999px;
-    box-shadow: 0 12px 32px rgba(23, 58, 52, .16);
+    inset: 0;
+    z-index: 6;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(255, 254, 251, .74);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    border-radius: 12px;
     color: var(--ink);
-    font-family: inherit;
     font-size: 13px;
     font-weight: 700;
-    z-index: 10;
 }
-.dataTables_wrapper .dataTables_processing > div { margin: 10px auto 0; }
-.dataTables_wrapper .dataTables_processing > div > div { background: var(--gold); }
+.table-loading.tampil { display: flex; }
+
+.loading-circ {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: 50%;
+    border: 3px solid #e3ddcc;
+    border-top-color: var(--gold);
+    border-right-color: var(--ink);
+    animation: loadingPutar .7s linear infinite;
+}
+@keyframes loadingPutar { to { transform: rotate(360deg); } }
+
+/* Indikator "memproses" bawaan DataTables dimatikan agar tidak dobel
+   dengan overlay di atas. */
+.dataTables_wrapper .dataTables_processing { display: none !important; }
 
 @media (max-width: 700px) {
     .table-scroll { max-height: 52vh; }

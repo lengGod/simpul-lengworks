@@ -194,7 +194,7 @@ export default function DaftarScreen({ navigation }) {
             accessibilityRole="button"
             accessibilityLabel="Keluar"
           >
-            <Ionicons name="log-out-outline" size={17} color="#FFFFFF" />
+            <Ionicons name="log-out-outline" size={15} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
         <Text style={styles.sub}>{user?.perangkat_daerah || "Diskominfo"}</Text>
@@ -344,28 +344,28 @@ const styles = StyleSheet.create({
   layar: { flex: 1, backgroundColor: "#F7F4EC" },
   header: {
     backgroundColor: "#173A34",
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 20,
-    paddingBottom: 14,
+    paddingBottom: 10,
   },
   headerAtas: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-  logo: { color: "#fff", fontSize: 22, fontWeight: "800" },
+  logo: { color: "#fff", fontSize: 20, fontWeight: "800" },
   keluar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.35)",
     backgroundColor: "rgba(255,255,255,0.10)",
     alignItems: "center",
     justifyContent: "center",
   },
-  sub: { color: "#B9C8C2", fontSize: 11.5, marginTop: 8 },
-  judulBesar: { color: "#fff", fontSize: 22, fontWeight: "800", marginTop: 3 },
+  sub: { color: "#B9C8C2", fontSize: 11, marginTop: 6 },
+  judulBesar: { color: "#fff", fontSize: 20, fontWeight: "800", marginTop: 2 },
   filter: {
     flexDirection: "row",
     flexWrap: "wrap",

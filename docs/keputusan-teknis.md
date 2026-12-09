@@ -155,7 +155,12 @@ A: Mengikuti contoh format respons Bagian 4.2 dokumen (`"per_page": 10`).
 Pengguna tetap bisa memilih 5/25/50 lewat menu di bawah tabel; API menerima
 parameter yang sama (`per_page`, `page`). Area isi tabel dibuat scroll sendiri
 (`.table-scroll`, header `sticky`) supaya saat data digeser, filter dan
-pagination di luar tabel tetap diam.
+pagination di luar tabel tetap diam. Catatan bug: CSS bawaan DataTables
+memberi `position: relative` pada kolom yang bisa diurutkan sehingga sticky
+hanya bekerja pada kolom Jalur/Aksi; diperbaiki dengan menaikkan spesifisitas
+selector header tabel. Pagination DataTables berbentuk
+`<ul class="pagination"><li class="page-item"><a class="page-link">`, jadi
+yang digayakan tema adalah `.page-link`-nya.
 
 **Q: Kenapa handler JavaScript-nya memakai delegasi event?**
 A: Hotwire Turbo mengganti isi `<body>` setiap pindah halaman. Listener yang

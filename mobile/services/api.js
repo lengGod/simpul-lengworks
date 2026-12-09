@@ -62,7 +62,10 @@ async function request(path, { method = 'GET', body = null, withAuth = true } = 
   const base = await getApiUrl();
   const headers = { Accept: 'application/json' };
 
-  const kirimForm = body && typeof FormData !== 'undefined' && body instanceof FormData;
+  // Permintaan multipart ditandai oleh deskripsi { field, berkas }.
+  const kirimForm = !!(body && body.field && body.berkas);
+  // Content-Type multipart TIDAK boleh di-set manual: batas (boundary)
+  // harus dibuat oleh fetch, kalau tidak server tidak bisa mem-parse field.
   if (body && !kirimForm) headers['Content-Type'] = 'application/json';
   if (withAuth) {
     const token = await SecureStore.getItemAsync(TOKEN_KEY);
@@ -70,29 +73,27 @@ async function request(path, { method = 'GET', body = null, withAuth = true } = 
   }
 
   // FormData tidak boleh dipakai dua kali (retry) dan object { uri } tidak
-  // selalu diterima fetch RN di Android. Simpan deskripsi mentah, lalu
-  // bangun ulang FormData + blob pada setiap attempt.
-  const kirimFormBaru = () => {
+  // selalu diterima fetch RN di Android. Bangun ulang FormData pada setiap
+  // attempt dari deskripsi mentah di atas.
+  const bangunBody = () => {
+    if (!body) return undefined;
+    if (!kirimForm) return JSON.stringify(body);
     const form = new FormData();
     Object.entries(body.field).forEach(([kunci, nilai]) => form.append(kunci, nilai));
-    if (body.berkas) {
-      form.append('lampiran', {
-        uri: body.berkas.uri,
-        name: body.berkas.name || 'lampiran',
-        type: body.berkas.type || 'application/octet-stream',
-      });
-    }
+    form.append('lampiran', {
+      uri: body.berkas.uri,
+      name: body.berkas.name || 'lampiran',
+      type: body.berkas.type || 'application/octet-stream',
+    });
     return form;
   };
-
-  const isi = (body ? (kirimForm ? kirimFormBaru() : JSON.stringify(body)) : undefined);
 
   async function kirimKe(alamatDasar) {
     try {
       return await fetch(`${alamatDasar}${path}`, {
         method,
         headers,
-        body: isi,
+        body: bangunBody(),
       });
     } catch (error) {
       throw new ApiError(

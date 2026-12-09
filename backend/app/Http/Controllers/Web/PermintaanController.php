@@ -86,11 +86,11 @@ class PermintaanController extends Controller
         $data = $rows->map(function (Permintaan $p) use ($user) {
             $bolehUbah = $user->can('update', $p);
 
-            $aksi = '<a class="btn-outline-dark" href="'.route('permintaan.show', $p).'">Lihat</a>';
+            $aksi = '<a class="btn-outline-dark" href="'.route('permintaan.show', $p).'"><i class="bi bi-eye" aria-hidden="true"></i>Lihat</a>';
             if ($bolehUbah) {
                 $aksi .= ' <form class="d-inline form-hapus" method="POST" action="'.route('permintaan.destroy', $p).'">'          
                     .csrf_field().method_field('DELETE')
-                    .'<button class="btn-outline-dark" type="submit">Hapus</button></form>';
+                    .'<button class="btn-outline-dark" type="submit"><i class="bi bi-trash" aria-hidden="true"></i>Hapus</button></form>';
             }
 
             return [

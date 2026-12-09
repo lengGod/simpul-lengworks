@@ -8,12 +8,12 @@
         <h1 class="page-title">Perangkat daerah</h1>
         <p class="page-sub">Data master pemilik permintaan.</p>
     </div>
-    <a href="{{ route('master.pd.create') }}" class="btn-dark">+ Tambah</a>
+    <a href="{{ route('master.pd.create') }}" class="btn-dark"><i class="bi bi-plus-lg" aria-hidden="true"></i>Tambah</a>
 </div>
 
 <div class="card-soft">
     <div class="filter-row">
-        <input type="search" class="search-box" data-cari="tabel-pd" placeholder="Cari perangkat daerah...">
+        <span class="search-wrap"><i class="bi bi-search" aria-hidden="true"></i><input type="search" class="search-box" data-cari="tabel-pd" placeholder="Cari perangkat daerah..."></span>
     </div>
 
     <table id="tabel-pd" class="table-clean tabel-data w-100">
@@ -26,10 +26,10 @@
                     <td>{{ ucfirst($item->jenis) }}</td>
                     <td>{{ $item->permintaan_count }}</td>
                     <td class="text-nowrap">
-                        <a href="{{ route('master.pd.edit', $item) }}" class="btn-outline-dark">Ubah</a>
+                        <a href="{{ route('master.pd.edit', $item) }}" class="btn-outline-dark"><i class="bi bi-pencil" aria-hidden="true"></i>Ubah</a>
                         <form class="d-inline form-hapus" method="POST" action="{{ route('master.pd.destroy', $item) }}">
                             @csrf @method('DELETE')
-                            <button class="btn-outline-dark" type="submit">Hapus</button>
+                            <button class="btn-outline-dark" type="submit"><i class="bi bi-trash" aria-hidden="true"></i>Hapus</button>
                         </form>
                     </td>
                 </tr>

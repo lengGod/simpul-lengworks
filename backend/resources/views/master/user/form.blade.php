@@ -60,8 +60,8 @@
             </div>
         </div>
         <div class="d-flex gap-2 mt-4">
-            <button class="btn-gold">Simpan</button>
-            <a href="{{ route('master.user.index') }}" class="btn-outline-dark">Batal</a>
+            <button class="btn-gold"><i class="bi bi-save" aria-hidden="true"></i>Simpan</button>
+            <a href="{{ route('master.user.index') }}" class="btn-outline-dark"><i class="bi bi-x-lg" aria-hidden="true"></i>Batal</a>
         </div>
     </form>
 </div>

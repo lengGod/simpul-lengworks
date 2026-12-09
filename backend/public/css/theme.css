@@ -332,6 +332,61 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
     .jalur { min-width: 100px; }
 }
 
+/* ---------- Progress bar Turbo: gradien emas tema aplikasi ---------- */
+#turbo-progress-bar {
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold), #f4c95d) !important;
+    height: 3px !important;
+    box-shadow: 0 0 10px rgba(233, 162, 0, .55);
+}
+
+/* ---------- Ikon Bootstrap Icons: perataan umum ---------- */
+.bi { line-height: 1; }
+.topnav a .bi { margin-right: 7px; font-size: 15px; }
+.btn-dark .bi, .btn-gold .bi, .btn-outline-dark .bi, .btn-outline-light .bi, .chip .bi { margin-right: 7px; }
+
+/* Ikon kecil di pojok kanan atas kartu statistik beranda. */
+.stat { position: relative; }
+.stat-ico {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.55);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+}
+
+/* Kotak pencarian / isian berikon: ikon abu lembut di kiri, teks digeser. */
+.search-wrap { position: relative; flex: 0 1 300px; min-width: 0; }
+.search-wrap .bi {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+    pointer-events: none;
+}
+.search-wrap input { width: 100%; padding-left: 38px; }
+
+.input-ico { position: relative; }
+.input-ico > .bi {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 15px;
+    pointer-events: none;
+    z-index: 2;
+}
+.input-ico input { padding-left: 38px; }
+
 /* ---------- SweetAlert2: dialog lembut, tidak kaku ----------
    Sengaja dibuat berbeda dari tampilan bawaan SweetAlert2: tanpa border
    tebal, ikon bawaan diganti lingkaran pastel kecil berisi satu tanda,

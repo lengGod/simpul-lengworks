@@ -3,7 +3,7 @@
 @section('title', 'Detail '.$permintaan->nomor)
 
 @section('content')
-<div class="mb-3"><a href="{{ route('permintaan.index') }}" class="btn-outline-dark">← Kembali ke daftar</a></div>
+<div class="mb-3"><a href="{{ route('permintaan.index') }}" class="btn-outline-dark"><i class="bi bi-arrow-left" aria-hidden="true"></i>Kembali ke daftar</a></div>
 
 <div class="row-meta">{{ $permintaan->nomor }} · {{ strtoupper($permintaan->perangkatDaerah?->nama ?? '-') }}</div>
 <h1 class="page-title">
@@ -32,7 +32,7 @@
                 <dt class="col-4 text-muted">Lampiran</dt>
                 <dd class="col-8">
                     @forelse ($permintaan->lampiran as $lampiran)
-                        <a href="{{ route('permintaan.lampiran', $lampiran) }}">{{ $lampiran->nama_file }}</a>
+                        <a href="{{ route('permintaan.lampiran', $lampiran) }}"><i class="bi bi-paperclip" aria-hidden="true"></i>{{ $lampiran->nama_file }}</a>
                         <span class="text-muted">({{ number_format($lampiran->ukuran / 1024, 0) }} KB)</span>
                     @empty
                         <span class="text-muted">Tidak ada</span>
@@ -68,7 +68,7 @@
         </div>
 
         @can('update', $permintaan)
-            <a href="{{ route('permintaan.edit', $permintaan) }}" class="btn-outline-dark">Ubah data permintaan</a>
+            <a href="{{ route('permintaan.edit', $permintaan) }}" class="btn-outline-dark"><i class="bi bi-pencil" aria-hidden="true"></i>Ubah data permintaan</a>
         @endcan
     </div>
 
@@ -90,7 +90,7 @@
 
                         @if ($ke === 'diverifikasi')
                             <p class="small-note">Berkas dan kebutuhan akan ditandai terverifikasi.</p>
-                            <button type="submit" class="btn-gold w-100 mt-3">Verifikasi permintaan</button>
+                            <button type="submit" class="btn-gold w-100 mt-3"><i class="bi bi-check2" aria-hidden="true"></i>Verifikasi permintaan</button>
                         @elseif ($ke === 'disetujui')
                             <div class="field mt-4">
                                 <label>Prioritas</label>
@@ -111,7 +111,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <button type="submit" class="btn-gold w-100 mt-2">Setujui permintaan</button>
+                            <button type="submit" class="btn-gold w-100 mt-2"><i class="bi bi-check-circle" aria-hidden="true"></i>Setujui permintaan</button>
                             <div class="small-note">Prioritas dan developer wajib dipilih sebelum disetujui.</div>
                         @elseif ($ke === 'ditolak')
                             <div class="divider"></div>
@@ -119,19 +119,19 @@
                             <div class="field mt-3">
                                 <textarea name="alasan_penolakan" rows="3" placeholder="Tulis alasan penolakan..." required minlength="5"></textarea>
                             </div>
-                            <button type="submit" class="btn-outline-light w-100">Tolak permintaan</button>
+                            <button type="submit" class="btn-outline-light w-100"><i class="bi bi-x-circle" aria-hidden="true"></i>Tolak permintaan</button>
                         @elseif ($ke === 'dikerjakan')
                             <div class="field mt-4">
                                 <label>Catatan progres (opsional)</label>
                                 <textarea name="catatan_progres" rows="3" placeholder="Catatan progres..."></textarea>
                             </div>
-                            <button type="submit" class="btn-gold w-100">Mulai kerjakan</button>
+                            <button type="submit" class="btn-gold w-100"><i class="bi bi-play-circle" aria-hidden="true"></i>Mulai kerjakan</button>
                         @elseif ($ke === 'selesai')
                             <div class="field mt-4">
                                 <label>Catatan penyelesaian</label>
                                 <textarea name="catatan_penyelesaian" rows="3" placeholder="_catatan penyerahan..." required minlength="5"></textarea>
                             </div>
-                            <button type="submit" class="btn-gold w-100">Tandai selesai</button>
+                            <button type="submit" class="btn-gold w-100"><i class="bi bi-flag" aria-hidden="true"></i>Tandai selesai</button>
                         @endif
                         @if (! $loop->last)<div class="divider"></div>@endif
                     </form>

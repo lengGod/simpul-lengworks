@@ -8,6 +8,9 @@
          prefetch latar belakang membuat log terlihat seperti fetch terus-menerus
          dan menunda navigasi yang sebenarnya. --}}
     <meta name="turbo-prefetch" content="false">
+    {{-- Preview dari cache dimatikan: hindari tabel mentah sempat terlihat
+         sebelum DataTables selesai digambar pada navigasi Turbo. --}}
+    <meta name="turbo-cache-control" content="no-preview">
     <meta name="theme-color" content="#173A34">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
@@ -20,6 +23,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
     <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
     <link href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}" rel="stylesheet">
@@ -50,12 +54,12 @@
         </a>
 
         <nav class="topnav" aria-label="Navigasi utama">
-            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Beranda</a>
+            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-house-door" aria-hidden="true"></i>Beranda</a>
             @auth
-                <a href="{{ route('permintaan.index') }}" class="{{ request()->routeIs('permintaan.*') ? 'active' : '' }}">Permintaan</a>
+                <a href="{{ route('permintaan.index') }}" class="{{ request()->routeIs('permintaan.*') ? 'active' : '' }}"><i class="bi bi-folder2-open" aria-hidden="true"></i>Permintaan</a>
                 @if (auth()->user()->isAdmin())
-                    <a href="{{ route('master.pd.index') }}" class="{{ request()->routeIs('master.pd.*') ? 'active' : '' }}">Perangkat Daerah</a>
-                    <a href="{{ route('master.user.index') }}" class="{{ request()->routeIs('master.user.*') ? 'active' : '' }}">Pengguna</a>
+                    <a href="{{ route('master.pd.index') }}" class="{{ request()->routeIs('master.pd.*') ? 'active' : '' }}"><i class="bi bi-buildings" aria-hidden="true"></i>Perangkat Daerah</a>
+                    <a href="{{ route('master.user.index') }}" class="{{ request()->routeIs('master.user.*') ? 'active' : '' }}"><i class="bi bi-people" aria-hidden="true"></i>Pengguna</a>
                 @endif
             @endauth
         </nav>
@@ -82,7 +86,7 @@
                 <div class="avatar" aria-hidden="true">{{ $inisial }}</div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="btn-outline-light">Keluar</button>
+                    <button type="submit" class="btn-outline-light"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Keluar</button>
                 </form>
             </div>
         @endauth

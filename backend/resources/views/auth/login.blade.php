@@ -10,14 +10,20 @@
     @csrf
     <div class="field">
         <label for="username">Username atau email</label>
-        <input type="text" id="username" name="username" value="{{ old('username') }}"
-               placeholder="contoh: admin" required autofocus autocomplete="username">
+        <span class="input-ico">
+            <i class="bi bi-person" aria-hidden="true"></i>
+            <input type="text" id="username" name="username" value="{{ old('username') }}"
+                   placeholder="contoh: admin" required autofocus autocomplete="username">
+        </span>
         @error('username')<div class="field-error">{{ $message }}</div>@enderror
     </div>
 
     <div class="field">
         <label for="password">Password</label>
-        <input type="password" id="password" name="password" required autocomplete="current-password">
+        <span class="input-ico">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            <input type="password" id="password" name="password" required autocomplete="current-password">
+        </span>
         @error('password')<div class="field-error">{{ $message }}</div>@enderror
     </div>
 
@@ -26,6 +32,6 @@
         <label class="form-check-label" for="remember" style="font-size:13px">Ingat saya</label>
     </div>
 
-    <button type="submit" class="btn-gold w-100">Masuk</button>
+    <button type="submit" class="btn-gold w-100"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Masuk</button>
 </form>
 @endsection

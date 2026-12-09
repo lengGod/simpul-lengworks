@@ -9,15 +9,23 @@
         <p class="page-sub">Ringkasan seluruh permintaan pengembangan aplikasi perangkat daerah.</p>
     </div>
     @if (auth()->user()->isAdmin())
-        <a href="{{ route('master.user.create') }}" class="btn-dark">+ Tambah pengguna</a>
+        <a href="{{ route('master.user.create') }}" class="btn-dark"><i class="bi bi-person-plus" aria-hidden="true"></i>Tambah pengguna</a>
     @elseif (auth()->user()->isOperator())
-        <a href="{{ route('permintaan.create') }}" class="btn-dark">+ Ajukan permintaan</a>
+        <a href="{{ route('permintaan.create') }}" class="btn-dark"><i class="bi bi-plus-circle" aria-hidden="true"></i>Ajukan permintaan</a>
     @endif
 </div>
 
 <div class="stat-grid">
     @foreach (['diajukan', 'diverifikasi', 'disetujui', 'dikerjakan', 'selesai', 'ditolak'] as $status)
         <div class="stat {{ $status }}">
+            <span class="stat-ico" aria-hidden="true"><i class="bi {{ [
+                'diajukan' => 'bi-inbox',
+                'diverifikasi' => 'bi-patch-check',
+                'disetujui' => 'bi-check2-circle',
+                'dikerjakan' => 'bi-gear',
+                'selesai' => 'bi-flag',
+                'ditolak' => 'bi-x-circle',
+            ][$status] }}"></i></span>
             <div class="stat-label">{{ App\Support\Konstanta::label('status', $status) }}</div>
             <div class="stat-number">{{ $perStatus[$status] }}</div>
             <div class="stat-note">
@@ -75,7 +83,7 @@
 <div class="card-soft">
     <div class="page-head mb-3">
         <h2 class="card-title mb-0">Daftar permintaan</h2>
-        <a href="{{ route('permintaan.index') }}" class="btn-outline-dark">Lihat semua</a>
+        <a href="{{ route('permintaan.index') }}" class="btn-outline-dark"><i class="bi bi-arrow-right" aria-hidden="true"></i>Lihat semua</a>
     </div>
     <div class="table-responsive">
         <table class="table-clean">
@@ -94,7 +102,7 @@
                         <td>@include('partials.jalur', ['status' => $p->status])</td>
                         <td><span class="badge-status {{ $p->status }}">{{ $p->statusLabel() }}</span></td>
                         <td>{{ $p->prioritas ? App\Support\Konstanta::label('prioritas', $p->prioritas) : '—' }}</td>
-                        <td><a href="{{ route('permintaan.show', $p) }}" class="btn-outline-dark">Lihat</a></td>
+                        <td><a href="{{ route('permintaan.show', $p) }}" class="btn-outline-dark"><i class="bi bi-eye" aria-hidden="true"></i>Lihat</a></td>
                     </tr>
                 @empty
                     <tr><td colspan="5" class="text-muted py-4 text-center">Belum ada permintaan.</td></tr>

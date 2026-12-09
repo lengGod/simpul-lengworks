@@ -57,7 +57,7 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2 mt-4">
-        <button type="submit" class="btn-gold">{{ $editing ? 'Simpan perubahan' : 'Ajukan permintaan' }}</button>
-        <a href="{{ $editing ? route('permintaan.show', $permintaan) : route('permintaan.index') }}" class="btn-outline-dark">Batal</a>
+        <button type="submit" class="btn-gold"><i class="bi {{ $editing ? 'bi-save' : 'bi-send' }}" aria-hidden="true"></i>{{ $editing ? 'Simpan perubahan' : 'Ajukan permintaan' }}</button>
+        <a href="{{ $editing ? route('permintaan.show', $permintaan) : route('permintaan.index') }}" class="btn-outline-dark"><i class="bi bi-x-lg" aria-hidden="true"></i>Batal</a>
     </div>
 </form>

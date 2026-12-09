@@ -9,18 +9,21 @@
         <p class="page-sub">Pencarian, pengurutan, paginasi, dan filter berjalan lewat AJAX.</p>
     </div>
     @if (auth()->user()->isOperator())
-        <a href="{{ route('permintaan.create') }}" class="btn-dark">+ Ajukan permintaan</a>
+        <a href="{{ route('permintaan.create') }}" class="btn-dark"><i class="bi bi-plus-circle" aria-hidden="true"></i>Ajukan permintaan</a>
     @endif
 </div>
 
 <div class="card-soft">
     <div class="filter-row">
-        <input type="search" id="cari" class="search-box" data-cari="tabel-permintaan" placeholder="Cari judul atau nomor...">
-        <button type="button" class="chip active" data-status="">Semua {{ $total }}</button>
-        <button type="button" class="chip" data-status="diajukan">Perlu tindakan</button>
-        <button type="button" class="chip" data-status="diverifikasi">Diverifikasi</button>
-        <button type="button" class="chip" data-status="dikerjakan">Dikerjakan</button>
-        <button type="button" class="chip" data-status="selesai">Selesai</button>
+        <span class="search-wrap">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" id="cari" class="search-box" data-cari="tabel-permintaan" placeholder="Cari judul atau nomor...">
+        </span>
+        <button type="button" class="chip active" data-status=""><i class="bi bi-collection" aria-hidden="true"></i>Semua {{ $total }}</button>
+        <button type="button" class="chip" data-status="diajukan"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Perlu tindakan</button>
+        <button type="button" class="chip" data-status="diverifikasi"><i class="bi bi-patch-check" aria-hidden="true"></i>Diverifikasi</button>
+        <button type="button" class="chip" data-status="dikerjakan"><i class="bi bi-tools" aria-hidden="true"></i>Dikerjakan</button>
+        <button type="button" class="chip" data-status="selesai"><i class="bi bi-check2-all" aria-hidden="true"></i>Selesai</button>
 
         <select id="filter-prioritas" class="search-box" style="max-width:190px">
             <option value="">Semua prioritas</option>

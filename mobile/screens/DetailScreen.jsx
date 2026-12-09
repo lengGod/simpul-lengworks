@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -161,7 +163,7 @@ export default function DetailScreen({ route, navigation }) {
   }
 
   return (
-    <View style={styles.layar}>
+    <KeyboardAvoidingView style={styles.layar} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <TouchableOpacity
           style={styles.tombolKembali}
@@ -184,7 +186,11 @@ export default function DetailScreen({ route, navigation }) {
           </TouchableOpacity>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.isi}>
+        <ScrollView
+          contentContainerStyle={styles.isi}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets={true}
+        >
           <Text style={styles.meta}>{data.nomor} · {String(data.perangkat_daerah || '-').toUpperCase()}</Text>
           <View style={styles.judulBaris}>
             <Text style={styles.judul}>{data.judul}</Text>
@@ -395,7 +401,7 @@ export default function DetailScreen({ route, navigation }) {
           </View>
         </ScrollView>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

@@ -47,7 +47,7 @@ export default function LoginScreen() {
     <ImageBackground source={require('../assets/login-bg.png')} style={styles.latar} resizeMode="cover">
     <KeyboardAvoidingView
       style={[styles.layar, { paddingTop: insets.top }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={styles.brand}>
         <Image source={require('../assets/icon.png')} style={styles.logoAplikasi} />

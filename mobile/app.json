@@ -11,6 +11,7 @@
     },
     "android": {
       "package": "com.diskominfo.simpul",
+      "softwareKeyboardLayoutMode": "adjustResize",
       "adaptiveIcon": {
         "backgroundColor": "#173A34",
         "foregroundImage": "./assets/android-icon-foreground.png",

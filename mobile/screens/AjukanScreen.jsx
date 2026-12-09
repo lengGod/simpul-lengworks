@@ -3,6 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -162,7 +164,7 @@ export default function AjukanScreen({ navigation, route }) {
   }
 
   return (
-    <View style={styles.layar}>
+    <KeyboardAvoidingView style={styles.layar} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={[styles.header, { paddingTop: insets.top }]}>
         {modeEdit && (
           <TouchableOpacity
@@ -184,7 +186,11 @@ export default function AjukanScreen({ navigation, route }) {
         {memuatAwal && <Text style={styles.memuatAwal}>Memuat data permintaan...</Text>}
       </View>
 
-      <ScrollView contentContainerStyle={styles.isi}>
+      <ScrollView
+        contentContainerStyle={styles.isi}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets={true}
+      >
         <View style={styles.kartu}>
           <Label ikon="create-outline" pertama>Judul permintaan *</Label>
           <TextInput style={styles.input} value={judul} onChangeText={setJudul} placeholder="Judul permintaan" />
@@ -277,7 +283,7 @@ export default function AjukanScreen({ navigation, route }) {
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

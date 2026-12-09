@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -64,13 +66,17 @@ export default function AkunScreen() {
   }
 
   return (
-    <View style={styles.layar}>
+    <KeyboardAvoidingView style={styles.layar} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <Text style={styles.judulHeader}>Akun</Text>
         <Text style={styles.subHeader}>Profil dan pengaturan aplikasi Anda.</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.isi}>
+      <ScrollView
+        contentContainerStyle={styles.isi}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets={true}
+      >
         <View style={styles.kartu}>
           <View style={styles.kepalaProfil}>
             <View style={styles.avatar}>
@@ -135,7 +141,7 @@ export default function AkunScreen() {
           await keluar();
         }}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

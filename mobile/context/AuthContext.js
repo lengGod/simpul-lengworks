@@ -18,7 +18,12 @@ export function AuthProvider({ children }) {
           const hasil = await api.me();
           setUser(hasil.data);
         } catch (error) {
-          await SecureStore.deleteItemAsync(TOKEN_KEY);
+          // Status 0 = gagal jaringan (mis. IP PC berubah); token mungkin
+          // masih berlaku, jadi jangan dihapus agar sesi pulih setelah
+          // alamat API diperbaiki. Hapus hanya bila server menolak (4xx).
+          if (error.status !== 0) {
+            await SecureStore.deleteItemAsync(TOKEN_KEY);
+          }
         }
       }
       setSiap(true);

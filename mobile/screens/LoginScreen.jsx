@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import { getApiUrl, simpanApiUrl } from '../services/api';
 import { flashBerhasil, flashGagal } from '../utils/flash';
 
 export default function LoginScreen() {
@@ -23,6 +24,31 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [galat, setGalat] = useState('');
+  // Alamat server API yang sedang dipakai (diturunkan dari Metro atau
+  // disimpan manual). Bisa diubah langsung dari sini agar tidak jalan
+  // buntu saat IP PC berubah sebelum sempat login.
+  const [serverAktif, setServerAktif] = useState('');
+  const [serverInput, setServerInput] = useState('');
+  const [tampilServer, setTampilServer] = useState(false);
+
+  useEffect(() => {
+    getApiUrl().then((url) => {
+      setServerAktif(url);
+      setServerInput(url);
+    });
+  }, []);
+
+  async function simpanServer() {
+    if (!/^https?:\/\//.test(serverInput.trim())) {
+      flashGagal('Alamat tidak valid', 'Gunakan http:// atau https:// di awal alamat.');
+      return;
+    }
+    const bersih = serverInput.trim().replace(/\/$/, '');
+    await simpanApiUrl(bersih);
+    setServerAktif(bersih);
+    setTampilServer(false);
+    flashBerhasil('Alamat server disimpan. Coba masuk lagi.');
+  }
 
   async function masuk() {
     if (!username.trim() || !password) {
@@ -104,6 +130,36 @@ export default function LoginScreen() {
         </TouchableOpacity>
 
         <Text style={styles.kaki}>Akun uji: admin / Admin#2026{'\n'}dev1 / Dev#2026 · operator.dinas / Operator#2026</Text>
+
+        {tampilServer && (
+          <>
+            <Text style={styles.label}>Alamat server API</Text>
+            <TextInput
+              style={styles.input}
+              value={serverInput}
+              onChangeText={setServerInput}
+              autoCapitalize="none"
+              autoCorrect={false}
+              placeholder="http://192.168.100.18:8000/api"
+            />
+            <TouchableOpacity style={styles.tombolServer} onPress={simpanServer}>
+              <Text style={styles.teksTombolServer}>Simpan server</Text>
+            </TouchableOpacity>
+          </>
+        )}
+
+        <TouchableOpacity
+          style={styles.barisServer}
+          onPress={() => {
+            setServerInput(serverAktif);
+            setTampilServer(!tampilServer);
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Ubah alamat server API"
+        >
+          <Text style={styles.teksServer} numberOfLines={1}>Server: {serverAktif || '...'}</Text>
+          <Text style={styles.tautanUbah}>{tampilServer ? 'Tutup' : 'Ubah'}</Text>
+        </TouchableOpacity>
       </View>
     </ScrollView>
     </KeyboardAvoidingView>
@@ -170,4 +226,21 @@ const styles = StyleSheet.create({
   },
   teksTombol: { color: '#fff', fontWeight: '700', fontSize: 15 },
   kaki: { color: '#5F6D68', fontSize: 11, marginTop: 18, lineHeight: 17 },
+  tombolServer: {
+    backgroundColor: '#173A34',
+    borderRadius: 10,
+    paddingVertical: 11,
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  teksTombolServer: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  barisServer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 16,
+  },
+  teksServer: { flexShrink: 1, color: '#5F6D68', fontSize: 11 },
+  tautanUbah: { color: '#8A5F00', fontSize: 11, fontWeight: '800' },
 });

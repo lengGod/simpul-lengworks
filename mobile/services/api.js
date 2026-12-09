@@ -1,5 +1,23 @@
 import * as SecureStore from 'expo-secure-store';
+import { NativeModules } from 'react-native';
 import { API_URL_KEY, DEFAULT_API_BASE_URL, TOKEN_KEY } from '../config';
+
+// Di Expo Go, URL bundle JS memuat IP komputer dev (mis.
+// exp://192.168.100.18:8081). Turunkan alamat API dari host yang sama
+// agar ponsel fisik otomatis menunjuk backend di PC yang sama tanpa
+// mengetik IP manual setiap kali jaringan/IP berubah. Di emulator
+// host-nya 10.0.2.2 sehingga hasilnya sama dengan default.
+function alamatDariMetro() {
+  try {
+    const url = NativeModules?.SourceCode?.scriptURL || '';
+    const cocok = url.match(/^[a-z][a-z0-9+.-]*:\/\/([^\/:?#]+)/i);
+    const host = cocok?.[1];
+    if (!host || host === 'localhost' || host === '127.0.0.1') return null;
+    return `http://${host}:8000/api`;
+  } catch (error) {
+    return null;
+  }
+}
 
 // Lapisan pemanggilan API. Tidak ada logika tampilan di sini.
 export class ApiError extends Error {
@@ -12,7 +30,10 @@ export class ApiError extends Error {
 
 export async function getApiUrl() {
   const tersimpan = await SecureStore.getItemAsync(API_URL_KEY);
-  return (tersimpan || DEFAULT_API_BASE_URL).replace(/\/$/, '');
+  // Urutan: alamat yang disimpan manual > turunan Metro (Expo Go)
+  // > default config (emulator 10.0.2.2 / APK standalone).
+  const dasar = tersimpan || alamatDariMetro() || DEFAULT_API_BASE_URL;
+  return dasar.replace(/\/$/, '');
 }
 
 export async function simpanApiUrl(url) {

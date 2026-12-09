@@ -81,6 +81,10 @@ export const api = {
 
   detail: (id) => request(`/permintaan/${id}`),
 
+  developer: () => request('/developers'),
+
+  ubahStatus: (id, payload) => request(`/permintaan/${id}/status`, { method: 'POST', body: payload }),
+
   // Dengan lampiran, data dikirim sebagai FormData agar berkas ikut terkirim
   // dalam satu permintaan (aturan berkas ditegakkan juga di server).
   buat: (data, lampiran = null) => {

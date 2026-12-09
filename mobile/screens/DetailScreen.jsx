@@ -6,13 +6,38 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import StatusBadge from '../components/StatusBadge';
 import ProgressLine from '../components/ProgressLine';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { flashBerhasil, flashGagal, flashPeringatan } from '../utils/flash';
 import { formatTanggal, LABEL } from '../utils/status';
+
+// Cerminan aturan perpindahan status di backend (PermintaanService):
+// status asal yang sah dan peran yang boleh untuk setiap status tujuan.
+const TRANSISI_DARI = {
+  diverifikasi: 'diajukan',
+  ditolak: 'diajukan',
+  disetujui: 'diverifikasi',
+  dikerjakan: 'disetujui',
+  selesai: 'dikerjakan',
+};
+const PERAN_TRANSISI = {
+  diverifikasi: 'admin',
+  ditolak: 'admin',
+  disetujui: 'admin',
+  dikerjakan: 'developer',
+  selesai: 'developer',
+};
+const OPSI_PRIORITAS = [
+  { nilai: 'rendah', label: 'Rendah' },
+  { nilai: 'sedang', label: 'Sedang' },
+  { nilai: 'tinggi', label: 'Tinggi' },
+];
 
 export default function DetailScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
@@ -20,6 +45,14 @@ export default function DetailScreen({ route, navigation }) {
   const [data, setData] = useState(null);
   const [galat, setGalat] = useState('');
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const [aksiLoading, setAksiLoading] = useState(false);
+  const [alasanPenolakan, setAlasanPenolakan] = useState('');
+  const [catatanProgres, setCatatanProgres] = useState('');
+  const [catatanPenyelesaian, setCatatanPenyelesaian] = useState('');
+  const [prioritas, setPrioritas] = useState('sedang');
+  const [developerTerpilih, setDeveloperTerpilih] = useState(null);
+  const [daftarDeveloper, setDaftarDeveloper] = useState([]);
 
   const muat = useCallback(async () => {
     setGalat('');
@@ -34,6 +67,65 @@ export default function DetailScreen({ route, navigation }) {
   }, [id]);
 
   useEffect(() => { muat(); }, [muat]);
+
+  // Daftar developer hanya dimuat untuk admin saat akan menyetujui.
+  useEffect(() => {
+    if (user?.peran !== 'admin' || data?.status !== 'diverifikasi') return;
+    api.developer()
+      .then((hasil) => setDaftarDeveloper(hasil.data || []))
+      .catch((error) => flashGagal('Gagal memuat developer', error.detail || error.message));
+  }, [user?.peran, data?.status]);
+
+  function transisiBoleh(ke) {
+    if (!data || !user) return false;
+    if (data.status !== TRANSISI_DARI[ke]) return false;
+    if (user.peran !== PERAN_TRANSISI[ke]) return false;
+    if (PERAN_TRANSISI[ke] === 'developer') {
+      return Number(data.developer_id) === Number(user.id);
+    }
+    return true;
+  }
+
+  async function kirimStatus(ke, payload = {}) {
+    if (aksiLoading) return;
+    setAksiLoading(true);
+    try {
+      await api.ubahStatus(id, { status: ke, ...payload });
+      flashBerhasil(`Status berhasil diubah menjadi ${LABEL[ke]}.`);
+      setAlasanPenolakan('');
+      setCatatanProgres('');
+      setCatatanPenyelesaian('');
+      await muat();
+    } catch (error) {
+      flashGagal('Gagal mengubah status', error.detail || error.message);
+    } finally {
+      setAksiLoading(false);
+    }
+  }
+
+  function kirimTolak() {
+    if (alasanPenolakan.trim().length < 5) {
+      flashPeringatan('Alasan penolakan wajib diisi minimal 5 karakter.');
+      return;
+    }
+    kirimStatus('ditolak', { alasan_penolakan: alasanPenolakan.trim() });
+  }
+
+  function kirimSetujui() {
+    if (!developerTerpilih) {
+      flashPeringatan('Pilih developer terlebih dahulu sebelum menyetujui.');
+      return;
+    }
+    kirimStatus('disetujui', { prioritas, developer_id: developerTerpilih });
+  }
+
+  function kirimSelesai() {
+    if (catatanPenyelesaian.trim().length < 5) {
+      flashPeringatan('Catatan penyelesaian wajib diisi minimal 5 karakter.');
+      return;
+    }
+    kirimStatus('selesai', { catatan_penyelesaian: catatanPenyelesaian.trim() });
+  }
 
   return (
     <View style={styles.layar}>
@@ -85,6 +177,151 @@ export default function DetailScreen({ route, navigation }) {
             <Text style={styles.deskripsi}>{data.deskripsi}</Text>
           </View>
 
+          {(transisiBoleh('diverifikasi') || transisiBoleh('ditolak') || transisiBoleh('disetujui') || transisiBoleh('dikerjakan') || transisiBoleh('selesai')) && (
+            <View style={styles.kartuAksi}>
+              <View style={styles.kepalaAksi}>
+                <Ionicons name="options-outline" size={16} color="#E9A200" />
+                <Text style={styles.labelAksi}>{`Tindakan ${user.peran}`}</Text>
+              </View>
+
+              {transisiBoleh('diverifikasi') && (
+                <TouchableOpacity
+                  style={[styles.tombolAksi, aksiLoading && styles.tombolNonaktif]}
+                  disabled={aksiLoading}
+                  onPress={() => kirimStatus('diverifikasi')}
+                >
+                  <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
+                  <Text style={styles.teksTombolAksi}>Verifikasi permintaan</Text>
+                </TouchableOpacity>
+              )}
+
+              {transisiBoleh('ditolak') && (
+                <>
+                  {transisiBoleh('diverifikasi') && <View style={styles.pemisahAksi} />}
+                  <Text style={styles.labelAksiForm}>Alasan penolakan *</Text>
+                  <TextInput
+                    style={styles.inputAksi}
+                    value={alasanPenolakan}
+                    onChangeText={setAlasanPenolakan}
+                    placeholder="Tulis alasan penolakan..."
+                    multiline
+                    numberOfLines={3}
+                    textAlignVertical="top"
+                  />
+                  <TouchableOpacity
+                    style={[styles.tombolAksi, styles.tombolTolak, aksiLoading && styles.tombolNonaktif]}
+                    disabled={aksiLoading}
+                    onPress={kirimTolak}
+                  >
+                    <Ionicons name="close-circle-outline" size={18} color="#F3B4B4" />
+                    <Text style={styles.teksTombolTolak}>Tolak permintaan</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+
+              {transisiBoleh('disetujui') && (
+                <>
+                  <Text style={styles.labelAksiForm}>Prioritas *</Text>
+                  <View style={styles.pilihanPrioritas}>
+                    {OPSI_PRIORITAS.map((p) => (
+                      <TouchableOpacity
+                        key={p.nilai}
+                        style={[styles.chipPrioritas, prioritas === p.nilai && styles.chipPrioritasAktif]}
+                        onPress={() => setPrioritas(p.nilai)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: prioritas === p.nilai }}
+                      >
+                        <Text style={[styles.teksChipPrioritas, prioritas === p.nilai && styles.teksChipPrioritasAktif]}>
+                          {p.label}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+
+                  <Text style={styles.labelAksiForm}>Developer *</Text>
+                  {daftarDeveloper.length === 0 ? (
+                    <Text style={styles.petunjukAksi}>Memuat daftar developer...</Text>
+                  ) : (
+                    daftarDeveloper.map((dev) => (
+                      <TouchableOpacity
+                        key={dev.id}
+                        style={[styles.opsiDeveloper, developerTerpilih === dev.id && styles.opsiDeveloperAktif]}
+                        onPress={() => setDeveloperTerpilih(dev.id)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: developerTerpilih === dev.id }}
+                      >
+                        <Ionicons
+                          name={developerTerpilih === dev.id ? 'checkmark-circle' : 'ellipse-outline'}
+                          size={20}
+                          color={developerTerpilih === dev.id ? '#E9A200' : '#8FA39A'}
+                        />
+                        <View style={styles.flex1}>
+                          <Text style={styles.namaDeveloper}>{dev.nama}</Text>
+                          <Text style={styles.usernameDeveloper}>{dev.username}</Text>
+                        </View>
+                      </TouchableOpacity>
+                    ))
+                  )}
+
+                  <TouchableOpacity
+                    style={[styles.tombolAksi, aksiLoading && styles.tombolNonaktif]}
+                    disabled={aksiLoading}
+                    onPress={kirimSetujui}
+                  >
+                    <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
+                    <Text style={styles.teksTombolAksi}>Setujui permintaan</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+
+              {transisiBoleh('dikerjakan') && (
+                <>
+                  <Text style={styles.labelAksiForm}>Catatan progres (opsional)</Text>
+                  <TextInput
+                    style={styles.inputAksi}
+                    value={catatanProgres}
+                    onChangeText={setCatatanProgres}
+                    placeholder="Catatan progres pekerjaan..."
+                    multiline
+                    numberOfLines={3}
+                    textAlignVertical="top"
+                  />
+                  <TouchableOpacity
+                    style={[styles.tombolAksi, aksiLoading && styles.tombolNonaktif]}
+                    disabled={aksiLoading}
+                    onPress={() => kirimStatus('dikerjakan', { catatan_progres: catatanProgres.trim() || undefined })}
+                  >
+                    <Ionicons name="play-outline" size={18} color="#FFFFFF" />
+                    <Text style={styles.teksTombolAksi}>Mulai kerjakan</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+
+              {transisiBoleh('selesai') && (
+                <>
+                  <Text style={styles.labelAksiForm}>Catatan penyelesaian *</Text>
+                  <TextInput
+                    style={styles.inputAksi}
+                    value={catatanPenyelesaian}
+                    onChangeText={setCatatanPenyelesaian}
+                    placeholder="Catatan penyerahan hasil pekerjaan..."
+                    multiline
+                    numberOfLines={3}
+                    textAlignVertical="top"
+                  />
+                  <TouchableOpacity
+                    style={[styles.tombolAksi, aksiLoading && styles.tombolNonaktif]}
+                    disabled={aksiLoading}
+                    onPress={kirimSelesai}
+                  >
+                    <Ionicons name="flag-outline" size={18} color="#FFFFFF" />
+                    <Text style={styles.teksTombolAksi}>Tandai selesai</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+            </View>
+          )}
+
           <View style={styles.kartu}>
             <Text style={styles.judulKartu}>Riwayat status</Text>
             {(data.riwayat || []).map((r) => (
@@ -133,6 +370,54 @@ const styles = StyleSheet.create({
   barisLabel: { width: 92, color: '#5F6D68', fontSize: 12 },
   barisNilai: { flex: 1, color: '#1E2A26', fontSize: 12, fontWeight: '600' },
   deskripsi: { marginTop: 12, fontSize: 13, lineHeight: 20, color: '#1E2A26' },
+  kartuAksi: { backgroundColor: '#173A34', borderRadius: 14, padding: 16, marginTop: 16 },
+  kepalaAksi: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 12 },
+  labelAksi: { color: '#E9A200', fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.6 },
+  labelAksiForm: { color: '#CFE0D8', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 14, marginBottom: 7 },
+  inputAksi: { backgroundColor: '#FFFFFF', borderRadius: 10, padding: 12, fontSize: 13.5, color: '#1E2A26', minHeight: 48 },
+  tombolAksi: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#E9A200',
+    borderRadius: 12,
+    paddingVertical: 13,
+    marginTop: 14,
+  },
+  tombolTolak: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#F0A3A3' },
+  tombolNonaktif: { opacity: 0.55 },
+  teksTombolAksi: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
+  teksTombolTolak: { color: '#F3B4B4', fontWeight: '700', fontSize: 14 },
+  pemisahAksi: { height: 1, backgroundColor: 'rgba(255,255,255,0.15)', marginVertical: 14 },
+  pilihanPrioritas: { flexDirection: 'row', gap: 8 },
+  chipPrioritas: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 9,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.35)',
+  },
+  chipPrioritasAktif: { backgroundColor: '#E9A200', borderColor: '#E9A200' },
+  teksChipPrioritas: { color: '#CFE0D8', fontWeight: '700', fontSize: 12.5 },
+  teksChipPrioritasAktif: { color: '#173A34' },
+  opsiDeveloper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.18)',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 8,
+  },
+  opsiDeveloperAktif: { borderColor: '#E9A200', backgroundColor: 'rgba(233,162,0,0.18)' },
+  namaDeveloper: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '700' },
+  usernameDeveloper: { color: '#B9C8C2', fontSize: 11.5, marginTop: 1 },
+  flex1: { flex: 1 },
+  petunjukAksi: { color: '#B9C8C2', fontSize: 12 },
   riwayat: { flexDirection: 'row', gap: 10, marginBottom: 16 },
   titik: { width: 11, height: 11, borderRadius: 6, backgroundColor: '#173A34', marginTop: 3 },
   riwayatJudul: { fontSize: 13, fontWeight: '700', color: '#173A34' },

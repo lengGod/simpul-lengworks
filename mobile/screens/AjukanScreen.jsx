@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -15,7 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { api } from '../services/api';
-import { flashGagal, flashPeringatan } from '../utils/flash';
+import { flashBerhasil, flashGagal, flashPeringatan } from '../utils/flash';
 
 const OPSI_JENIS = [
   {
@@ -144,17 +143,13 @@ export default function AjukanScreen({ navigation, route }) {
 
       if (modeEdit) {
         await api.ubah(editId, dataKirim, lampiran);
-        Alert.alert('Berhasil', 'Permintaan berhasil diperbarui.', [
-          { text: 'OK', onPress: () => navigation.goBack() },
-        ]);
+        flashBerhasil('Permintaan berhasil diperbarui.');
+        navigation.goBack();
         return;
       }
 
       const hasil = await api.buat(dataKirim, lampiran);
-      Alert.alert('Berhasil', `Permintaan berhasil diajukan dengan nomor ${hasil.data.nomor}.`, [
-        { text: 'Lihat detail', onPress: () => navigation.navigate('Detail', { id: hasil.data.id }) },
-        { text: 'Selesai' },
-      ]);
+      flashBerhasil(`Permintaan berhasil diajukan dengan nomor ${hasil.data.nomor}.`);
       setJudul('');
       setDeskripsi('');
       setTarget('');

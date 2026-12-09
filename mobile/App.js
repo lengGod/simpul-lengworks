@@ -1,6 +1,6 @@
-import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -16,32 +16,97 @@ import AkunScreen from './screens/AkunScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
+const IKON_TAB = {
+  Permintaan: { biasa: 'folder-open-outline', aktif: 'folder-open' },
+  'Ajukan baru': { biasa: 'add-circle-outline', aktif: 'add-circle' },
+  Akun: { biasa: 'person-outline', aktif: 'person' },
+};
+
+/*
+ * Tab bar kustom bergaya gelembung: lingkaran emas berisi ikon tab aktif
+ * muncul keluar dari atas bar dan bergeser halus (spring) setiap tab
+ * berubah. Ikon tab aktif di baris bawah disembunyikan karena sudah
+ * tergantikan ikon di dalam gelembung.
+ */
+function TabBarGelembung({ state, navigation }) {
+  const insets = useSafeAreaInsets();
+  const posisi = useRef(new Animated.Value(0)).current;
+  const sudahLayout = useRef(false);
+  const [lebar, setLebar] = useState(0);
+  const jumlah = state.routes.length;
+
+  useEffect(() => {
+    if (!lebar) return;
+    const lebarTab = lebar / jumlah;
+    Animated.spring(posisi, {
+      toValue: lebarTab * state.index + lebarTab / 2,
+      stiffness: 180,
+      damping: 20,
+      mass: 0.8,
+      useNativeDriver: true,
+    }).start();
+  }, [state.index, lebar, jumlah, posisi]);
+
+  const ruteAktif = state.routes[state.index];
+
+  return (
+    <View
+      style={[styles.tabBar, { paddingBottom: insets.bottom + 8 }]}
+      onLayout={(e) => {
+        const w = e.nativeEvent.layout.width;
+        if (!sudahLayout.current) {
+          sudahLayout.current = true;
+          const lebarTab = w / jumlah;
+          posisi.setValue(lebarTab * state.index + lebarTab / 2);
+        }
+        setLebar(w);
+      }}
+    >
+      <Animated.View style={[styles.gelembung, { transform: [{ translateX: posisi }] }]}>
+        <Ionicons name={IKON_TAB[ruteAktif.name].aktif} size={26} color="#FFFFFF" />
+      </Animated.View>
+      <View style={styles.tabRow}>
+        {state.routes.map((route, index) => {
+          const aktif = state.index === index;
+          const onPress = () => {
+            const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!aktif && !event.defaultPrevented) {
+              navigation.navigate(route.name, route.params);
+            }
+          };
+          return (
+            <Pressable
+              key={route.key}
+              style={styles.tab}
+              onPress={onPress}
+              accessibilityRole="button"
+              accessibilityState={{ selected: aktif }}
+              accessibilityLabel={route.name}
+            >
+              <Ionicons
+                name={aktif ? IKON_TAB[route.name].aktif : IKON_TAB[route.name].biasa}
+                size={24}
+                color="#1E2A26"
+                style={{ opacity: aktif ? 0 : 1 }}
+              />
+              <Text style={[styles.labelTab, aktif && styles.labelTabAktif]}>{route.name}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 function TabUtama() {
   return (
     <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: '#E9A200',
-        tabBarInactiveTintColor: '#1E2A26',
-        tabBarStyle: { borderTopWidth: 1, borderTopColor: '#173A34', backgroundColor: '#FFF' },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-      }}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <TabBarGelembung {...props} />}
     >
-      <Tab.Screen
-        name="Permintaan"
-        component={DaftarScreen}
-        options={{ tabBarIcon: ({ color, size }) => <Ionicons name="folder-open-outline" color={color} size={size} /> }}
-      />
-      <Tab.Screen
-        name="Ajukan baru"
-        component={AjukanScreen}
-        options={{ tabBarIcon: ({ color, size }) => <Ionicons name="add-circle-outline" color={color} size={size} /> }}
-      />
-      <Tab.Screen
-        name="Akun"
-        component={AkunScreen}
-        options={{ tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" color={color} size={size} /> }}
-      />
+      <Tab.Screen name="Permintaan" component={DaftarScreen} />
+      <Tab.Screen name="Ajukan baru" component={AjukanScreen} />
+      <Tab.Screen name="Akun" component={AkunScreen} />
     </Tab.Navigator>
   );
 }
@@ -85,4 +150,34 @@ export default function App() {
 
 const styles = StyleSheet.create({
   muat: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F7F4EC' },
+  tabBar: {
+    backgroundColor: '#FFFEFB',
+    borderTopWidth: 1.5,
+    borderTopColor: '#173A34',
+    paddingTop: 22,
+  },
+  gelembung: {
+    position: 'absolute',
+    top: -16,
+    left: 0,
+    width: 56,
+    height: 56,
+    marginLeft: -28,
+    borderRadius: 28,
+    backgroundColor: '#E9A200',
+    borderWidth: 3,
+    borderColor: '#FFFEFB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
+    elevation: 6,
+    shadowColor: '#173A34',
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  tabRow: { flexDirection: 'row' },
+  tab: { flex: 1, alignItems: 'center', gap: 3 },
+  labelTab: { fontSize: 11, fontWeight: '700', color: '#1E2A26' },
+  labelTabAktif: { color: '#B97900' },
 });

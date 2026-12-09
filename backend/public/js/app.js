@@ -150,29 +150,45 @@
     /* Overlay loading di dalam container tabel.
        Event processing.dt dari DataTables memberi tahu kapan AJAX
        mulai/selesai, jadi overlay muncul-tenggelam mengikuti prosesnya. */
-    var wrap = tabel.closest('.table-wrap');
-    if (wrap) {
-      var loading = document.createElement('div');
-      loading.className = 'table-loading';
-      loading.setAttribute('aria-live', 'polite');
-      loading.innerHTML =
+    // PENTING: DataTables mengganti elemen pembungkusnya saat menggambar
+    // ulang, jadi referensi elemen pembungkus TIDAK boleh disimpan.
+    // Setiap kali butuh, cari ulang .table-wrap yang masih hidup dari tabel.
+    var pastikanOverlay = function () {
+      var wrapHidup = tabel.closest('.table-wrap');
+      if (!wrapHidup) return null;
+      var ada = wrapHidup.querySelector('.table-loading');
+      if (ada) return ada;
+      var el = document.createElement('div');
+      el.className = 'table-loading';
+      el.setAttribute('aria-live', 'polite');
+      el.innerHTML =
         '<span class="loading-circ" aria-hidden="true"></span><span>Memuat data...</span>';
-      wrap.appendChild(loading);
+      wrapHidup.appendChild(el);
+      return el;
+    };
+    pastikanOverlay();
 
-      instance.on('processing.dt', function (event, settings, processing) {
-        loading.classList.toggle('tampil', !!processing);
-      });
+    instance.on('processing.dt', function (event, settings, processing) {
+      var el = pastikanOverlay();
+      if (el) el.classList.toggle('tampil', !!processing);
+    });
+    instance.on('draw.dt', function () { pastikanOverlay(); });
 
-      if (serverSide) {
-        // AJAX pertama mungkin sudah berjalan sebelum handler terpasang.
-        try {
-          if (instance.settings()[0].bBusy) loading.classList.add('tampil');
-        } catch (e) { /* abaikan, handler processing.dt akan menangani berikutnya */ }
-      } else {
-        // Tabel client-side (master) tidak memicu processing.dt:
-        // tampilkan sesaat saat tabel digambar pertama kali.
-        loading.classList.add('tampil');
-        setTimeout(function () { loading.classList.remove('tampil'); }, 450);
+    if (serverSide) {
+      // AJAX pertama mungkin sudah berjalan sebelum handler terpasang.
+      try {
+        if (instance.settings()[0].bBusy) {
+          var elBusy = pastikanOverlay();
+          if (elBusy) elBusy.classList.add('tampil');
+        }
+      } catch (e) { /* abaikan, handler processing.dt akan menangani berikutnya */ }
+    } else {
+      // Tabel client-side (master) tidak memicu processing.dt:
+      // tampilkan sesaat saat tabel digambar pertama kali.
+      var loadingAwal = pastikanOverlay();
+      if (loadingAwal) {
+        loadingAwal.classList.add('tampil');
+        setTimeout(function () { loadingAwal.classList.remove('tampil'); }, 450);
       }
     }
   }

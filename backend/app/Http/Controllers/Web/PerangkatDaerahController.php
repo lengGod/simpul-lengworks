@@ -11,7 +11,9 @@ class PerangkatDaerahController extends Controller
 {
     public function index()
     {
-        $daftar = PerangkatDaerah::withCount('permintaan')->orderBy('nama')->paginate(10);
+        // Semua baris dikirim ke tampilan; pencarian & pagination ditangani
+        // DataTables di sisi klien, sama persis dengan tabel permintaan.
+        $daftar = PerangkatDaerah::withCount('permintaan')->orderBy('nama')->get();
 
         return view('master.pd.index', compact('daftar'));
     }

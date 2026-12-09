@@ -13,7 +13,9 @@ class UserController extends Controller
 {
     public function index()
     {
-        $daftar = User::with('perangkatDaerah')->orderBy('name')->paginate(10);
+        // Semua baris dikirim ke tampilan; pencarian & pagination ditangani
+        // DataTables di sisi klien, sama persis dengan tabel permintaan.
+        $daftar = User::with('perangkatDaerah')->orderBy('name')->get();
 
         return view('master.user.index', compact('daftar'));
     }

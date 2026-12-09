@@ -15,7 +15,7 @@
 
 <div class="card-soft">
     <div class="filter-row">
-        <input type="search" id="cari" class="search-box" placeholder="Cari judul atau nomor...">
+        <input type="search" id="cari" class="search-box" data-cari="tabel-permintaan" placeholder="Cari judul atau nomor...">
         <button type="button" class="chip active" data-status="">Semua {{ $total }}</button>
         <button type="button" class="chip" data-status="diajukan">Perlu tindakan</button>
         <button type="button" class="chip" data-status="diverifikasi">Diverifikasi</button>
@@ -41,7 +41,7 @@
         <input type="hidden" id="filter-status" value="">
     </div>
 
-    <table id="tabel-permintaan" class="table-clean w-100" data-data-url="{{ route('permintaan.data') }}">
+    <table id="tabel-permintaan" class="table-clean tabel-data w-100" data-data-url="{{ route('permintaan.data') }}">
         <thead>
             <tr>
                 <th>Permintaan</th><th>Jalur</th><th>Status</th><th>Prioritas</th><th>Aksi</th>

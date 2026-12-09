@@ -428,7 +428,9 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
    Bootstrap/DataTables yang belang dengan kartu aplikasi. */
 .table-scroll { scrollbar-width: thin; scrollbar-color: #cfc7af transparent; }
 
-#tabel-permintaan { min-width: 740px; }
+/* Semua tabel DataTables (permintaan & master) punya lebar minimum sama,
+   layar sempit menggulir ke samping di dalam area tabel, bukan memampatkan. */
+.table-scroll table.dataTable { min-width: 720px; }
 
 .table-scroll table.dataTable thead > tr > th {
     font-size: 10.5px;

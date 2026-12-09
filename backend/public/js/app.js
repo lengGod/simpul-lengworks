@@ -74,35 +74,24 @@
     }
   }
 
-  /* ---------- DataTables halaman daftar ---------- */
-  function initDataTables() {
-    var tabel = document.getElementById('tabel-permintaan');
-    if (!tabel || !window.jQuery || !window.jQuery.fn || !window.jQuery.fn.DataTable) return;
+  /* ---------- DataTables untuk semua tabel daftar ----------
+     Tabel permintaan memakai server-side (data-data-url). Tabel master
+     (perangkat daerah & pengguna) memakai client-side dari baris yang
+     sudah dirender server, tetapi konfigurasi tampilannya disamakan:
+     10 data per halaman, pagination pil, dan scroll khusus isi tabel. */
+  var daftarTabel = {};
+
+  function initSatuTabel(tabel) {
+    if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.DataTable) return;
     if (tabel.dataset.dataTablesAktif === '1') return;
     tabel.dataset.dataTablesAktif = '1';
 
-    tabelPermintaan = window.jQuery(tabel).DataTable({
+    var serverSide = !!tabel.getAttribute('data-data-url');
+    var konteksPermintaan = tabel.id === 'tabel-permintaan';
+
+    var konfigurasi = {
       processing: true,
-      serverSide: true,
-      ajax: {
-        url: tabel.dataset.dataUrl || tabel.getAttribute('data-data-url'),
-        data: function (d) {
-          var status = document.getElementById('filter-status');
-          var prioritas = document.getElementById('filter-prioritas');
-          var pd = document.getElementById('filter-pd');
-          d.status = status ? status.value : '';
-          d.prioritas = prioritas ? prioritas.value : '';
-          d.perangkat_daerah_id = pd ? pd.value : '';
-        },
-      },
-      columns: [
-        { data: 'permintaan', name: 'nomor' },
-        { data: 'jalur', orderable: false, searchable: false },
-        { data: 'status', name: 'status' },
-        { data: 'prioritas', name: 'prioritas' },
-        { data: 'aksi', orderable: false, searchable: false },
-      ],
-      order: [[0, 'desc']],
+      serverSide: serverSide,
       // Bawaan 10 data per halaman, sama dengan contoh `per_page` pada
       // format respons Bagian 4.2 dokumen tugas. Pengguna tetap bisa
       // memilih 5 / 25 / 50 lewat menu di bawah tabel.
@@ -115,12 +104,50 @@
         // Teks bawaan disesuaikan dengan konteks aplikasi (bukan kata generik).
         processing: 'Memproses...',
         lengthMenu: 'Tampilkan _MENU_ data',
-        zeroRecords: 'Tidak ada permintaan yang cocok dengan pencarian.',
-        emptyTable: 'Belum ada permintaan.',
-        info: 'Menampilkan _START_–_END_ dari _TOTAL_ permintaan',
+        zeroRecords: konteksPermintaan
+          ? 'Tidak ada permintaan yang cocok dengan pencarian.'
+          : 'Tidak ada data yang cocok dengan pencarian.',
+        emptyTable: konteksPermintaan ? 'Belum ada permintaan.' : 'Belum ada data.',
+        info: konteksPermintaan
+          ? 'Menampilkan _START_–_END_ dari _TOTAL_ permintaan'
+          : 'Menampilkan _START_–_END_ dari _TOTAL_ data',
         paginate: { previous: '‹', next: '›' },
       },
-    });
+    };
+
+    if (serverSide) {
+      konfigurasi.ajax = {
+        url: tabel.getAttribute('data-data-url'),
+        data: function (d) {
+          var status = document.getElementById('filter-status');
+          var prioritas = document.getElementById('filter-prioritas');
+          var pd = document.getElementById('filter-pd');
+          d.status = status ? status.value : '';
+          d.prioritas = prioritas ? prioritas.value : '';
+          d.perangkat_daerah_id = pd ? pd.value : '';
+        },
+      };
+      konfigurasi.columns = [
+        { data: 'permintaan', name: 'nomor' },
+        { data: 'jalur', orderable: false, searchable: false },
+        { data: 'status', name: 'status' },
+        { data: 'prioritas', name: 'prioritas' },
+        { data: 'aksi', orderable: false, searchable: false },
+      ];
+      konfigurasi.order = [[0, 'desc']];
+    } else {
+      // Client-side: kolom terakhir berisi tombol aksi, jangan diurutkan.
+      konfigurasi.order = [[0, 'asc']];
+      konfigurasi.columnDefs = [{ orderable: false, searchable: false, targets: -1 }];
+    }
+
+    var instance = window.jQuery(tabel).DataTable(konfigurasi);
+    daftarTabel[tabel.id] = instance;
+    if (konteksPermintaan) tabelPermintaan = instance;
+  }
+
+  function initDataTables() {
+    document.querySelectorAll('.tabel-data').forEach(initSatuTabel);
   }
 
   function muatUlangTabel() {
@@ -175,10 +202,14 @@
   });
 
   document.addEventListener('input', function (event) {
-    if (event.target.id !== 'cari' || !tabelPermintaan) return;
+    // Kotak pencarian tiap tabel ditandai data-cari="<id tabel>".
+    var idTabel = event.target.dataset ? event.target.dataset.cari : null;
+    if (!idTabel && event.target.id === 'cari') idTabel = 'tabel-permintaan';
+    var tabel = idTabel ? daftarTabel[idTabel] : null;
+    if (!tabel) return;
     clearTimeout(timerCari);
     var kata = event.target.value;
-    timerCari = setTimeout(function () { tabelPermintaan.search(kata).draw(); }, 250);
+    timerCari = setTimeout(function () { tabel.search(kata).draw(); }, 250);
   });
 
   document.addEventListener('change', function (event) {

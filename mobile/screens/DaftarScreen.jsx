@@ -84,19 +84,10 @@ export default function DaftarScreen({ navigation }) {
   );
 
   const OPSI_JENIS = [
-    { key: "semua", label: "Semua Jenis" },
-    { key: "aplikasi_baru", label: "Aplikasi Baru" },
-    { key: "pengembangan_fitur", label: "Pengembangan Fitur" },
-    { key: "perbaikan_bug", label: "Perbaikan Bug" },
+    { key: "aplikasi_baru", label: "Baru" },
+    { key: "pengembangan_fitur", label: "Fitur" },
+    { key: "perbaikan_bug", label: "Bug" },
   ];
-  const OPSI_PRIORITAS = [
-    { key: "semua", label: "Semua Prioritas" },
-    { key: "tinggi", label: "Tinggi" },
-    { key: "sedang", label: "Sedang" },
-    { key: "rendah", label: "Rendah" },
-    { key: "belum", label: "Belum ditetapkan" },
-  ];
-
   const kata = kataKunci.trim().toLowerCase();
   const filterAktif =
     filter !== "semua" || filterJenis !== "semua" || filterPrioritas !== "semua" || kata !== "";
@@ -164,16 +155,6 @@ export default function DaftarScreen({ navigation }) {
             item.status,
           ),
     ).length;
-  }
-
-  function hitungJenis(key) {
-    return key === "semua" ? daftar.length : daftar.filter((i) => i.jenis === key).length;
-  }
-
-  function hitungPrioritas(key) {
-    if (key === "semua") return daftar.length;
-    if (key === "belum") return daftar.filter((i) => !i.prioritas).length;
-    return daftar.filter((i) => i.prioritas === key).length;
   }
 
   function kartu(item) {
@@ -267,28 +248,26 @@ export default function DaftarScreen({ navigation }) {
           <TouchableOpacity
             key={o.key}
             style={[styles.chip, filterJenis === o.key && styles.chipAktif]}
-            onPress={() => setFilterJenis(o.key)}
+            onPress={() => setFilterJenis(filterJenis === o.key ? "semua" : o.key)}
           >
             <Text style={[styles.teksChip, filterJenis === o.key && styles.teksChipAktif]}>
-              {o.label} {hitungJenis(o.key)}
+              {o.label}
             </Text>
           </TouchableOpacity>
         ))}
+        <TouchableOpacity
+          style={[styles.chip, filterPrioritas === "belum" && styles.chipAktif]}
+          onPress={() => setFilterPrioritas(filterPrioritas === "belum" ? "semua" : "belum")}
+          accessibilityRole="button"
+          accessibilityState={{ selected: filterPrioritas === "belum" }}
+          accessibilityLabel="Prioritas belum ditetapkan"
+        >
+          <Text style={[styles.teksChip, filterPrioritas === "belum" && styles.teksChipAktif]}>
+            Belum
+          </Text>
+        </TouchableOpacity>
       </View>
 
-      <View style={styles.filterGeser}>
-        {OPSI_PRIORITAS.map((o) => (
-          <TouchableOpacity
-            key={o.key}
-            style={[styles.chip, filterPrioritas === o.key && styles.chipAktif]}
-            onPress={() => setFilterPrioritas(o.key)}
-          >
-            <Text style={[styles.teksChip, filterPrioritas === o.key && styles.teksChipAktif]}>
-              {o.label} {hitungPrioritas(o.key)}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
 
       {filterAktif && (
         <View style={styles.barisHasil}>

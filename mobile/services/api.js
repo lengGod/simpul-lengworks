@@ -1,19 +1,37 @@
 import * as SecureStore from 'expo-secure-store';
+import Constants from 'expo-constants';
 import { NativeModules } from 'react-native';
 import { API_URL_KEY, DEFAULT_API_BASE_URL, TOKEN_KEY } from '../config';
 
-// Di Expo Go, URL bundle JS memuat IP komputer dev (mis.
-// exp://192.168.100.18:8081). Turunkan alamat API dari host yang sama
+// Di Expo Go, hostUri memuat IP komputer dev tempat Metro berjalan
+// (mis. 192.168.101.98:8081). Turunkan alamat API dari host yang sama
 // agar ponsel fisik otomatis menunjuk backend di PC yang sama tanpa
 // mengetik IP manual setiap kali jaringan/IP berubah. Di emulator
-// host-nya 10.0.2.2 sehingga hasilnya sama dengan default.
+// host-nya 10.0.2.2 sehingga hasilnya sama dengan default. URL bundle
+// (scriptURL) dipakai sebagai cadangan bila hostUri tidak tersedia.
 function alamatDariMetro() {
   try {
-    const url = NativeModules?.SourceCode?.scriptURL || '';
-    const cocok = url.match(/^[a-z][a-z0-9+.-]*:\/\/([^\/:?#]+)/i);
-    const host = cocok?.[1];
-    if (!host || host === 'localhost' || host === '127.0.0.1') return null;
-    return `http://${host}:8000/api`;
+    const kandidat = [
+      Constants.expoConfig?.hostUri,
+      Constants.manifest2?.extra?.expoGo?.developer?.hostUri,
+      Constants.manifest?.hostUri,
+      NativeModules?.SourceCode?.scriptURL,
+    ].filter(Boolean);
+
+    for (const nilai of kandidat) {
+      const cocok = String(nilai).match(/(?:^|\/\/|\s)([^\/:?#\s]+)(?::\d+)?(?:\/|$)/);
+      const host = cocok?.[1];
+      // Hanya terima IP atau nama host berdomain; selain itu kemungkinan
+      // path berkas lokal (build standalone), bukan alamat Metro.
+      const valid =
+        host &&
+        (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) ||
+          /^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$/.test(host));
+      if (valid && host !== 'localhost' && host !== '127.0.0.1') {
+        return `http://${host}:8000/api`;
+      }
+    }
+    return null;
   } catch (error) {
     return null;
   }

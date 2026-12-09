@@ -132,7 +132,7 @@ export default function AjukanScreen({ navigation }) {
 
   return (
     <View style={styles.layar}>
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+      <View style={[styles.header, { paddingTop: insets.top }]}>
         <Text style={styles.judulHeader}>Ajukan Baru</Text>
         <Text style={styles.subHeader}>Permintaan tersimpan dengan status Diajukan dan nomor otomatis.</Text>
       </View>

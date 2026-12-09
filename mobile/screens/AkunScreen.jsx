@@ -58,7 +58,7 @@ export default function AkunScreen() {
 
   return (
     <View style={styles.layar}>
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+      <View style={[styles.header, { paddingTop: insets.top }]}>
         <Text style={styles.judulHeader}>Akun</Text>
         <Text style={styles.subHeader}>Profil dan pengaturan aplikasi Anda.</Text>
       </View>

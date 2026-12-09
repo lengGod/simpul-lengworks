@@ -37,7 +37,7 @@ export default function DetailScreen({ route, navigation }) {
 
   return (
     <View style={styles.layar}>
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+      <View style={[styles.header, { paddingTop: insets.top }]}>
         <TouchableOpacity
           style={styles.tombolKembali}
           onPress={() => navigation.goBack()}

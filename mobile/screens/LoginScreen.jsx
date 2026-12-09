@@ -38,7 +38,7 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.layar, { paddingTop: Math.max(54, insets.top + 26) }]}
+      style={[styles.layar, { paddingTop: insets.top }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.brand}>

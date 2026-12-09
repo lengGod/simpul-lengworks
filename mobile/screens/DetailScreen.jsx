@@ -224,7 +224,22 @@ export default function DetailScreen({ route, navigation }) {
             <Text style={styles.label}>Posisi saat ini</Text>
             <ProgressLine status={data.status} />
             <View style={styles.langkah}>
-              <Text>Diajukan</Text><Text>Diverifikasi</Text><Text>Disetujui</Text><Text>Dikerjakan</Text><Text>Selesai</Text>
+              {['Diajukan', 'Diverifikasi', 'Disetujui', 'Dikerjakan', 'Selesai'].map((label, i) => (
+                <Text
+                  key={label}
+                  style={[
+                    styles.teksLangkah,
+                    i === 0 && styles.langkahKiri,
+                    i === 4 && styles.langkahKanan,
+                    i > 0 && i < 4 && styles.langkahTengah,
+                  ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                >
+                  {label}
+                </Text>
+              ))}
             </View>
           </View>
 
@@ -426,7 +441,13 @@ const styles = StyleSheet.create({
   judul: { color: '#173A34', fontSize: 23, fontWeight: '800', flex: 1, lineHeight: 28 },
   kartu: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#173A34', borderRadius: 14, padding: 16, marginTop: 16 },
   label: { fontSize: 11, fontWeight: '700', color: '#33433E', textTransform: 'uppercase' },
-  langkah: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 7 },
+  langkah: { flexDirection: 'row', marginTop: 7 },
+  // Tiap label menempati kolom selebar segmennya (flex:1) agar tidak
+  // pernah melebar keluar kartu pada layar sempit/font sistem besar.
+  teksLangkah: { flex: 1, fontSize: 10, fontWeight: '600', color: '#33433E' },
+  langkahKiri: { textAlign: 'left' },
+  langkahTengah: { textAlign: 'center' },
+  langkahKanan: { textAlign: 'right' },
   judulKartu: { fontSize: 17, fontWeight: '800', color: '#173A34', marginBottom: 14 },
   baris: { flexDirection: 'row', marginBottom: 9 },
   barisLabel: { width: 92, color: '#5F6D68', fontSize: 12 },

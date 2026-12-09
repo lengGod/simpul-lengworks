@@ -26,6 +26,14 @@ const FILTER = [
 export default function DaftarScreen({ navigation }) {
   const { user, logout } = useAuth();
   const insets = useSafeAreaInsets();
+  // Judul mengikuti peran: admin melihat semua, developer tugasnya,
+  // operator permintaan perangkat daerahnya (data sudah difilter backend).
+  const judulDaftar =
+    user?.peran === 'admin'
+      ? 'Semua Permintaan'
+      : user?.peran === 'developer'
+        ? 'Tugas Saya'
+        : 'Permintaan saya';
   const [daftar, setDaftar] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -100,7 +108,7 @@ export default function DaftarScreen({ navigation }) {
           </TouchableOpacity>
         </View>
         <Text style={styles.sub}>{user?.perangkat_daerah || 'Diskominfo'}</Text>
-        <Text style={styles.judulBesar}>Permintaan saya</Text>
+        <Text style={styles.judulBesar}>{judulDaftar}</Text>
       </View>
 
       <View style={styles.filter}>

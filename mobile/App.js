@@ -109,13 +109,18 @@ function TabBarGelembung({ state, navigation }) {
 }
 
 function TabUtama() {
+  const { user } = useAuth();
+  // Membuat permintaan hanya hak operator (backend menolak peran lain),
+  // jadi tab Ajukan Baru hanya ditampilkan untuk operator.
+  const bolehAjukan = user?.peran === 'operator';
+
   return (
     <Tab.Navigator
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <TabBarGelembung {...props} />}
     >
       <Tab.Screen name="Permintaan" component={DaftarScreen} />
-      <Tab.Screen name="Ajukan baru" component={AjukanScreen} />
+      {bolehAjukan && <Tab.Screen name="Ajukan baru" component={AjukanScreen} />}
       <Tab.Screen name="Akun" component={AkunScreen} />
     </Tab.Navigator>
   );

@@ -85,6 +85,7 @@
         <h2 class="card-title mb-0">Daftar permintaan</h2>
         <a href="{{ route('permintaan.index') }}" class="btn-outline-dark"><i class="bi bi-arrow-right" aria-hidden="true"></i>Lihat semua</a>
     </div>
+    <p class="geser-keterangan"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Geser tabel ke samping untuk melihat kolom lainnya.</p>
     <div class="table-responsive">
         <table class="table-clean table-min">
             <thead>

@@ -342,6 +342,17 @@
   document.addEventListener('DOMContentLoaded', mulai);
   document.addEventListener('turbo:load', mulai);
 
+  /* Pil "Geser" pada nav mobile hilang setelah nav digeser mentok.
+     Event scroll tidak meletup (bubble), jadi listener dipasang capture. */
+  document.addEventListener('scroll', function (event) {
+    var nav = event.target;
+    if (!nav || !nav.classList || !nav.classList.contains('topnav')) return;
+    var hint = nav.parentElement ? nav.parentElement.querySelector('.geser-hint') : null;
+    if (!hint) return;
+    var mentok = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4;
+    hint.classList.toggle('geser-habis', mentok);
+  }, true);
+
   /* ---------- Filter chip + pencarian daftar ---------- */
   document.addEventListener('click', function (event) {
     var chip = event.target.closest('.chip');

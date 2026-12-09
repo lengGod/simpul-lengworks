@@ -19,6 +19,8 @@
         <span class="search-wrap"><i class="bi bi-search" aria-hidden="true"></i><input type="search" class="search-box" data-cari="tabel-user" placeholder="Cari pengguna..."></span>
     </div>
 
+    <p class="geser-keterangan"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Geser tabel ke samping untuk melihat kolom lainnya.</p>
+
     <table id="tabel-user" class="table-clean tabel-data w-100">
         <thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Perangkat daerah</th><th>Aksi</th></tr></thead>
         <tbody>

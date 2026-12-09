@@ -55,6 +55,7 @@
             </div>
         </a>
 
+        <div class="topnav-wrap">
         <nav class="topnav" aria-label="Navigasi utama">
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-house-door" aria-hidden="true"></i>Beranda</a>
             @auth
@@ -65,6 +66,8 @@
                 @endif
             @endauth
         </nav>
+        <span class="geser-hint" aria-hidden="true">Geser <i class="bi bi-arrow-right-short"></i></span>
+        </div>
 
         @auth
             @php
@@ -100,6 +103,25 @@
     @include('partials.alerts')
     @yield('content')
 </main>
+
+<footer class="app-footer">
+    <div class="app-footer-inner">
+        <div class="footer-brand">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M2 20 L11 9 L17 16 L23 7 L30 20" stroke="#E9A200" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 25 H30" stroke="#E9A200" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div>
+                <div class="brand-name">Simpul</div>
+                <div class="footer-desc">Sistem Pengelolaan Permintaan Pengembangan Aplikasi Perangkat Daerah</div>
+            </div>
+        </div>
+        <div class="footer-copy">
+            Dinas Komunikasi dan Informatika Kabupaten Lampung Utara<br>
+            Tugas Seleksi Full Stack Developer 2026 · &copy; {{ now()->year }}
+        </div>
+    </div>
+</footer>
 
 {{-- Modal konfirmasi keluar --}}
 <div class="modal fade modal-tema" id="modal-logout" tabindex="-1" aria-hidden="true">

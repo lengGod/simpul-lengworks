@@ -44,6 +44,8 @@
         <input type="hidden" id="filter-status" value="">
     </div>
 
+    <p class="geser-keterangan"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Geser tabel ke samping untuk melihat kolom lainnya.</p>
+
     <table id="tabel-permintaan" class="table-clean tabel-data w-100" data-data-url="{{ route('permintaan.data') }}">
         <thead>
             <tr>

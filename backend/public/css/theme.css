@@ -387,102 +387,16 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
 }
 .input-ico input { padding-left: 38px; }
 
-/* ---------- SweetAlert2: dialog lembut, tidak kaku ----------
-   Sengaja dibuat berbeda dari tampilan bawaan SweetAlert2: tanpa border
-   tebal, ikon bawaan diganti lingkaran pastel kecil berisi satu tanda,
-   tombol berbentuk pil, dan backdrop buram (blur) tipis. */
-.swal2-container.simpul-backdrop {
-    background: rgba(26, 42, 38, 0.34);
-    -webkit-backdrop-filter: blur(5px) saturate(1.05);
-    backdrop-filter: blur(5px) saturate(1.05);
-    transition: opacity .25s ease;
-}
-
-@keyframes simpulMasuk {
-    from { opacity: 0; transform: translateY(10px) scale(.97); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.swal2-popup.simpul-popup {
-    border: none;
-    border-radius: 20px;
-    padding: 30px 28px 24px;
-    font-family: inherit;
-    background: #fffefb;
-    color: var(--ink-2);
-    box-shadow: 0 24px 60px rgba(23, 58, 52, .18), 0 4px 16px rgba(23, 58, 52, .08);
-    animation: simpulMasuk .28s cubic-bezier(.22, 1, .36, 1);
-}
-
-/* Ikon bawaan SweetAlert2 dinetralkan, diganti lingkaran pastel berisi tanda. */
-.simpul-popup .swal2-icon {
-    width: 56px;
-    height: 56px;
-    margin: 2px auto 14px;
-    border: none !important;
-    border-radius: 50%;
-    background: #eef3f1;
-}
-.simpul-popup .swal2-icon.swal2-success { background: #e8f3ec; }
-.simpul-popup .swal2-icon.swal2-warning { background: #fbf0d9; }
-.simpul-popup .swal2-icon.swal2-error   { background: #f9e8e8; }
-.simpul-popup .swal2-icon .swal2-icon-content {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--ink);
-}
-.simpul-ico-ok   { color: #2f7a4d; }
-.simpul-ico-warn { color: #b37900; font-size: 26px !important; }
-.simpul-ico-err  { color: #b23a3a; }
-
-.simpul-popup .swal2-title {
-    color: var(--ink);
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.35;
-    padding: 0;
-}
-.simpul-popup .swal2-html-container {
-    color: #5b6b64;
-    font-size: 13.5px;
-    line-height: 1.65;
-    text-align: left;
-    margin-top: 8px;
-}
-.simpul-popup .swal2-html-container ul { padding-left: 18px; margin: 4px 0 0; }
-.simpul-popup .swal2-actions { gap: 10px; margin-top: 24px; }
-.simpul-popup .swal2-styled.simpul-confirm {
-    background: var(--gold);
-    border: none;
-    border-radius: 999px;
-    padding: 11px 26px;
-    font-weight: 700;
-    font-size: 13.5px;
-    box-shadow: 0 6px 16px rgba(233, 162, 0, .35);
-    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
-}
-.simpul-popup .swal2-styled.simpul-confirm:hover {
-    background: var(--gold-dark);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba(233, 162, 0, .4);
-}
-.simpul-popup .swal2-styled.simpul-cancel {
-    background: transparent;
-    border: 1.5px solid #ddd5c3;
-    color: var(--ink);
-    border-radius: 999px;
-    padding: 10px 24px;
-    font-weight: 600;
-    font-size: 13.5px;
-    box-shadow: none;
-    transition: background .15s ease, border-color .15s ease;
-}
-.simpul-popup .swal2-styled.simpul-cancel:hover { background: #f3efe4; border-color: #cfc6ad; }
-.simpul-popup .swal2-timer-progress-bar { background: var(--gold); }
+/* ---------- SweetAlert2: tampilan bawaan, warna tema aplikasi ----------
+   Sengaja memakai tampilan default SweetAlert2 apa adanya (animasi,
+   backdrop, ikon, tombol) agar perilaku buka/tutupnya tidak rusak.
+   Warna tombol diatur lewat parameter resmi confirmButtonColor dan
+   cancelButtonColor di js/app.js. Menimpa `animation` popup kustom
+   sebelumnya membuat popup gagal menutup karena proses tutup SweetAlert2
+   digerakkan event animationend. Di CSS hanya font dan timer progress
+   bar yang diselaraskan, keduanya tidak mengganggu mekanisme tutup. */
+.swal2-popup { font-family: inherit; }
+.swal2-timer-progress-bar { background: var(--gold); }
 
 /* ---------- DataTables: hanya isi tabel yang scroll ----------
    Pembungkus tabel diberi tinggi maksimum + overflow sendiri, dan baris

@@ -11,29 +11,17 @@
   var tabelPermintaan = null;
   var timerCari = null;
 
-  /* ---------- SweetAlert2 dengan tema aplikasi ---------- */
+  /* ---------- SweetAlert2: tampilan bawaan, warna tema aplikasi ----------
+     Sengaja tanpa customClass/animasi kustom agar perilaku buka-tutup
+     SweetAlert2 tetap utuh. Warna tombol diatur lewat parameter resmi. */
   if (window.Swal) {
     window.Swal = window.Swal.mixin({
-      customClass: {
-        container: 'simpul-backdrop',
-        popup: 'simpul-popup',
-        confirmButton: 'simpul-confirm',
-        cancelButton: 'simpul-cancel',
-      },
-      buttonsStyling: false,
-      backdrop: true,
+      confirmButtonColor: '#E9A200',
+      cancelButtonColor: '#173A34',
       confirmButtonText: 'OK',
       cancelButtonText: 'Batal',
     });
   }
-
-  // Ikon bawaan SweetAlert2 (lingkaran besar berwarna) diganti satu tanda
-  // di dalam lingkaran pastel kecil agar dialog terasa lebih ringan.
-  var IKON = {
-    success: '<span class="simpul-ico-ok">✓</span>',
-    warning: '<span class="simpul-ico-warn">!</span>',
-    error: '<span class="simpul-ico-err">×</span>',
-  };
 
   function tampilkanFlash() {
     var wadah = document.querySelector('.flash-payload');
@@ -51,7 +39,7 @@
     if (data.tipe === 'success') {
       window.Swal.fire({
         icon: 'success',
-        iconHtml: IKON.success,
+        iconColor: '#2E7D4F',
         title: 'Berhasil',
         text: data.pesan,
         timer: 3500,
@@ -60,14 +48,14 @@
     } else if (data.tipe === 'error') {
       window.Swal.fire({
         icon: 'warning',
-        iconHtml: IKON.warning,
+        iconColor: '#C98A00',
         title: 'Perhatian',
         text: data.pesan,
       });
     } else if (data.tipe === 'validasi' && Array.isArray(data.daftar) && data.daftar.length) {
       window.Swal.fire({
         icon: 'error',
-        iconHtml: IKON.error,
+        iconColor: '#B23A3A',
         title: 'Periksa kembali input Anda',
         html: '<ul><li>' + data.daftar.join('</li><li>') + '</li></ul>',
       });
@@ -271,7 +259,7 @@
             var pesan = (hasil.j.errors ? Object.values(hasil.j.errors).flat().join('\n') : null)
               || hasil.j.message || 'Perubahan status gagal.';
             if (window.Swal) {
-              window.Swal.fire({ icon: 'error', iconHtml: IKON.error, title: 'Tidak berhasil', text: pesan });
+              window.Swal.fire({ icon: 'error', iconColor: '#B23A3A', title: 'Tidak berhasil', text: pesan });
             } else {
               window.alert(pesan);
             }
@@ -290,7 +278,7 @@
           if (window.Swal) {
             window.Swal.fire({
               icon: 'success',
-              iconHtml: IKON.success,
+              iconColor: '#2E7D4F',
               title: 'Berhasil',
               text: hasil.j.message,
               timer: 2200,
@@ -303,7 +291,7 @@
         })
         .catch(function () {
           if (window.Swal) {
-            window.Swal.fire({ icon: 'error', iconHtml: IKON.error, title: 'Gagal terhubung', text: 'Tidak dapat terhubung ke server.' });
+            window.Swal.fire({ icon: 'error', iconColor: '#B23A3A', title: 'Gagal terhubung', text: 'Tidak dapat terhubung ke server.' });
           } else {
             window.alert('Gagal terhubung ke server.');
           }
@@ -320,7 +308,7 @@
       if (window.Swal) {
         window.Swal.fire({
           icon: 'warning',
-          iconHtml: IKON.warning,
+          iconColor: '#C98A00',
           title: 'Hapus data ini?',
           text: 'Data yang dihapus tidak dapat dikembalikan.',
           showCancelButton: true,

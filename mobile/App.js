@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { CardStyleInterpolators, createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
@@ -20,7 +20,11 @@ import DetailScreen from './screens/DetailScreen';
 import AjukanScreen from './screens/AjukanScreen';
 import AkunScreen from './screens/AkunScreen';
 
-const Stack = createNativeStackNavigator();
+// JS stack (bukan native stack) agar perilaku pindah halaman seperti
+// tab navigation: semua layar di stack tetap terpasang/hidup, perpindahan
+// hanya mengganti tampilan secara instan tanpa layar dicabut (tidak ada
+// kedipan blank putih di antaranya).
+const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 // Latar navigator disamakan krem halaman agar strip di belakang pil
@@ -162,17 +166,15 @@ function Root() {
 
   return (
     <NavigationContainer theme={TemaNavigasi}>
-      {/* Transisi antarhalaman dibuat polos: fade opacity saja tanpa
-          geser/ease-in-out, dan layar tidak aktif tidak dilepas dari
-          hierarki (detachInactiveScreens=false) agar tidak ada celah
-          kosong berkedip putih di antara perpindahan. Latar container
-          disamakan krem aplikasi; loading ditangani skeleton. */}
+      {/* Model tab navigation: tanpa animasi sama sekali, semua layar
+          tetap terpasang seperti tab sehingga pindah halaman instan
+          tanpa kedipan blank. Loading ditangani skeleton. */}
       <Stack.Navigator
-        detachInactiveScreens={false}
         screenOptions={{
           headerShown: false,
-          animation: 'fade',
-          contentStyle: { backgroundColor: '#F7F4EC' },
+          gestureEnabled: false,
+          cardStyleInterpolator: CardStyleInterpolators.forNoAnimation,
+          cardStyle: { backgroundColor: '#F7F4EC' },
         }}
       >
         {user ? (

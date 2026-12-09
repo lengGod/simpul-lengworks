@@ -19,7 +19,7 @@
         <div class="col-12 col-md-6">
             <div class="field">
                 <label for="jenis">Jenis *</label>
-                <select id="jenis" name="jenis" required>
+                <select id="jenis" name="jenis" class="select-cerdas" data-placeholder="Pilih jenis" required>
                     <option value="">Pilih jenis</option>
                     @foreach (App\Support\Konstanta::JENIS as $jenis)
                         <option value="{{ $jenis }}" {{ old('jenis', $permintaan->jenis ?? '') === $jenis ? 'selected' : '' }}>

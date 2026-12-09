@@ -104,7 +104,7 @@
                             </div>
                             <div class="field">
                                 <label>Developer</label>
-                                <select name="developer_id" required>
+                                <select name="developer_id" class="select-cerdas" data-placeholder="Pilih developer" required>
                                     <option value="">Pilih developer</option>
                                     @foreach ($developer as $dev)
                                         <option value="{{ $dev->id }}">{{ $dev->name }} · 2 tugas aktif</option>

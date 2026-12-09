@@ -211,6 +211,10 @@
     if (!form || !modalEl) return;
 
     form.reset();
+    // Samakan tampilan dropdown pintar dengan nilai hasil reset.
+    form.querySelectorAll('select.select-cerdas').forEach(function (sel) {
+      if (sel.tomselect) sel.tomselect.clear(true);
+    });
     form.action = pemicu.dataset.formAction;
 
     var nilaiMetode = pemicu.dataset.formMethod || 'POST';
@@ -228,7 +232,13 @@
       var namaField = (sisa.charAt(0).toLowerCase() + sisa.slice(1))
         .replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
       var input = form.elements.namedItem(namaField);
-      if (input) input.value = pemicu.dataset[kunci];
+      if (input) {
+        input.value = pemicu.dataset[kunci];
+        // Select pintar tidak berubah hanya dari .value; beri tahu instance-nya.
+        if (input.tagName === 'SELECT' && input.tomselect) {
+          input.tomselect.setValue(input.value, true);
+        }
+      }
     });
 
     var password = form.querySelector('[name="password"]');
@@ -237,10 +247,38 @@
     bukaModalMaster(modalEl);
   });
 
+  /* ---------- Dropdown pintar (bisa dicari) dengan Tom Select ----------
+     Dipakai select yang bertanda .select-cerdas. Instance wajib dihancurkan
+     sebelum Turbo menyimpan snapshot halaman (turbo:before-cache), agar
+     halaman yang dipulihkan dari cache tidak membawa DOM hasil Tom Select. */
+  function initSelectCerdas() {
+    if (!window.TomSelect) return;
+    document.querySelectorAll('select.select-cerdas').forEach(function (el) {
+      if (el.tomselect) return;
+      // Elemen <select> asli disembunyikan Tom Select; atribut required
+      // padanya dapat memicu error "not focusable" di browser.
+      // Kewajiban isi tetap ditegakkan validasi server-side.
+      el.removeAttribute('required');
+      el.tomselect = new TomSelect(el, {
+        placeholder: el.dataset.placeholder || 'Pilih...',
+        searchField: ['text'],
+        allowEmptyOption: true,
+        maxOptions: 100,
+      });
+    });
+  }
+
+  document.addEventListener('turbo:before-cache', function () {
+    document.querySelectorAll('select.select-cerdas').forEach(function (el) {
+      if (el.tomselect) el.tomselect.destroy();
+    });
+  });
+
   /* ---------- Inisialisasi per halaman ---------- */
   function mulai() {
     tampilkanFlash();
     initDataTables();
+    initSelectCerdas();
     bukaModalOtomatis();
   }
 

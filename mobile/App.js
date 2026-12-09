@@ -130,6 +130,7 @@ function TabUtama() {
 
   return (
     <Tab.Navigator
+      detachInactiveScreens={false}
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <TabBarGelembung {...props} />}
     >
@@ -161,9 +162,19 @@ function Root() {
 
   return (
     <NavigationContainer theme={TemaNavigasi}>
-      {/* Transisi antarhalaman dibuat polos tanpa animasi ease-in-out;
-          loading ditangani skeleton pada tiap layar. */}
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'none' }}>
+      {/* Transisi antarhalaman dibuat polos: fade opacity saja tanpa
+          geser/ease-in-out, dan layar tidak aktif tidak dilepas dari
+          hierarki (detachInactiveScreens=false) agar tidak ada celah
+          kosong berkedip putih di antara perpindahan. Latar container
+          disamakan krem aplikasi; loading ditangani skeleton. */}
+      <Stack.Navigator
+        detachInactiveScreens={false}
+        screenOptions={{
+          headerShown: false,
+          animation: 'fade',
+          contentStyle: { backgroundColor: '#F7F4EC' },
+        }}
+      >
         {user ? (
           <>
             <Stack.Screen name="Utama" component={TabUtama} />
@@ -182,7 +193,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <Root />
+        <View style={styles.akar}>
+          <Root />
+        </View>
         <FlashMessage />
       </AuthProvider>
     </SafeAreaProvider>
@@ -190,6 +203,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  akar: { flex: 1, backgroundColor: '#F7F4EC' },
   muat: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F7F4EC' },
   // Container navigasi melayang (floating pill) TANPA outline:
   // hanya latar putih lembut, sudut membulat penuh, dan bayangan.

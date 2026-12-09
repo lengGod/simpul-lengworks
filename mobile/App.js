@@ -38,12 +38,14 @@ function TabBarGelembung({ state, navigation }) {
   useEffect(() => {
     if (!lebar) return;
     const lebarTab = lebar / jumlah;
+    // useNativeDriver false karena lebar segmen garis ikut dianimasikan
+    // dari nilai yang sama agar garis selalu mengikuti posisi gelembung.
     Animated.spring(posisi, {
       toValue: lebarTab * state.index + lebarTab / 2,
       stiffness: 180,
       damping: 20,
       mass: 0.8,
-      useNativeDriver: true,
+      useNativeDriver: false,
     }).start();
   }, [state.index, lebar, jumlah, posisi]);
 
@@ -62,6 +64,36 @@ function TabBarGelembung({ state, navigation }) {
         setLebar(w);
       }}
     >
+      {lebar > 0 && (
+        <>
+          <Animated.View
+            style={[
+              styles.garisTab,
+              styles.garisKiri,
+              {
+                width: posisi.interpolate({
+                  inputRange: [34, Math.max(35, lebar - 34)],
+                  outputRange: [0, Math.max(0, lebar - 68)],
+                  extrapolate: 'clamp',
+                }),
+              },
+            ]}
+          />
+          <Animated.View
+            style={[
+              styles.garisTab,
+              styles.garisKanan,
+              {
+                width: posisi.interpolate({
+                  inputRange: [34, Math.max(35, lebar - 34)],
+                  outputRange: [Math.max(0, lebar - 68), 0],
+                  extrapolate: 'clamp',
+                }),
+              },
+            ]}
+          />
+        </>
+      )}
       <Animated.View style={[styles.gelembung, { transform: [{ translateX: posisi }] }]}>
         <Ionicons name={IKON_TAB[ruteAktif.name].aktif} size={26} color="#FFFFFF" />
       </Animated.View>
@@ -152,10 +184,13 @@ const styles = StyleSheet.create({
   muat: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F7F4EC' },
   tabBar: {
     backgroundColor: '#FFFEFB',
-    borderTopWidth: 1.5,
-    borderTopColor: '#173A34',
     paddingTop: 22,
   },
+  // Garis atas container digambar sebagai dua segmen yang putus tepat
+  // di sekeliling gelembung dan lebarnya mengikuti posisi gelembung.
+  garisTab: { position: 'absolute', top: 0, height: 1.5, backgroundColor: '#173A34' },
+  garisKiri: { left: 0 },
+  garisKanan: { right: 0 },
   gelembung: {
     position: 'absolute',
     top: -16,

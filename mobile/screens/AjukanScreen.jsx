@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
@@ -65,14 +65,37 @@ function Label({ ikon, children, pertama = false }) {
   );
 }
 
-export default function AjukanScreen({ navigation }) {
+export default function AjukanScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  // Layar yang sama dipakai untuk tambah dan ubah: mode edit membawa id
+  // permintaan (dari tombol Ubah di Detail) dan mengisi form dari API.
+  const modeEdit = route?.params?.mode === 'edit' && !!route?.params?.id;
+  const editId = route?.params?.id;
   const [judul, setJudul] = useState('');
   const [jenis, setJenis] = useState('aplikasi_baru');
   const [deskripsi, setDeskripsi] = useState('');
   const [target, setTarget] = useState('');
   const [lampiran, setLampiran] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [memuatAwal, setMemuatAwal] = useState(modeEdit);
+
+  useEffect(() => {
+    if (!modeEdit) return;
+    (async () => {
+      try {
+        const hasil = await api.detail(editId);
+        const d = hasil.data;
+        setJudul(d.judul || '');
+        setJenis(d.jenis || 'aplikasi_baru');
+        setDeskripsi(d.deskripsi || '');
+        setTarget(d.target_tanggal || '');
+      } catch (error) {
+        flashGagal('Gagal memuat data', error.detail || error.message);
+      } finally {
+        setMemuatAwal(false);
+      }
+    })();
+  }, [modeEdit, editId]);
 
   async function pilihLampiran() {
     try {
@@ -107,15 +130,22 @@ export default function AjukanScreen({ navigation }) {
     }
     setLoading(true);
     try {
-      const hasil = await api.buat(
-        {
-          judul: judul.trim(),
-          jenis,
-          deskripsi: deskripsi.trim(),
-          target_tanggal: target,
-        },
-        lampiran,
-      );
+      const dataKirim = {
+        judul: judul.trim(),
+        jenis,
+        deskripsi: deskripsi.trim(),
+        target_tanggal: target,
+      };
+
+      if (modeEdit) {
+        await api.ubah(editId, dataKirim, lampiran);
+        Alert.alert('Berhasil', 'Permintaan berhasil diperbarui.', [
+          { text: 'OK', onPress: () => navigation.goBack() },
+        ]);
+        return;
+      }
+
+      const hasil = await api.buat(dataKirim, lampiran);
       Alert.alert('Berhasil', `Permintaan berhasil diajukan dengan nomor ${hasil.data.nomor}.`, [
         { text: 'Lihat detail', onPress: () => navigation.navigate('Detail', { id: hasil.data.id }) },
         { text: 'Selesai' },
@@ -134,8 +164,13 @@ export default function AjukanScreen({ navigation }) {
   return (
     <View style={styles.layar}>
       <View style={[styles.header, { paddingTop: insets.top }]}>
-        <Text style={styles.judulHeader}>Ajukan Baru</Text>
-        <Text style={styles.subHeader}>Permintaan tersimpan dengan status Diajukan dan nomor otomatis.</Text>
+        <Text style={styles.judulHeader}>{modeEdit ? 'Ubah Permintaan' : 'Ajukan Baru'}</Text>
+        <Text style={styles.subHeader}>
+          {modeEdit
+            ? 'Perubahan hanya dapat dilakukan saat status masih Diajukan.'
+            : 'Permintaan tersimpan dengan status Diajukan dan nomor otomatis.'}
+        </Text>
+        {memuatAwal && <Text style={styles.memuatAwal}>Memuat data permintaan...</Text>}
       </View>
 
       <ScrollView contentContainerStyle={styles.isi}>
@@ -224,8 +259,8 @@ export default function AjukanScreen({ navigation }) {
               <ActivityIndicator color="#fff" />
             ) : (
               <View style={styles.teksTombolBaris}>
-                <Ionicons name="send" size={16} color="#FFFFFF" />
-                <Text style={styles.teksTombol}>Kirim permintaan</Text>
+                <Ionicons name={modeEdit ? 'save-outline' : 'send'} size={16} color="#FFFFFF" />
+                <Text style={styles.teksTombol}>{modeEdit ? 'Simpan perubahan' : 'Kirim permintaan'}</Text>
               </View>
             )}
           </TouchableOpacity>
@@ -240,6 +275,7 @@ const styles = StyleSheet.create({
   header: { backgroundColor: '#173A34', paddingHorizontal: 20, paddingBottom: 18 },
   judulHeader: { color: '#FFFFFF', fontSize: 24, fontWeight: '800' },
   subHeader: { color: '#B9C8C2', fontSize: 12, marginTop: 4, lineHeight: 17 },
+  memuatAwal: { color: '#E9A200', fontSize: 12, fontWeight: '700', marginTop: 8 },
   isi: { padding: 16, paddingBottom: 36 },
   kartu: {
     backgroundColor: '#FFFFFF',

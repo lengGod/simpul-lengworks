@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import {
   ActivityIndicator,
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,6 +13,7 @@ import {
 } from 'react-native';
 import StatusBadge from '../components/StatusBadge';
 import ProgressLine from '../components/ProgressLine';
+import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { flashBerhasil, flashGagal, flashPeringatan } from '../utils/flash';
@@ -66,7 +68,13 @@ export default function DetailScreen({ route, navigation }) {
     }
   }, [id]);
 
-  useEffect(() => { muat(); }, [muat]);
+  // Muat ulang setiap kembali ke layar ini (mis. setelah selesai mengedit),
+  // agar perubahan isi/status langsung terlihat tanpa membuka ulang.
+  useFocusEffect(
+    useCallback(() => {
+      muat();
+    }, [muat]),
+  );
 
   // Daftar developer hanya dimuat untuk admin saat akan menyetujui.
   useEffect(() => {
@@ -75,6 +83,31 @@ export default function DetailScreen({ route, navigation }) {
       .then((hasil) => setDaftarDeveloper(hasil.data || []))
       .catch((error) => flashGagal('Gagal memuat developer', error.detail || error.message));
   }, [user?.peran, data?.status]);
+
+  // Koreksi isi hanya untuk operator pemilik selama masih Diajukan.
+  const bolehKoreksi =
+    user?.peran === 'operator' &&
+    data?.status === 'diajukan' &&
+    Number(data?.pemohon_id) === Number(user?.id);
+
+  function hapusPermintaan() {
+    Alert.alert('Hapus permintaan?', 'Permintaan yang dihapus tidak dapat dikembalikan.', [
+      { text: 'Batal', style: 'cancel' },
+      {
+        text: 'Ya, hapus',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await api.hapus(id);
+            flashBerhasil('Permintaan berhasil dihapus.');
+            navigation.goBack();
+          } catch (error) {
+            flashGagal('Gagal menghapus', error.detail || error.message);
+          }
+        },
+      },
+    ]);
+  }
 
   function transisiBoleh(ke) {
     if (!data || !user) return false;
@@ -157,6 +190,29 @@ export default function DetailScreen({ route, navigation }) {
             <Text style={styles.judul}>{data.judul}</Text>
             <StatusBadge status={data.status} />
           </View>
+
+          {bolehKoreksi && (
+            <View style={styles.barisKoreksi}>
+              <TouchableOpacity
+                style={styles.tombolUbah}
+                onPress={() => navigation.navigate('Ubah', { mode: 'edit', id })}
+                accessibilityRole="button"
+                accessibilityLabel="Ubah permintaan"
+              >
+                <Ionicons name="create-outline" size={16} color="#173A34" />
+                <Text style={styles.teksTombolUbah}>Ubah</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.tombolHapus}
+                onPress={hapusPermintaan}
+                accessibilityRole="button"
+                accessibilityLabel="Hapus permintaan"
+              >
+                <Ionicons name="trash-outline" size={16} color="#B23A3A" />
+                <Text style={styles.teksTombolHapus}>Hapus</Text>
+              </TouchableOpacity>
+            </View>
+          )}
 
           <View style={styles.kartu}>
             <Text style={styles.label}>Posisi saat ini</Text>
@@ -418,6 +474,33 @@ const styles = StyleSheet.create({
   usernameDeveloper: { color: '#B9C8C2', fontSize: 11.5, marginTop: 1 },
   flex1: { flex: 1 },
   petunjukAksi: { color: '#B9C8C2', fontSize: 12 },
+  barisKoreksi: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  tombolUbah: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    borderWidth: 1.5,
+    borderColor: '#173A34',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    paddingVertical: 11,
+  },
+  teksTombolUbah: { color: '#173A34', fontWeight: '700', fontSize: 13.5 },
+  tombolHapus: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    borderWidth: 1.5,
+    borderColor: '#B23A3A',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    paddingVertical: 11,
+  },
+  teksTombolHapus: { color: '#B23A3A', fontWeight: '700', fontSize: 13.5 },
   riwayat: { flexDirection: 'row', gap: 10, marginBottom: 16 },
   titik: { width: 11, height: 11, borderRadius: 6, backgroundColor: '#173A34', marginTop: 3 },
   riwayatJudul: { fontSize: 13, fontWeight: '700', color: '#173A34' },

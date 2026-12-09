@@ -159,6 +159,7 @@ function Root() {
           <>
             <Stack.Screen name="Utama" component={TabUtama} />
             <Stack.Screen name="Detail" component={DetailScreen} />
+            <Stack.Screen name="Ubah" component={AjukanScreen} />
           </>
         ) : (
           <Stack.Screen name="Login" component={LoginScreen} />

@@ -85,6 +85,26 @@ export const api = {
 
   ubahStatus: (id, payload) => request(`/permintaan/${id}/status`, { method: 'POST', body: payload }),
 
+  // Koreksi isi permintaan (operator pemilik, status masih Diajukan).
+  // Dikirim sebagai POST dengan _method=PUT karena FormData multipart
+  // tidak terbaca PHP pada method PUT asli.
+  ubah: (id, data, lampiran = null) => {
+    if (!lampiran) {
+      return request(`/permintaan/${id}`, { method: 'POST', body: { ...data, _method: 'PUT' } });
+    }
+    const form = new FormData();
+    Object.entries(data).forEach(([kunci, nilai]) => form.append(kunci, nilai));
+    form.append('_method', 'PUT');
+    form.append('lampiran', {
+      uri: lampiran.uri,
+      name: lampiran.name,
+      type: lampiran.mimeType || 'application/pdf',
+    });
+    return request(`/permintaan/${id}`, { method: 'POST', body: form });
+  },
+
+  hapus: (id) => request(`/permintaan/${id}`, { method: 'DELETE' }),
+
   // Dengan lampiran, data dikirim sebagai FormData agar berkas ikut terkirim
   // dalam satu permintaan (aturan berkas ditegakkan juga di server).
   buat: (data, lampiran = null) => {

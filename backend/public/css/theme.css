@@ -141,8 +141,10 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
 
 /* Bar horizontal sederhana untuk ringkasan */
 .bar-row { display: grid; grid-template-columns: 140px 1fr 26px; gap: 12px; align-items: center; margin-bottom: 12px; font-size: 13px; }
-.bar-track { height: 12px; background: #e6e3da; border-radius: 8px; overflow: hidden; }
-.bar-fill { height: 100%; background: var(--ink); border-radius: 8px; }
+/* span bersifat inline: width/height diabaikan browser.
+   display:block wajib agar batang grafik benar-benar tergambar. */
+.bar-track { display: block; height: 12px; background: #e6e3da; border-radius: 8px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--ink); border-radius: 8px; }
 .bar-fill.gold { background: var(--gold); }
 .bar-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
 

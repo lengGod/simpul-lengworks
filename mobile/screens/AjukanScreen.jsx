@@ -104,7 +104,10 @@ export default function AjukanScreen({ navigation, route }) {
       const hasil = await DocumentPicker.getDocumentAsync({
         type: TIPE_BOLEH,
         multiple: false,
-        copyToCacheDirectory: true,
+        // Jangan salin ke cache picker: file hasil salinannya di sebagian
+        // perangkat Android tidak bisa dibaca pengunggah. Pakai URI asli
+        // (content://); services/api menyalinnya sendiri sebelum unggah.
+        copyToCacheDirectory: false,
       });
       if (hasil.canceled) return;
       const berkas = hasil.assets?.[0];

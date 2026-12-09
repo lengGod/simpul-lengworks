@@ -138,23 +138,22 @@ async function unggah(path, { method = 'POST', field = {}, berkas }) {
     if (nilai !== null && nilai !== undefined) parameters[kunci] = String(nilai);
   });
 
-  // uploadAsync hanya membaca berkas file://. URI dari pemilih berkas
-  // bisa berbentuk content:// di sebagian perangkat, jadi salin dulu
-  // ke direktori cache bila bukan file://.
+  // Selalu salin berkas dari URI picker (content:// atau file://) ke
+  // cache milik kita dulu. File salinan DocumentPicker di cache terbukti
+  // "isn't readable" bagi uploader di perangkat nyata; salinan dari
+  // copyAsync adalah berkas biasa yang pasti bisa dibaca uploadAsync.
   let uriBerkas = berkas.uri;
-  if (!String(uriBerkas).startsWith('file://')) {
-    try {
-      const namaAman = String(berkas.name || 'lampiran').replace(/[^\w.\-]+/g, '_');
-      const tujuan = `${cacheDirectory}${namaAman}`;
-      await copyAsync({ from: uriBerkas, to: tujuan });
-      uriBerkas = tujuan;
-    } catch (error) {
-      throw new ApiError(
-        'Berkas lampiran tidak dapat dibaca perangkat.',
-        0,
-        error?.message || null,
-      );
-    }
+  try {
+    const namaAman = String(berkas.name || 'lampiran').replace(/[^\w.\-]+/g, '_');
+    const tujuan = `${cacheDirectory}lampiran-${Date.now()}-${namaAman}`;
+    await copyAsync({ from: uriBerkas, to: tujuan });
+    uriBerkas = tujuan;
+  } catch (error) {
+    throw new ApiError(
+      'Berkas lampiran tidak dapat dibaca perangkat.',
+      0,
+      error?.message || null,
+    );
   }
 
   let hasil;

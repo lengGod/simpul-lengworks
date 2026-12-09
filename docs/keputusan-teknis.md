@@ -149,6 +149,29 @@ untuk uji lokal tetap kompatibel dengan MySQL. Validasi nilai ada di `Konstanta`
 
 ---
 
+## 4b. Catatan mobile
+
+- **Navigasi:** React Navigation (stack untuk Login/Detail, bottom tabs untuk
+  Permintaan / Ajukan baru / Akun). Alasan: strukturnya jelas dan mudah dijelaskan.
+- **`services/api.js` adalah satu-satunya tempat `fetch`.** Layar tidak pernah
+  memanggil `fetch` langsung. Galat jaringan dan galat 401/403/422 dibedakan.
+- **`AuthContext` adalah satu-satunya tempat status login.** Token disimpan di
+  `expo-secure-store`, bukan AsyncStorage biasa.
+- **Alamat API** bisa diganti di `config.js` ATAU lewat tab Akun. Nilai dari tab
+  Akun disimpan di SecureStore dan dipakai `getApiUrl()` setiap kali request.
+- **Filter chip** dihitung di sisi aplikasi dari data yang sudah difilter server
+  sesuai peran. Tidak ada endpoint khusus untuk filter chip.
+
+**Q: Kenapa tidak pakai Flutter?**
+A: Tugas mengizinkan Flutter atau React Native. Saya memilih React Native karena
+sudah akrab dengan JavaScript/TypeScript dan bisa memakai library React Navigation.
+Keduanya tetap saya pelajari untuk wawancara.
+
+**Q: Kenapa tidak ada ubah status di mobile?**
+A: Dokumen Bagian 4.3 hanya mewajibkan Login, Daftar, Detail, dan (nilai tambah)
+Logout. Tombol status sudah ada di web; mobile sengaja dibuat ringan dan sesuai
+peran operator yang hanya melihat status.
+
 ## 5. Hasil uji yang sudah dijalankan
 
 | Uji | Hasil |
@@ -165,6 +188,8 @@ untuk uji lokal tetap kompatibel dengan MySQL. Validasi nilai ada di `Konstanta`
 | Web login → dashboard → DataTables AJAX | 200 |
 | Web ubah status `diajukan → diverifikasi` | 302, riwayat bertambah 1 |
 | Web ubah status `diverifikasi → selesai` | ditolak, riwayat tidak bertambah |
+| `php artisan test` | 8 test lulus (22 assertion) |
+| `npx expo export --platform android` | bundle berhasil, 860 modul |
 
 ---
 

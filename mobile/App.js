@@ -73,7 +73,7 @@ function TabBarGelembung({ state, navigation }) {
     >
       <Animated.View style={[styles.latarGelembung, { transform: [{ translateX: posisi }] }]} />
       <Animated.View style={[styles.gelembung, { transform: [{ translateX: posisi }] }]}>
-        <Ionicons name={IKON_TAB[ruteAktif.name].aktif} size={26} color="#FFFFFF" />
+        <Ionicons name={IKON_TAB[ruteAktif.name].aktif} size={22} color="#FFFFFF" />
       </Animated.View>
       <View style={styles.tabRow}>
         {state.routes.map((route, index) => {
@@ -177,22 +177,22 @@ const styles = StyleSheet.create({
   // sehingga background navigasi mengikuti bentuk dan posisi gelembung.
   latarGelembung: {
     position: 'absolute',
-    top: 6,
+    top: 12,
     left: 0,
-    width: 76,
-    height: 44,
-    marginLeft: -38,
-    borderRadius: 22,
+    width: 58,
+    height: 36,
+    marginLeft: -29,
+    borderRadius: 18,
     backgroundColor: '#F8EBC8',
   },
   gelembung: {
     position: 'absolute',
-    top: -20,
+    top: -16,
     left: 0,
-    width: 56,
-    height: 56,
-    marginLeft: -28,
-    borderRadius: 28,
+    width: 48,
+    height: 48,
+    marginLeft: -24,
+    borderRadius: 24,
     backgroundColor: '#E9A200',
     borderWidth: 3,
     borderColor: '#FFFEFB',

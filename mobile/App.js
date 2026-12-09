@@ -71,6 +71,7 @@ function TabBarGelembung({ state, navigation }) {
         setLebar(w);
       }}
     >
+      <Animated.View style={[styles.latarGelembung, { transform: [{ translateX: posisi }] }]} />
       <Animated.View style={[styles.gelembung, { transform: [{ translateX: posisi }] }]}>
         <Ionicons name={IKON_TAB[ruteAktif.name].aktif} size={26} color="#FFFFFF" />
       </Animated.View>
@@ -159,13 +160,11 @@ export default function App() {
 
 const styles = StyleSheet.create({
   muat: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F7F4EC' },
-  // Container navigasi melayang (floating pill): terpisah dari tepi
-  // layar dengan sudut membulat penuh, border tema, dan bayangan.
+  // Container navigasi melayang (floating pill) TANPA outline:
+  // hanya latar putih lembut, sudut membulat penuh, dan bayangan.
   tabBar: {
     backgroundColor: '#FFFEFB',
     marginHorizontal: 18,
-    borderWidth: 1.5,
-    borderColor: '#173A34',
     borderRadius: 34,
     paddingTop: 18,
     elevation: 8,
@@ -173,6 +172,18 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.18,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },
+  },
+  // Latar pil lembut di belakang gelembung; bergerak bersama gelembung
+  // sehingga background navigasi mengikuti bentuk dan posisi gelembung.
+  latarGelembung: {
+    position: 'absolute',
+    top: 6,
+    left: 0,
+    width: 76,
+    height: 44,
+    marginLeft: -38,
+    borderRadius: 22,
+    backgroundColor: '#F8EBC8',
   },
   gelembung: {
     position: 'absolute',

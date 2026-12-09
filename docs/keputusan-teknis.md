@@ -153,7 +153,10 @@ untuk uji lokal tetap kompatibel dengan MySQL. Validasi nilai ada di `Konstanta`
 **Q: Kenapa tabel web menampilkan 10 data per halaman?**
 A: Mengikuti contoh format respons Bagian 4.2 dokumen (`"per_page": 10`).
 Pengguna tetap bisa memilih 5/25/50 lewat menu di bawah tabel; API menerima
-parameter yang sama (`per_page`, `page`). Area isi tabel dibuat scroll sendiri
+parameter yang sama (`per_page`, `page`). Saat tabel memuat data, overlay
+"Memuat data..." dengan lingkaran berputar tampil di dalam container tabel
+(`.table-wrap`), digerakkan event `processing.dt` DataTables; indikator
+memuat bawaan DataTables dimatikan agar tidak dobel. Area isi tabel dibuat scroll sendiri
 (`.table-scroll`, header `sticky`) supaya saat data digeser, filter dan
 pagination di luar tabel tetap diam. Catatan bug: CSS bawaan DataTables
 memberi `position: relative` pada kolom yang bisa diurutkan sehingga sticky

@@ -14,6 +14,9 @@ import {
 } from 'react-native';
 import StatusBadge from '../components/StatusBadge';
 import ModalKonfirmasi from '../components/ModalKonfirmasi';
+import * as WebBrowser from 'expo-web-browser';
+import * as Sharing from 'expo-sharing';
+import { cacheDirectory, downloadAsync } from 'expo-file-system/legacy';
 import ProgressLine from '../components/ProgressLine';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../services/api';
@@ -58,6 +61,7 @@ export default function DetailScreen({ route, navigation }) {
   const [developerTerpilih, setDeveloperTerpilih] = useState(null);
   const [daftarDeveloper, setDaftarDeveloper] = useState([]);
   const [tampilKonfirmasiHapus, setTampilKonfirmasiHapus] = useState(false);
+  const [mengunduhId, setMengunduhId] = useState(null);
 
   const muat = useCallback(async () => {
     setGalat('');
@@ -103,6 +107,44 @@ export default function DetailScreen({ route, navigation }) {
       navigation.goBack();
     } catch (error) {
       flashGagal('Gagal menghapus', error.detail || error.message);
+    }
+  }
+
+  function formatUkuranLampiran(ukuran) {
+    if (!ukuran) return '';
+    if (ukuran < 1024 * 1024) return `${Math.round(ukuran / 1024)} KB`;
+    return `${(ukuran / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+  }
+
+  async function lihatLampiran(lampiran) {
+    try {
+      await WebBrowser.openBrowserAsync(lampiran.url);
+    } catch (error) {
+      flashGagal('Gagal membuka lampiran', error.message);
+    }
+  }
+
+  async function unduhLampiran(lampiran) {
+    if (mengunduhId) return;
+    setMengunduhId(lampiran.id);
+    try {
+      const namaAman = String(lampiran.nama_file || 'lampiran').replace(/[^\w.\-]+/g, '_');
+      const tujuan = `${cacheDirectory}${namaAman}`;
+      const hasil = await downloadAsync(lampiran.url, tujuan);
+      if (hasil.status < 200 || hasil.status >= 300) {
+        throw new Error(`Server merespons status ${hasil.status}.`);
+      }
+      flashBerhasil('Lampiran berhasil diunduh.');
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(tujuan, {
+          mimeType: lampiran.tipe || undefined,
+          dialogTitle: lampiran.nama_file,
+        });
+      }
+    } catch (error) {
+      flashGagal('Gagal mengunduh lampiran', error.message);
+    } finally {
+      setMengunduhId(null);
     }
   }
 
@@ -245,7 +287,51 @@ export default function DetailScreen({ route, navigation }) {
             <Baris label="Pemohon" value={data.pemohon || '-'} />
             <Baris label="Prioritas" value={data.prioritas ? LABEL[data.prioritas] : 'Belum ditetapkan'} />
             <Baris label="Developer" value={data.developer || 'Belum ditugaskan'} />
-            <Baris label="Lampiran" value={data.lampiran?.length ? data.lampiran[0].nama_file : 'Tidak ada'} />
+            {data.lampiran?.length ? (
+              <View style={styles.grupLampiran}>
+                <Text style={styles.label}>Lampiran</Text>
+                {data.lampiran.map((lampiran) => (
+                  <View key={lampiran.id} style={styles.lampiranBaris}>
+                    <View style={styles.lampiranIkon}>
+                      <Ionicons
+                        name={lampiran.tipe?.startsWith('image/') ? 'image-outline' : 'document-outline'}
+                        size={19}
+                        color="#173A34"
+                      />
+                    </View>
+                    <View style={styles.lampiranTeks}>
+                      <Text style={styles.lampiranNama} numberOfLines={1}>{lampiran.nama_file}</Text>
+                      <Text style={styles.lampiranMeta}>
+                        {formatUkuranLampiran(lampiran.ukuran) || lampiran.tipe || ''}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      style={styles.tombolIkon}
+                      onPress={() => lihatLampiran(lampiran)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Lihat lampiran ${lampiran.nama_file}`}
+                    >
+                      <Ionicons name="eye-outline" size={18} color="#173A34" />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.tombolIkon, styles.tombolUnduh]}
+                      disabled={mengunduhId === lampiran.id}
+                      onPress={() => unduhLampiran(lampiran)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Unduh lampiran ${lampiran.nama_file}`}
+                    >
+                      {mengunduhId === lampiran.id ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <Ionicons name="download-outline" size={18} color="#FFFFFF" />
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Baris label="Lampiran" value="Tidak ada" />
+            )}
             <Text style={styles.deskripsi}>{data.deskripsi}</Text>
           </View>
 
@@ -459,6 +545,38 @@ const styles = StyleSheet.create({
   barisLabel: { width: 92, color: '#5F6D68', fontSize: 12 },
   barisNilai: { flex: 1, color: '#1E2A26', fontSize: 12, fontWeight: '600' },
   deskripsi: { marginTop: 12, fontSize: 13, lineHeight: 20, color: '#1E2A26' },
+  grupLampiran: { marginTop: 2 },
+  lampiranBaris: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#EEF3F1',
+    borderRadius: 12,
+    padding: 10,
+    marginTop: 8,
+  },
+  lampiranIkon: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lampiranTeks: { flex: 1 },
+  lampiranNama: { color: '#1E2A26', fontSize: 12.5, fontWeight: '700' },
+  lampiranMeta: { color: '#5F6D68', fontSize: 11, marginTop: 2 },
+  tombolIkon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: '#173A34',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tombolUnduh: { backgroundColor: '#E9A200', borderColor: '#E9A200' },
   kartuAksi: { backgroundColor: '#173A34', borderRadius: 14, padding: 16, marginTop: 16 },
   kepalaAksi: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 12 },
   labelAksi: { color: '#E9A200', fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.6 },

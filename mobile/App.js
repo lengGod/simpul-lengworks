@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import Svg, { Path } from 'react-native-svg';
 
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginScreen from './screens/LoginScreen';
@@ -79,8 +80,8 @@ function TabBarGelembung({ state, navigation }) {
               styles.garisKiri,
               {
                 width: posisi.interpolate({
-                  inputRange: [34, Math.max(35, lebar - 34)],
-                  outputRange: [0, Math.max(0, lebar - 68)],
+                  inputRange: [40, Math.max(41, lebar - 40)],
+                  outputRange: [0, Math.max(0, lebar - 80)],
                   extrapolate: 'clamp',
                 }),
               },
@@ -92,14 +93,21 @@ function TabBarGelembung({ state, navigation }) {
               styles.garisKanan,
               {
                 width: posisi.interpolate({
-                  inputRange: [34, Math.max(35, lebar - 34)],
-                  outputRange: [Math.max(0, lebar - 68), 0],
+                  inputRange: [40, Math.max(41, lebar - 40)],
+                  outputRange: [Math.max(0, lebar - 80), 0],
                   extrapolate: 'clamp',
                 }),
               },
             ]}
           />
         </>
+      )}
+      {lebar > 0 && (
+        <Animated.View style={[styles.lengkungPembungkus, { transform: [{ translateX: posisi }] }]}>
+          <Svg width={80} height={30} viewBox="0 0 80 30">
+            <Path d="M0 0 A 40 30 0 0 0 80 0" fill="none" stroke="#173A34" strokeWidth={1.5} />
+          </Svg>
+        </Animated.View>
       )}
       <Animated.View style={[styles.gelembung, { transform: [{ translateX: posisi }] }]}>
         <Ionicons name={IKON_TAB[ruteAktif.name].aktif} size={26} color="#FFFFFF" />
@@ -198,6 +206,17 @@ const styles = StyleSheet.create({
   garisTab: { position: 'absolute', top: 0, height: 1.5, backgroundColor: '#173A34' },
   garisKiri: { left: 0 },
   garisKanan: { right: 0 },
+  // Lengkungan SVG yang bergerak bersama gelembung, mengisi celah garis
+  // dengan lekuk yang mengikuti kontur bawah gelembung.
+  lengkungPembungkus: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 80,
+    height: 30,
+    marginLeft: -40,
+    zIndex: 1,
+  },
   gelembung: {
     position: 'absolute',
     top: -16,

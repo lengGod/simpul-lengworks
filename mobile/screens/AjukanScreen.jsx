@@ -10,10 +10,59 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as DocumentPicker from 'expo-document-picker';
 import { api } from '../services/api';
-import { LABEL } from '../utils/status';
 
-const JENIS = ['aplikasi_baru', 'pengembangan_fitur', 'perbaikan_bug'];
+const OPSI_JENIS = [
+  {
+    nilai: 'aplikasi_baru',
+    label: 'Aplikasi Baru',
+    ikon: 'rocket-outline',
+    ikonAktif: 'rocket',
+    keterangan: 'Buat aplikasi atau sistem yang benar-benar baru.',
+  },
+  {
+    nilai: 'pengembangan_fitur',
+    label: 'Pengembangan Fitur',
+    ikon: 'construct-outline',
+    ikonAktif: 'construct',
+    keterangan: 'Tambah atau ubah fitur pada aplikasi yang sudah ada.',
+  },
+  {
+    nilai: 'perbaikan_bug',
+    label: 'Perbaikan Bug',
+    ikon: 'bug-outline',
+    ikonAktif: 'bug',
+    keterangan: 'Perbaiki kerusakan atau kesalahan pada aplikasi.',
+  },
+];
+
+const TIPE_BOLEH = ['application/pdf', 'image/jpeg', 'image/png'];
+const UKURAN_MAKS_LAMPIRAN = 2 * 1024 * 1024;
+
+function tipeDariNama(nama = '') {
+  const kecil = nama.toLowerCase();
+  if (kecil.endsWith('.pdf')) return 'application/pdf';
+  if (kecil.endsWith('.jpg') || kecil.endsWith('.jpeg')) return 'image/jpeg';
+  if (kecil.endsWith('.png')) return 'image/png';
+  return null;
+}
+
+function formatUkuran(ukuran) {
+  if (!ukuran) return '';
+  if (ukuran < 1024 * 1024) return `${Math.round(ukuran / 1024)} KB`;
+  return `${(ukuran / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+}
+
+function Label({ ikon, children, pertama = false }) {
+  return (
+    <View style={[styles.labelBaris, pertama && styles.labelBarisPertama]}>
+      <Ionicons name={ikon} size={14} color="#C98A00" />
+      <Text style={styles.label}>{children}</Text>
+    </View>
+  );
+}
 
 export default function AjukanScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -21,21 +70,51 @@ export default function AjukanScreen({ navigation }) {
   const [jenis, setJenis] = useState('aplikasi_baru');
   const [deskripsi, setDeskripsi] = useState('');
   const [target, setTarget] = useState('');
+  const [lampiran, setLampiran] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  async function pilihLampiran() {
+    try {
+      const hasil = await DocumentPicker.getDocumentAsync({
+        type: TIPE_BOLEH,
+        multiple: false,
+        copyToCacheDirectory: true,
+      });
+      if (hasil.canceled) return;
+      const berkas = hasil.assets?.[0];
+      if (!berkas) return;
+
+      const tipe = berkas.mimeType || tipeDariNama(berkas.name);
+      if (!TIPE_BOLEH.includes(tipe)) {
+        Alert.alert('Lampiran tidak didukung', 'Gunakan berkas PDF, JPG, atau PNG.');
+        return;
+      }
+      if (berkas.size && berkas.size > UKURAN_MAKS_LAMPIRAN) {
+        Alert.alert('Lampiran terlalu besar', 'Ukuran maksimal lampiran adalah 2 MB.');
+        return;
+      }
+      setLampiran({ ...berkas, mimeType: tipe });
+    } catch (error) {
+      Alert.alert('Gagal membuka berkas', 'Pemilih berkas tidak dapat dibuka. Silakan coba lagi.');
+    }
+  }
 
   async function kirim() {
     if (!judul.trim() || deskripsi.trim().length < 10 || !/^\d{4}-\d{2}-\d{2}$/.test(target)) {
-      Alert.alert('Periksa input', 'Judul, deskripsi minimal 10 karakter, dan target tanggal YYYY-MM-DD wajib diisi.');
+      Alert.alert('Periksa input', 'Judul, deskripsi minimal 10 karakter, dan target tanggal format YYYY-MM-DD wajib diisi dengan benar.');
       return;
     }
     setLoading(true);
     try {
-      const hasil = await api.buat({
-        judul: judul.trim(),
-        jenis,
-        deskripsi: deskripsi.trim(),
-        target_tanggal: target,
-      });
+      const hasil = await api.buat(
+        {
+          judul: judul.trim(),
+          jenis,
+          deskripsi: deskripsi.trim(),
+          target_tanggal: target,
+        },
+        lampiran,
+      );
       Alert.alert('Berhasil', `Permintaan ${hasil.data.nomor} diajukan.`, [
         { text: 'Lihat detail', onPress: () => navigation.navigate('Detail', { id: hasil.data.id }) },
         { text: 'Selesai' },
@@ -43,6 +122,7 @@ export default function AjukanScreen({ navigation }) {
       setJudul('');
       setDeskripsi('');
       setTarget('');
+      setLampiran(null);
     } catch (error) {
       Alert.alert('Gagal', error.detail || error.message);
     } finally {
@@ -51,66 +131,186 @@ export default function AjukanScreen({ navigation }) {
   }
 
   return (
-    <ScrollView style={styles.layar} contentContainerStyle={[styles.isi, { paddingTop: insets.top + 16 }]}>
-      <Text style={styles.judul}>Ajukan baru</Text>
-      <Text style={styles.petunjuk}>Permintaan tersimpan dengan status Diajukan.</Text>
-
-      <Text style={styles.label}>Judul</Text>
-      <TextInput style={styles.input} value={judul} onChangeText={setJudul} placeholder="Judul permintaan" />
-
-      <Text style={styles.label}>Jenis</Text>
-      <View style={styles.jenis}>
-        {JENIS.map((j) => (
-          <TouchableOpacity
-            key={j}
-            style={[styles.pilihan, jenis === j && styles.pilihanAktif]}
-            onPress={() => setJenis(j)}
-          >
-            <Text style={[styles.teksPilihan, jenis === j && styles.teksPilihanAktif]}>{LABEL[j]}</Text>
-          </TouchableOpacity>
-        ))}
+    <View style={styles.layar}>
+      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+        <Text style={styles.judulHeader}>Ajukan Baru</Text>
+        <Text style={styles.subHeader}>Permintaan tersimpan dengan status Diajukan dan nomor otomatis.</Text>
       </View>
 
-      <Text style={styles.label}>Deskripsi kebutuhan</Text>
-      <TextInput
-        style={[styles.input, styles.textarea]}
-        value={deskripsi}
-        onChangeText={setDeskripsi}
-        placeholder="Jelaskan kebutuhan..."
-        multiline
-        numberOfLines={4}
-        textAlignVertical="top"
-      />
+      <ScrollView contentContainerStyle={styles.isi}>
+        <View style={styles.kartu}>
+          <Label ikon="create-outline" pertama>Judul permintaan *</Label>
+          <TextInput style={styles.input} value={judul} onChangeText={setJudul} placeholder="Judul permintaan" />
 
-      <Text style={styles.label}>Target waktu (YYYY-MM-DD)</Text>
-      <TextInput
-        style={styles.input}
-        value={target}
-        onChangeText={setTarget}
-        placeholder="2027-03-01"
-        keyboardType="numbers-and-punctuation"
-      />
+          <Label ikon="grid-outline">Jenis permintaan *</Label>
+          {OPSI_JENIS.map((opsi) => {
+            const terpilih = jenis === opsi.nilai;
+            return (
+              <TouchableOpacity
+                key={opsi.nilai}
+                style={[styles.opsi, terpilih && styles.opsiAktif]}
+                onPress={() => setJenis(opsi.nilai)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: terpilih }}
+              >
+                <View style={[styles.opsiIkon, terpilih && styles.opsiIkonAktif]}>
+                  <Ionicons name={terpilih ? opsi.ikonAktif : opsi.ikon} size={20} color="#173A34" />
+                </View>
+                <View style={styles.opsiTeks}>
+                  <Text style={styles.opsiLabel}>{opsi.label}</Text>
+                  <Text style={styles.opsiKeterangan}>{opsi.keterangan}</Text>
+                </View>
+                <Ionicons
+                  name={terpilih ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={22}
+                  color={terpilih ? '#C98A00' : '#C8CFCA'}
+                />
+              </TouchableOpacity>
+            );
+          })}
 
-      <TouchableOpacity style={styles.tombol} onPress={kirim} disabled={loading}>
-        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.teksTombol}>Kirim permintaan</Text>}
-      </TouchableOpacity>
-    </ScrollView>
+          <Label ikon="calendar-outline">Target waktu *</Label>
+          <TextInput
+            style={styles.input}
+            value={target}
+            onChangeText={setTarget}
+            placeholder="2027-03-01"
+            keyboardType="numbers-and-punctuation"
+          />
+          <Text style={styles.petunjuk}>Format tanggal: tahun-bulan-tanggal, contoh 2027-03-01.</Text>
+
+          <Label ikon="chatbox-ellipses-outline">Deskripsi kebutuhan *</Label>
+          <TextInput
+            style={[styles.input, styles.textarea]}
+            value={deskripsi}
+            onChangeText={setDeskripsi}
+            placeholder="Jelaskan kebutuhan pengguna dan hasil yang diharapkan..."
+            multiline
+            numberOfLines={5}
+            textAlignVertical="top"
+          />
+          <Text style={styles.petunjuk}>Minimal 10 karakter.</Text>
+
+          <Label ikon="attach-outline">Lampiran pendukung (opsional)</Label>
+          {lampiran ? (
+            <View style={styles.berkasChip}>
+              <View style={styles.berkasIkon}>
+                <Ionicons name="document-outline" size={20} color="#173A34" />
+              </View>
+              <View style={styles.opsiTeks}>
+                <Text style={styles.berkasNama} numberOfLines={1}>{lampiran.name}</Text>
+                <Text style={styles.berkasUkuran}>{formatUkuran(lampiran.size)}</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setLampiran(null)}
+                accessibilityRole="button"
+                accessibilityLabel="Hapus lampiran"
+                style={styles.tombolHapusBerkas}
+              >
+                <Ionicons name="close-circle" size={22} color="#B23A3A" />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity style={styles.kotakUnggah} onPress={pilihLampiran} accessibilityRole="button">
+              <Ionicons name="cloud-upload-outline" size={26} color="#C98A00" />
+              <Text style={styles.teksUnggahJudul}>Tambah lampiran</Text>
+              <Text style={styles.teksUnggahKet}>PDF, JPG, atau PNG · maksimal 2 MB</Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity style={styles.tombol} onPress={kirim} disabled={loading}>
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <View style={styles.teksTombolBaris}>
+                <Ionicons name="send" size={16} color="#FFFFFF" />
+                <Text style={styles.teksTombol}>Kirim permintaan</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   layar: { flex: 1, backgroundColor: '#F7F4EC' },
-  isi: { padding: 18, paddingTop: 24, paddingBottom: 40 },
-  judul: { fontSize: 26, fontWeight: '800', color: '#173A34' },
-  petunjuk: { color: '#5F6D68', fontSize: 12, marginBottom: 18 },
-  label: { fontSize: 11, fontWeight: '700', color: '#33433E', marginTop: 14, marginBottom: 6 },
+  header: { backgroundColor: '#173A34', paddingHorizontal: 20, paddingBottom: 18 },
+  judulHeader: { color: '#FFFFFF', fontSize: 24, fontWeight: '800' },
+  subHeader: { color: '#B9C8C2', fontSize: 12, marginTop: 4, lineHeight: 17 },
+  isi: { padding: 16, paddingBottom: 36 },
+  kartu: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#173A34',
+    borderRadius: 14,
+    padding: 18,
+  },
+  labelBaris: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 18, marginBottom: 7 },
+  labelBarisPertama: { marginTop: 0 },
+  label: { fontSize: 11, fontWeight: '700', color: '#33433E', textTransform: 'uppercase', letterSpacing: 0.5 },
   input: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#173A34', borderRadius: 10, padding: 12, fontSize: 14 },
-  textarea: { minHeight: 100 },
-  jenis: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pilihan: { borderWidth: 1.5, borderColor: '#173A34', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },
-  pilihanAktif: { backgroundColor: '#173A34' },
-  teksPilihan: { color: '#173A34', fontSize: 12, fontWeight: '700' },
-  teksPilihanAktif: { color: '#fff' },
-  tombol: { backgroundColor: '#E9A200', borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 24 },
+  textarea: { minHeight: 110 },
+  petunjuk: { color: '#5F6D68', fontSize: 11.5, marginTop: 5 },
+  opsi: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1.5,
+    borderColor: '#E3DDCC',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 10,
+  },
+  opsiAktif: { borderColor: '#E9A200', backgroundColor: '#FBF3DC' },
+  opsiIkon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#EEF3F1',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  opsiIkonAktif: { backgroundColor: '#F8EBC8' },
+  opsiTeks: { flex: 1 },
+  opsiLabel: { color: '#173A34', fontSize: 14, fontWeight: '700' },
+  opsiKeterangan: { color: '#5F6D68', fontSize: 11.5, lineHeight: 16, marginTop: 2 },
+  kotakUnggah: {
+    borderWidth: 1.5,
+    borderColor: '#CFC7AF',
+    backgroundColor: '#FCFAF4',
+    borderRadius: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    gap: 5,
+  },
+  teksUnggahJudul: { color: '#173A34', fontSize: 13.5, fontWeight: '700' },
+  teksUnggahKet: { color: '#5F6D68', fontSize: 11.5 },
+  berkasChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1.5,
+    borderColor: '#173A34',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 12,
+  },
+  berkasIkon: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#E8F3EC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  berkasNama: { color: '#173A34', fontSize: 13, fontWeight: '700' },
+  berkasUkuran: { color: '#5F6D68', fontSize: 11, marginTop: 2 },
+  tombolHapusBerkas: { padding: 4 },
+  tombol: { backgroundColor: '#E9A200', borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 22 },
+  teksTombolBaris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   teksTombol: { color: '#fff', fontWeight: '700', fontSize: 15 },
 });

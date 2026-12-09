@@ -95,4 +95,22 @@ class AlurPermintaanTest extends TestCase
 
         app(PermintaanService::class)->ubahStatus($permintaan, 'ditolak', $admin, []);
     }
+
+    public function test_api_dapat_membuat_permintaan_dengan_lampiran(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $operator = User::where('username', 'operator.dinas')->firstOrFail();
+        $token = $operator->createToken('test')->plainTextToken;
+
+        $this->withToken($token)->post('/api/permintaan', [
+            'judul' => 'Permintaan API dengan lampiran',
+            'jenis' => 'aplikasi_baru',
+            'deskripsi' => 'Deskripsi uji lampiran melalui API mobile.',
+            'target_tanggal' => now()->addMonth()->toDateString(),
+            'lampiran' => \Illuminate\Http\UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
+        ])->assertCreated()
+            ->assertJsonPath('data.judul', 'Permintaan API dengan lampiran')
+            ->assertJsonPath('data.lampiran.0.nama_file', 'bukti.pdf');
+    }
 }

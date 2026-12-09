@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Lampiran;
 use App\Models\Permintaan;
 use App\Models\RiwayatStatus;
 use App\Services\PermintaanService;
@@ -101,11 +102,14 @@ class PermintaanController extends Controller
             'jenis' => ['required', 'in:'.implode(',', Konstanta::JENIS)],
             'deskripsi' => ['required', 'string', 'min:10', 'max:5000'],
             'target_tanggal' => ['required', 'date', 'after_or_equal:today'],
+            // Lampiran opsional dari mobile, aturan sama dengan form web.
+            'lampiran' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
         ], [], [
             'judul' => 'Judul',
             'jenis' => 'Jenis',
             'deskripsi' => 'Deskripsi',
             'target_tanggal' => 'Target waktu',
+            'lampiran' => 'Lampiran',
         ]);
 
         if ($validator->fails()) {
@@ -113,7 +117,7 @@ class PermintaanController extends Controller
         }
 
         $user = $request->user();
-        $permintaan = DB::transaction(function () use ($validator, $user) {
+        $permintaan = DB::transaction(function () use ($validator, $user, $request) {
             $data = $validator->validated();
             $p = new Permintaan([
                 'nomor' => $this->service->nomorBaru(),
@@ -126,6 +130,18 @@ class PermintaanController extends Controller
                 'pemohon_id' => $user->id,
             ]);
             $p->save();
+
+            if ($request->hasFile('lampiran')) {
+                $file = $request->file('lampiran');
+
+                Lampiran::create([
+                    'permintaan_id' => $p->id,
+                    'nama_file' => $file->getClientOriginalName(),
+                    'path' => $file->store('lampiran', 'public'),
+                    'ukuran' => $file->getSize(),
+                    'tipe' => $file->getMimeType(),
+                ]);
+            }
 
             RiwayatStatus::create([
                 'permintaan_id' => $p->id,

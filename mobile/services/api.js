@@ -23,7 +23,8 @@ async function request(path, { method = 'GET', body = null, withAuth = true } = 
   const base = await getApiUrl();
   const headers = { Accept: 'application/json' };
 
-  if (body) headers['Content-Type'] = 'application/json';
+  const kirimForm = body && typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body && !kirimForm) headers['Content-Type'] = 'application/json';
   if (withAuth) {
     const token = await SecureStore.getItemAsync(TOKEN_KEY);
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -34,7 +35,7 @@ async function request(path, { method = 'GET', body = null, withAuth = true } = 
     respons = await fetch(`${base}${path}`, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: body ? (kirimForm ? body : JSON.stringify(body)) : undefined,
     });
   } catch (error) {
     throw new ApiError(
@@ -80,5 +81,17 @@ export const api = {
 
   detail: (id) => request(`/permintaan/${id}`),
 
-  buat: (data) => request('/permintaan', { method: 'POST', body: data }),
+  // Dengan lampiran, data dikirim sebagai FormData agar berkas ikut terkirim
+  // dalam satu permintaan (aturan berkas ditegakkan juga di server).
+  buat: (data, lampiran = null) => {
+    if (!lampiran) return request('/permintaan', { method: 'POST', body: data });
+    const form = new FormData();
+    Object.entries(data).forEach(([kunci, nilai]) => form.append(kunci, nilai));
+    form.append('lampiran', {
+      uri: lampiran.uri,
+      name: lampiran.name,
+      type: lampiran.mimeType || 'application/pdf',
+    });
+    return request('/permintaan', { method: 'POST', body: form });
+  },
 };

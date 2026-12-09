@@ -36,22 +36,20 @@
     @stack('styles')
 </head>
 <body>
-<div class="overlay" id="overlay"></div>
-
-<div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-        <div class="brand">
+<header class="topbar-app">
+    <div class="topbar-inner">
+        <a class="brand-top" href="{{ route('dashboard') }}">
             <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
                 <path d="M2 20 L11 9 L17 16 L23 7 L30 20" stroke="#E9A200" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M2 25 H30" stroke="#E9A200" stroke-width="2" stroke-linecap="round"/>
             </svg>
             <div>
                 <div class="brand-name">Simpul</div>
-                <div class="brand-sub">Diskominfo Kabupaten<br>Contoh</div>
+                <div class="brand-sub">Diskominfo Kabupaten Contoh</div>
             </div>
-        </div>
+        </a>
 
-        <nav class="side-nav">
+        <nav class="topnav" aria-label="Navigasi utama">
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Beranda</a>
             @auth
                 <a href="{{ route('permintaan.index') }}" class="{{ request()->routeIs('permintaan.*') ? 'active' : '' }}">Permintaan</a>
@@ -63,27 +61,40 @@
         </nav>
 
         @auth
-            <div class="side-footer">
-                <strong>{{ auth()->user()->name }}</strong>
-                {{ auth()->user()->username }}
-                <form method="POST" action="{{ route('logout') }}" class="d-inline">
+            @php
+                $labelPeran = App\Support\Konstanta::label('peran', auth()->user()->peran);
+                $namaPd = auth()->user()->perangkatDaerah?->nama;
+                $subProfil = $namaPd && ! str_contains($labelPeran, $namaPd)
+                    ? $labelPeran.' · '.$namaPd
+                    : $labelPeran;
+                // Akun admin seed bernama sama dengan label perannya; hindari dobel.
+                if ($subProfil === auth()->user()->name) {
+                    $subProfil = auth()->user()->username.($namaPd ? ' · '.$namaPd : '');
+                }
+                $inisial = collect(explode(' ', auth()->user()->name))->filter()->take(2)
+                    ->map(fn ($kata) => strtoupper(mb_substr($kata, 0, 1)))->implode('');
+            @endphp
+            <div class="profile-chip">
+                <div class="profile-meta">
+                    <div class="profile-name" title="{{ auth()->user()->name }}">{{ auth()->user()->name }}</div>
+                    <div class="profile-sub" title="{{ $subProfil }}">{{ $subProfil }}</div>
+                </div>
+                <div class="avatar" aria-hidden="true">{{ $inisial }}</div>
+                <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="btn btn-link p-0">Keluar</button>
+                    <button type="submit" class="btn-outline-light">Keluar</button>
                 </form>
             </div>
         @endauth
-    </aside>
+    </div>
+</header>
 
-    <main class="main">
-        <div class="topbar">
-            <button class="menu-button" id="menuButton" type="button" aria-label="Buka menu">☰</button>
-            <div class="page-date">{{ now()->translatedFormat('l, d F Y') }}</div>
-        </div>
+<main class="main">
+    <div class="page-date">{{ now()->translatedFormat('l, d F Y') }}</div>
 
-        @include('partials.alerts')
-        @yield('content')
-    </main>
-</div>
+    @include('partials.alerts')
+    @yield('content')
+</main>
 
 @stack('scripts')
 </body>

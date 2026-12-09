@@ -210,22 +210,6 @@
   document.addEventListener('DOMContentLoaded', mulai);
   document.addEventListener('turbo:load', mulai);
 
-  /* ---------- Sidebar mobile ---------- */
-  document.addEventListener('click', function (event) {
-    var sidebar = document.getElementById('sidebar');
-    var overlay = document.getElementById('overlay');
-    if (!sidebar || !overlay) return;
-
-    if (event.target.closest('#menuButton')) {
-      sidebar.classList.add('open');
-      overlay.classList.add('show');
-    }
-    if (event.target.closest('#overlay')) {
-      sidebar.classList.remove('open');
-      overlay.classList.remove('show');
-    }
-  });
-
   /* ---------- Filter chip + pencarian daftar ---------- */
   document.addEventListener('click', function (event) {
     var chip = event.target.closest('.chip');

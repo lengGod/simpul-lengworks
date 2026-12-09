@@ -179,7 +179,11 @@ Form tambah/ubah kedua halaman master memakai satu modal yang dipakai ulang
 dikirim sebagai input tersembunyi agar modal bisa dibuka kembali dengan
 benar setelah validasi gagal). Dropdown isian memakai Tom Select yang bisa
 dicari dan digayakan tema; instance-nya dihancurkan pada
-`turbo:before-cache` agar snapshot halaman Turbo tetap bersih.
+`turbo:before-cache` agar snapshot halaman Turbo tetap bersih. Dropdown
+ditempel ke `<body>` (`dropdownParent: 'body'`) agar tidak terpotong
+overflow modal, dan posisinya disesuaikan saat event `dropdown_open`:
+bila ruang bawah tidak cukup, dropdown dibalik ke atas field-nya dan
+tinggi area opsi dibatasi agar isinya bisa di-scroll.
 
 **Q: Semua pesan galatnya Bahasa Indonesia?**
 A: Ya. Terjemahan validasi/auth/pagination dipasang di `lang/id`, halaman

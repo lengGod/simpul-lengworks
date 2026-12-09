@@ -49,6 +49,10 @@ class PerangkatDaerahController extends Controller
             'nama' => ['required', 'string', 'max:150'],
             'kode' => ['required', 'string', 'max:30', 'unique:perangkat_daerah,kode,'.$perangkatDaerah->id],
             'jenis' => ['required', 'in:'.implode(',', Konstanta::JENIS_PD)],
+        ], [], [
+            'nama' => 'Nama',
+            'kode' => 'Kode',
+            'jenis' => 'Jenis',
         ]);
 
         $perangkatDaerah->update($data);

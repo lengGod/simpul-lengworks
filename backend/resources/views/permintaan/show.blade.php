@@ -84,7 +84,7 @@
                 </h2>
 
                 @foreach ($transisi as $ke)
-                    <form method="POST" action="{{ route('permintaan.status', $permintaan) }}" class="form-status">
+                    <form method="POST" action="{{ route('permintaan.status', $permintaan) }}" class="form-status" novalidate>
                         @csrf
                         <input type="hidden" name="status" value="{{ $ke }}">
 

@@ -17,7 +17,7 @@
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-            <form id="form-master" method="POST" action="{{ old('_form_action', route('master.user.store')) }}">
+            <form id="form-master" method="POST" action="{{ old('_form_action', route('master.user.store')) }}" novalidate>
                 @csrf
                 {{-- Diisi js/app.js saat modal dibuka: tujuan & metode form
                      (POST untuk tambah, PUT untuk ubah via spoofing Laravel).

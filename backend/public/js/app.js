@@ -264,6 +264,21 @@
         searchField: ['text'],
         allowEmptyOption: true,
         maxOptions: 100,
+        // Semua teks bawaan dropdown diganti Bahasa Indonesia.
+        render: {
+          no_results: function () {
+            return '<div class="no-results">Tidak ada hasil yang cocok</div>';
+          },
+          loading: function () {
+            return '<div class="loading">Memuat pilihan...</div>';
+          },
+          no_more_results: function () {
+            return '<div class="no-more-results">Tidak ada pilihan lain</div>';
+          },
+          not_loading: function () {
+            return '<div class="not-loading">Tidak ada pilihan lain</div>';
+          },
+        },
       });
     });
   }

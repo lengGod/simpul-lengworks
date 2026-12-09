@@ -28,6 +28,10 @@ class PermintaanController extends Controller
             'status' => ['sometimes', 'in:'.implode(',', Konstanta::STATUS)],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ], [], [
+            'status' => 'Status',
+            'page' => 'Halaman',
+            'per_page' => 'Data per halaman',
         ]);
 
         if ($validator->fails()) {
@@ -97,6 +101,11 @@ class PermintaanController extends Controller
             'jenis' => ['required', 'in:'.implode(',', Konstanta::JENIS)],
             'deskripsi' => ['required', 'string', 'min:10', 'max:5000'],
             'target_tanggal' => ['required', 'date', 'after_or_equal:today'],
+        ], [], [
+            'judul' => 'Judul',
+            'jenis' => 'Jenis',
+            'deskripsi' => 'Deskripsi',
+            'target_tanggal' => 'Target waktu',
         ]);
 
         if ($validator->fails()) {
@@ -156,6 +165,13 @@ class PermintaanController extends Controller
             'developer_id' => ['required_if:status,disetujui', 'nullable', 'exists:users,id'],
             'catatan_progres' => ['nullable', 'string'],
             'catatan_penyelesaian' => ['required_if:status,selesai', 'nullable', 'string'],
+        ], [], [
+            'status' => 'Status',
+            'alasan_penolakan' => 'Alasan penolakan',
+            'prioritas' => 'Prioritas',
+            'developer_id' => 'Developer',
+            'catatan_progres' => 'Catatan progres',
+            'catatan_penyelesaian' => 'Catatan penyelesaian',
         ]);
 
         if ($validator->fails()) {

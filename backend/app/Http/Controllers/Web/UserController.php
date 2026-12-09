@@ -35,6 +35,13 @@ class UserController extends Controller
             'password' => ['required', 'string', 'min:8'],
             'peran' => ['required', 'in:'.implode(',', Konstanta::PERAN)],
             'perangkat_daerah_id' => ['nullable', 'exists:perangkat_daerah,id'],
+        ], [], [
+            'name' => 'Nama',
+            'username' => 'Username',
+            'email' => 'Email',
+            'password' => 'Kata sandi',
+            'peran' => 'Peran',
+            'perangkat_daerah_id' => 'Perangkat daerah',
         ]);
 
         $data['password'] = Hash::make($data['password']);
@@ -62,6 +69,13 @@ class UserController extends Controller
             'password' => ['nullable', 'string', 'min:8'],
             'peran' => ['required', 'in:'.implode(',', Konstanta::PERAN)],
             'perangkat_daerah_id' => ['nullable', 'exists:perangkat_daerah,id'],
+        ], [], [
+            'name' => 'Nama',
+            'username' => 'Username',
+            'email' => 'Email',
+            'password' => 'Kata sandi',
+            'peran' => 'Peran',
+            'perangkat_daerah_id' => 'Perangkat daerah',
         ]);
 
         if (empty($data['password'])) {

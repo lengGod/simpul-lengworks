@@ -5,6 +5,11 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import * as SplashScreen from 'expo-splash-screen';
+
+// Tahan layar splash sampai sesi selesai diperiksa di Root (siap),
+// agar transisi ke layar masuk/utama tidak berkedip.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 import { AuthProvider, useAuth } from './context/AuthContext';
 import FlashMessage from './components/FlashMessage';
@@ -129,6 +134,12 @@ function TabUtama() {
 
 function Root() {
   const { user, siap } = useAuth();
+
+  useEffect(() => {
+    if (siap) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [siap]);
 
   if (!siap) {
     return (

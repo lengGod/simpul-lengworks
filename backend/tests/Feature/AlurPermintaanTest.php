@@ -113,4 +113,23 @@ class AlurPermintaanTest extends TestCase
             ->assertJsonPath('data.judul', 'Permintaan API dengan lampiran')
             ->assertJsonPath('data.lampiran.0.nama_file', 'bukti.pdf');
     }
+
+    public function test_admin_dapat_melihat_daftar_developer(): void
+    {
+        $admin = User::where('username', 'admin')->firstOrFail();
+
+        $this->withToken($admin->createToken('test')->plainTextToken)
+            ->getJson('/api/developers')
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+    }
+
+    public function test_operator_ditolak_mengakses_daftar_developer(): void
+    {
+        $operator = User::where('username', 'operator.dinas')->firstOrFail();
+
+        $this->withToken($operator->createToken('test')->plainTextToken)
+            ->getJson('/api/developers')
+            ->assertForbidden();
+    }
 }

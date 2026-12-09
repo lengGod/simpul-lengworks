@@ -174,6 +174,10 @@ di konfigurasi DataTables pada `app.js`. Tabel master (perangkat daerah &
 pengguna) memakai pola tampilan yang sama persis dengan tabel permintaan,
 tetapi client-side karena datanya kecil dan khusus admin; tabel permintaan
 tetap server-side karena volumenya bisa besar dan difilter di server.
+Form tambah/ubah kedua halaman master memakai satu modal yang dipakai ulang
+(isi form diambil dari atribut data tombol pemicu, tujuan & metode form
+dikirim sebagai input tersembunyi agar modal bisa dibuka kembali dengan
+benar setelah validasi gagal).
 
 **Q: Kenapa handler JavaScript-nya memakai delegasi event?**
 A: Hotwire Turbo mengganti isi `<body>` setiap pindah halaman. Listener yang

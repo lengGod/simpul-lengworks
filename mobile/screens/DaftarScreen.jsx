@@ -15,6 +15,7 @@ import StatusBadge from '../components/StatusBadge';
 import ProgressLine from '../components/ProgressLine';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import { flashBerhasil } from '../utils/flash';
 import { formatWaktu } from '../utils/status';
 
 const FILTER = [
@@ -34,6 +35,11 @@ export default function DaftarScreen({ navigation }) {
       : user?.peran === 'developer'
         ? 'Tugas Saya'
         : 'Permintaan saya';
+  async function keluar() {
+    await logout();
+    flashBerhasil('Anda telah keluar.');
+  }
+
   const [daftar, setDaftar] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -100,7 +106,7 @@ export default function DaftarScreen({ navigation }) {
           <Text style={styles.logo}>Simpul</Text>
           <TouchableOpacity
             style={styles.keluar}
-            onPress={logout}
+            onPress={keluar}
             accessibilityRole="button"
             accessibilityLabel="Keluar"
           >

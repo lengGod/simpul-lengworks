@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { getApiUrl, simpanApiUrl } from '../services/api';
+import { flashBerhasil } from '../utils/flash';
 import { LABEL } from '../utils/status';
 
 function inisial(nama = '') {
@@ -54,6 +55,11 @@ export default function AkunScreen() {
     }
     await simpanApiUrl(url.trim());
     Alert.alert('Tersimpan', 'Alamat API akan dipakai pada permintaan berikutnya.');
+  }
+
+  async function keluar() {
+    await logout();
+    flashBerhasil('Anda telah keluar.');
   }
 
   return (
@@ -111,7 +117,7 @@ export default function AkunScreen() {
 
         <TouchableOpacity
           style={styles.tombolKeluar}
-          onPress={logout}
+          onPress={keluar}
           accessibilityRole="button"
           accessibilityLabel="Keluar dari aplikasi"
         >

@@ -29,6 +29,7 @@ export function AuthProvider({ children }) {
     const hasil = await api.login(username, password);
     await SecureStore.setItemAsync(TOKEN_KEY, hasil.data.token);
     setUser(hasil.data.user);
+    return hasil.data.user;
   }, []);
 
   const logout = useCallback(async () => {

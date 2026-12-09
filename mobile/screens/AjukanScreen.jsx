@@ -115,7 +115,7 @@ export default function AjukanScreen({ navigation }) {
         },
         lampiran,
       );
-      Alert.alert('Berhasil', `Permintaan ${hasil.data.nomor} diajukan.`, [
+      Alert.alert('Berhasil', `Permintaan berhasil diajukan dengan nomor ${hasil.data.nomor}.`, [
         { text: 'Lihat detail', onPress: () => navigation.navigate('Detail', { id: hasil.data.id }) },
         { text: 'Selesai' },
       ]);

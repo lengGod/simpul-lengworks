@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,7 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { getApiUrl, simpanApiUrl } from '../services/api';
-import { flashBerhasil } from '../utils/flash';
+import { flashBerhasil, flashGagal } from '../utils/flash';
 import { LABEL } from '../utils/status';
 
 function inisial(nama = '') {
@@ -50,11 +49,11 @@ export default function AkunScreen() {
 
   async function simpan() {
     if (!/^https?:\/\//.test(url)) {
-      Alert.alert('Alamat tidak valid', 'Gunakan http:// atau https:// di awal alamat.');
+      flashGagal('Alamat tidak valid', 'Gunakan http:// atau https:// di awal alamat.');
       return;
     }
     await simpanApiUrl(url.trim());
-    Alert.alert('Tersimpan', 'Alamat API akan dipakai pada permintaan berikutnya.');
+    flashBerhasil('Alamat API akan dipakai pada permintaan berikutnya.');
   }
 
   async function keluar() {

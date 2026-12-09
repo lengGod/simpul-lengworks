@@ -13,6 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { api } from '../services/api';
+import { flashGagal, flashPeringatan } from '../utils/flash';
 
 const OPSI_JENIS = [
   {
@@ -86,22 +87,22 @@ export default function AjukanScreen({ navigation }) {
 
       const tipe = berkas.mimeType || tipeDariNama(berkas.name);
       if (!TIPE_BOLEH.includes(tipe)) {
-        Alert.alert('Lampiran tidak didukung', 'Gunakan berkas PDF, JPG, atau PNG.');
+        flashGagal('Lampiran tidak didukung', 'Gunakan berkas PDF, JPG, atau PNG.');
         return;
       }
       if (berkas.size && berkas.size > UKURAN_MAKS_LAMPIRAN) {
-        Alert.alert('Lampiran terlalu besar', 'Ukuran maksimal lampiran adalah 2 MB.');
+        flashGagal('Lampiran terlalu besar', 'Ukuran maksimal lampiran adalah 2 MB.');
         return;
       }
       setLampiran({ ...berkas, mimeType: tipe });
     } catch (error) {
-      Alert.alert('Gagal membuka berkas', 'Pemilih berkas tidak dapat dibuka. Silakan coba lagi.');
+      flashGagal('Gagal membuka berkas', 'Pemilih berkas tidak dapat dibuka. Silakan coba lagi.');
     }
   }
 
   async function kirim() {
     if (!judul.trim() || deskripsi.trim().length < 10 || !/^\d{4}-\d{2}-\d{2}$/.test(target)) {
-      Alert.alert('Periksa input', 'Judul, deskripsi minimal 10 karakter, dan target tanggal format YYYY-MM-DD wajib diisi dengan benar.');
+      flashPeringatan('Judul, deskripsi minimal 10 karakter, dan target tanggal format YYYY-MM-DD wajib diisi dengan benar.');
       return;
     }
     setLoading(true);
@@ -124,7 +125,7 @@ export default function AjukanScreen({ navigation }) {
       setTarget('');
       setLampiran(null);
     } catch (error) {
-      Alert.alert('Gagal', error.detail || error.message);
+      flashGagal('Gagal', error.detail || error.message);
     } finally {
       setLoading(false);
     }

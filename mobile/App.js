@@ -7,6 +7,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 
 import { AuthProvider, useAuth } from './context/AuthContext';
+import FlashMessage from './components/FlashMessage';
 import LoginScreen from './screens/LoginScreen';
 import DaftarScreen from './screens/DaftarScreen';
 import DetailScreen from './screens/DetailScreen';
@@ -158,6 +159,7 @@ export default function App() {
     <SafeAreaProvider>
       <AuthProvider>
         <Root />
+        <FlashMessage />
       </AuthProvider>
     </SafeAreaProvider>
   );

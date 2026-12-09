@@ -337,21 +337,33 @@
     initDataTables();
     initSelectCerdas();
     bukaModalOtomatis();
+    document.querySelectorAll('.topnav').forEach(perbaruiHintGeser);
   }
 
   document.addEventListener('DOMContentLoaded', mulai);
   document.addEventListener('turbo:load', mulai);
 
-  /* Pil "Geser" pada nav mobile hilang setelah nav digeser mentok.
+  /* Pil "Geser" pada nav mobile hanya tampil bila isi nav benar-benar
+     melebihi lebar layarnya (mis. menu admin lebih banyak daripada menu
+     operator/developer), dan hilang setelah nav digeser mentok.
      Event scroll tidak meletup (bubble), jadi listener dipasang capture. */
-  document.addEventListener('scroll', function (event) {
-    var nav = event.target;
+  function perbaruiHintGeser(nav) {
     if (!nav || !nav.classList || !nav.classList.contains('topnav')) return;
     var hint = nav.parentElement ? nav.parentElement.querySelector('.geser-hint') : null;
     if (!hint) return;
+    var luber = nav.scrollWidth > nav.clientWidth + 2;
     var mentok = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4;
-    hint.classList.toggle('geser-habis', mentok);
+    hint.classList.toggle('tampil', luber);
+    hint.classList.toggle('geser-habis', luber && mentok);
+  }
+
+  document.addEventListener('scroll', function (event) {
+    perbaruiHintGeser(event.target);
   }, true);
+
+  window.addEventListener('resize', function () {
+    document.querySelectorAll('.topnav').forEach(perbaruiHintGeser);
+  });
 
   /* ---------- Filter chip + pencarian daftar ---------- */
   document.addEventListener('click', function (event) {

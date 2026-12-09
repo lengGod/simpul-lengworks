@@ -417,8 +417,10 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
         -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
         mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
     }
-    /* Pil "Geser" melayang di tepi kanan nav sampai pengguna menggeser mentok. */
-    .geser-hint {
+    /* Pil "Geser" melayang di tepi kanan nav, HANYA saat kelas .tampil
+       dipasang js/app.js — yaitu ketika isi nav benar-benar melebihi
+       lebar layar (peran dengan menu sedikit tidak menampilkan pil). */
+    .geser-hint.tampil {
         display: inline-flex;
         align-items: center;
         gap: 2px;

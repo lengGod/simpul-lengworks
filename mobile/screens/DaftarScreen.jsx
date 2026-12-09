@@ -262,7 +262,7 @@ export default function DaftarScreen({ navigation }) {
         ))}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterGeser}>
+      <View style={styles.filterGeser}>
         {OPSI_JENIS.map((o) => (
           <TouchableOpacity
             key={o.key}
@@ -274,9 +274,9 @@ export default function DaftarScreen({ navigation }) {
             </Text>
           </TouchableOpacity>
         ))}
-      </ScrollView>
+      </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterGeser}>
+      <View style={styles.filterGeser}>
         {OPSI_PRIORITAS.map((o) => (
           <TouchableOpacity
             key={o.key}
@@ -288,7 +288,7 @@ export default function DaftarScreen({ navigation }) {
             </Text>
           </TouchableOpacity>
         ))}
-      </ScrollView>
+      </View>
 
       {filterAktif && (
         <View style={styles.barisHasil}>
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   teksUrutan: { color: "#173A34", fontWeight: "700", fontSize: 12 },
-  filterGeser: { paddingHorizontal: 16, paddingBottom: 8, gap: 8 },
+  filterGeser: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, paddingBottom: 8, gap: 8 },
   barisHasil: {
     flexDirection: "row",
     justifyContent: "space-between",

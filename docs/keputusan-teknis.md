@@ -150,6 +150,11 @@ untuk uji lokal tetap kompatibel dengan MySQL. Validasi nilai ada di `Konstanta`
 
 ---
 
+**Q: Kenapa tabel web menampilkan 10 data per halaman?**
+A: Mengikuti contoh format respons Bagian 4.2 dokumen (`"per_page": 10`).
+Pengguna tetap bisa memilih 5/25/50 lewat menu di bawah tabel; API menerima
+parameter yang sama (`per_page`, `page`).
+
 **Q: Kenapa handler JavaScript-nya memakai delegasi event?**
 A: Hotwire Turbo mengganti isi `<body>` setiap pindah halaman. Listener yang
 dipasang ke elemen akan ikut hilang. Karena itu semua handler (filter tabel,

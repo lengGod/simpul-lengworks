@@ -221,13 +221,26 @@ export const api = {
   // Koreksi isi permintaan (operator pemilik, status masih Diajukan).
   // Dikirim sebagai POST dengan _method=PUT karena FormData multipart
   // tidak terbaca PHP pada method PUT asli.
-  ubah: (id, data, lampiran = null) => {
+  ubah: (id, data, lampiran = null, hapusLampiranIds = []) => {
+    const adaHapus = hapusLampiranIds && hapusLampiranIds.length > 0;
     if (!lampiran) {
-      return request(`/permintaan/${id}`, { method: 'POST', body: { ...data, _method: 'PUT' } });
+      return request(`/permintaan/${id}`, {
+        method: 'POST',
+        body: {
+          ...data,
+          _method: 'PUT',
+          ...(adaHapus ? { hapus_lampiran_ids: hapusLampiranIds } : {}),
+        },
+      });
     }
     return unggah(`/permintaan/${id}`, {
       method: 'POST',
-      field: { ...data, _method: 'PUT' },
+      // Multipart hanya mengirim string; daftar ID digabung koma.
+      field: {
+        ...data,
+        _method: 'PUT',
+        ...(adaHapus ? { hapus_lampiran_ids: hapusLampiranIds.join(',') } : {}),
+      },
       berkas: {
         uri: lampiran.uri,
         name: lampiran.name || 'lampiran',

@@ -78,6 +78,8 @@ export default function AjukanScreen({ navigation, route }) {
   const [deskripsi, setDeskripsi] = useState('');
   const [target, setTarget] = useState('');
   const [lampiran, setLampiran] = useState(null);
+  const [lampiranLama, setLampiranLama] = useState([]);
+  const [dihapusLampiranIds, setDihapusLampiranIds] = useState([]);
   const [loading, setLoading] = useState(false);
   const [memuatAwal, setMemuatAwal] = useState(modeEdit);
   const [modalSukses, setModalSukses] = useState(null);
@@ -92,6 +94,8 @@ export default function AjukanScreen({ navigation, route }) {
         setJenis(d.jenis || 'aplikasi_baru');
         setDeskripsi(d.deskripsi || '');
         setTarget(d.target_tanggal || '');
+        setLampiranLama(d.lampiran || []);
+        setDihapusLampiranIds([]);
       } catch (error) {
         flashGagal('Gagal memuat data', error.detail || error.message);
       } finally {
@@ -144,7 +148,7 @@ export default function AjukanScreen({ navigation, route }) {
       };
 
       if (modeEdit) {
-        await api.ubah(editId, dataKirim, lampiran);
+        await api.ubah(editId, dataKirim, lampiran, dihapusLampiranIds);
         setModalSukses({ mode: 'edit', id: editId, pesan: 'Permintaan berhasil diperbarui.' });
         return;
       }
@@ -273,6 +277,35 @@ export default function AjukanScreen({ navigation, route }) {
           <Text style={styles.petunjuk}>Minimal 10 karakter.</Text>
 
           <Label ikon="attach-outline">Lampiran pendukung (opsional)</Label>
+
+          {modeEdit && lampiranLama.length > 0 && (
+            <>
+              <Text style={styles.petunjuk}>Lampiran yang sudah tersimpan — ketuk tempat sampah untuk menghapusnya saat disimpan.</Text>
+              {lampiranLama.map((item) => (
+                <View key={item.id} style={styles.berkasChip}>
+                  <View style={styles.berkasIkon}>
+                    <Ionicons name="document-outline" size={20} color="#173A34" />
+                  </View>
+                  <View style={styles.opsiTeks}>
+                    <Text style={styles.berkasNama} numberOfLines={1}>{item.nama_file}</Text>
+                    <Text style={styles.berkasUkuran}>{formatUkuran(item.ukuran)}</Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setLampiranLama((prev) => prev.filter((l) => l.id !== item.id));
+                      setDihapusLampiranIds((prev) => [...prev, item.id]);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Hapus lampiran ${item.nama_file}`}
+                    style={styles.tombolHapusBerkas}
+                  >
+                    <Ionicons name="trash-outline" size={20} color="#B23A3A" />
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </>
+          )}
+
           {lampiran ? (
             <View style={styles.berkasChip}>
               <View style={styles.berkasIkon}>

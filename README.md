@@ -142,9 +142,10 @@ Alamat server disimpan di **`mobile/config.js`**, bukan di kode layar:
 export const API_BASE_URL = 'http://192.168.1.10:8000/api';
 ```
 
-Panitia tinggal mengubah satu baris itu lalu menjalankan ulang Expo.
-Ponsel dan komputer harus berada dalam jaringan Wi-Fi yang sama.
-Untuk emulator Android, gunakan `http://10.0.2.2:8000/api`.
+Panitia juga bisa mengubah alamat langsung dari tab **Akun** di aplikasi;
+nilainya disimpan di `expo-secure-store`. Ponsel dan komputer harus berada
+dalam jaringan Wi-Fi yang sama. Untuk emulator Android, gunakan
+`http://10.0.2.2:8000/api` (sudah menjadi nilai bawaan).
 
 ### Memasang APK
 
@@ -264,6 +265,7 @@ Contoh respons galat 403:
 - Form request dengan validasi client-side + server-side dan pesan per field.
 - Detail permintaan dengan riwayat, lampiran, dan tombol aksi sesuai peran.
 - Satu aksi memakai Fetch API tanpa reload halaman (perubahan status).
+- Mobile: login, daftar + filter, detail + riwayat, ajukan baru, ganti alamat API, logout.
 - Data master pengguna dan perangkat daerah (admin).
 - Migration + seeder, ERD, Postman collection, `.env.example`.
 - Web dan mobile memakai tema UI `UiProyek` (hijau tua, krem, kartu pastel).

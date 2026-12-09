@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
 import { NativeModules } from 'react-native';
+import { FileSystemUploadType, uploadAsync } from 'expo-file-system/legacy';
 import { API_URL_KEY, DEFAULT_API_BASE_URL, TOKEN_KEY } from '../config';
 
 // Di Expo Go, hostUri memuat IP komputer dev tempat Metro berjalan
@@ -61,39 +62,18 @@ export async function simpanApiUrl(url) {
 async function request(path, { method = 'GET', body = null, withAuth = true } = {}) {
   const base = await getApiUrl();
   const headers = { Accept: 'application/json' };
-
-  // Permintaan multipart ditandai oleh deskripsi { field, berkas }.
-  const kirimForm = !!(body && body.field && body.berkas);
-  // Content-Type multipart TIDAK boleh di-set manual: batas (boundary)
-  // harus dibuat oleh fetch, kalau tidak server tidak bisa mem-parse field.
-  if (body && !kirimForm) headers['Content-Type'] = 'application/json';
+  if (body) headers['Content-Type'] = 'application/json';
   if (withAuth) {
     const token = await SecureStore.getItemAsync(TOKEN_KEY);
     if (token) headers.Authorization = `Bearer ${token}`;
   }
-
-  // FormData tidak boleh dipakai dua kali (retry) dan object { uri } tidak
-  // selalu diterima fetch RN di Android. Bangun ulang FormData pada setiap
-  // attempt dari deskripsi mentah di atas.
-  const bangunBody = () => {
-    if (!body) return undefined;
-    if (!kirimForm) return JSON.stringify(body);
-    const form = new FormData();
-    Object.entries(body.field).forEach(([kunci, nilai]) => form.append(kunci, nilai));
-    form.append('lampiran', {
-      uri: body.berkas.uri,
-      name: body.berkas.name || 'lampiran',
-      type: body.berkas.type || 'application/octet-stream',
-    });
-    return form;
-  };
 
   async function kirimKe(alamatDasar) {
     try {
       return await fetch(`${alamatDasar}${path}`, {
         method,
         headers,
-        body: bangunBody(),
+        body: body ? JSON.stringify(body) : undefined,
       });
     } catch (error) {
       throw new ApiError(
@@ -137,6 +117,56 @@ async function request(path, { method = 'GET', body = null, withAuth = true } = 
   return json;
 }
 
+// Unggah multipart lewat modul native expo-file-system. fetch + FormData
+// dengan berkas lokal tidak andal di Android (berakhir "gagal terhubung
+// ke server"), sedangkan uploadAsync menangani multipart secara native
+// dan mengembalikan status HTTP beserta body untuk diperiksa.
+async function unggah(path, { method = 'POST', field = {}, berkas }) {
+  const base = await getApiUrl();
+  const token = await SecureStore.getItemAsync(TOKEN_KEY);
+  const headers = { Accept: 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  // Parameter multipart hanya menerima string.
+  const parameters = {};
+  Object.entries(field).forEach(([kunci, nilai]) => {
+    if (nilai !== null && nilai !== undefined) parameters[kunci] = String(nilai);
+  });
+
+  let hasil;
+  try {
+    hasil = await uploadAsync(`${base}${path}`, berkas.uri, {
+      httpMethod: method,
+      uploadType: FileSystemUploadType.MULTIPART,
+      fieldName: 'lampiran',
+      mimeType: berkas.type || 'application/octet-stream',
+      parameters,
+      headers,
+    });
+  } catch (error) {
+    throw new ApiError(
+      'Tidak dapat terhubung ke server. Periksa alamat API dan koneksi jaringan.',
+      0,
+    );
+  }
+
+  let json;
+  try {
+    json = JSON.parse(hasil.body);
+  } catch (error) {
+    throw new ApiError('Respons server tidak dikenal.', hasil.status);
+  }
+
+  if (hasil.status < 200 || hasil.status >= 300 || json.success === false) {
+    const rincian = json.errors
+      ? Object.values(json.errors).flat().join('\n')
+      : null;
+    throw new ApiError(json.message || 'Permintaan gagal.', hasil.status, rincian);
+  }
+
+  return json;
+}
+
 function query(params = {}) {
   const aktif = Object.entries(params).filter(
     ([, nilai]) => nilai !== null && nilai !== undefined && nilai !== '',
@@ -168,15 +198,13 @@ export const api = {
     if (!lampiran) {
       return request(`/permintaan/${id}`, { method: 'POST', body: { ...data, _method: 'PUT' } });
     }
-    return request(`/permintaan/${id}`, {
+    return unggah(`/permintaan/${id}`, {
       method: 'POST',
-      body: {
-        field: { ...data, _method: 'PUT' },
-        berkas: {
-          uri: lampiran.uri,
-          name: lampiran.name || 'lampiran',
-          type: lampiran.mimeType || 'application/pdf',
-        },
+      field: { ...data, _method: 'PUT' },
+      berkas: {
+        uri: lampiran.uri,
+        name: lampiran.name || 'lampiran',
+        type: lampiran.mimeType || 'application/pdf',
       },
     });
   },
@@ -187,15 +215,13 @@ export const api = {
   // dalam satu permintaan (aturan berkas ditegakkan juga di server).
   buat: (data, lampiran = null) => {
     if (!lampiran) return request('/permintaan', { method: 'POST', body: data });
-    return request('/permintaan', {
+    return unggah('/permintaan', {
       method: 'POST',
-      body: {
-        field: data,
-        berkas: {
-          uri: lampiran.uri,
-          name: lampiran.name || 'lampiran',
-          type: lampiran.mimeType || 'application/pdf',
-        },
+      field: data,
+      berkas: {
+        uri: lampiran.uri,
+        name: lampiran.name || 'lampiran',
+        type: lampiran.mimeType || 'application/pdf',
       },
     });
   },

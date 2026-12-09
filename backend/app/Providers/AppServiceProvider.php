@@ -18,7 +18,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Permintaan::class, PermintaanPolicy::class);
 
-        // Zona waktu WIB sesuai Bagian 5.3 dokumen tugas.
+        // Bahasa dan zona waktu sesuai Bagian 5.3 dokumen tugas.
+        \Illuminate\Support\Facades\App::setLocale('id');
         date_default_timezone_set('Asia/Jakarta');
     }
 }

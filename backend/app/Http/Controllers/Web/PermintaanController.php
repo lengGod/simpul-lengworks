@@ -73,10 +73,10 @@ class PermintaanController extends Controller
 
         $recordsFiltered = (clone $query)->count();
 
-        $kolom = ['nomor', 'judul', 'jenis', 'status', 'prioritas', 'target_tanggal', 'updated_at'];
-        $index = (int) $request->input('order.0.column', 6);
+        $kolom = ['nomor', 'judul', 'status', 'prioritas', 'updated_at'];
+        $index = (int) $request->input('order.0.column', 0);
         $arah = strtolower((string) $request->input('order.0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
-        $query->orderBy($kolom[$index] ?? 'updated_at', $arah);
+        $query->orderBy($kolom[$index] ?? 'nomor', $arah);
 
         $panjang = min(max((int) $request->input('length', 10), 1), 100);
         $mulai = max((int) $request->input('start', 0), 0);
@@ -85,27 +85,22 @@ class PermintaanController extends Controller
 
         $data = $rows->map(function (Permintaan $p) use ($user) {
             $bolehUbah = $user->can('update', $p);
-            $statusWarna = Konstanta::STATUS_COLOR[$p->status] ?? 'secondary';
-            $prioritasWarna = Konstanta::PRIORITAS_COLOR[$p->prioritas] ?? 'secondary';
 
-            $aksi = '<a class="btn btn-sm btn-outline-primary" href="'.route('permintaan.show', $p).'">Lihat</a>';
+            $aksi = '<a class="btn-outline-dark" href="'.route('permintaan.show', $p).'">Lihat</a>';
             if ($bolehUbah) {
-                $aksi .= ' <a class="btn btn-sm btn-outline-secondary" href="'.route('permintaan.edit', $p).'">Ubah</a>';
                 $aksi .= ' <form class="d-inline" method="POST" action="'.route('permintaan.destroy', $p).'" onsubmit="return confirm(\'Hapus permintaan ini?\')">'
                     .csrf_field().method_field('DELETE')
-                    .'<button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button></form>';
+                    .'<button class="btn-outline-dark" type="submit">Hapus</button></form>';
             }
 
             return [
-                'nomor' => '<span class="text-nowrap">'.e($p->nomor).'</span>',
-                'judul' => '<span class="fw-semibold">'.e($p->judul).'</span><br><small class="text-muted">'.e($p->perangkatDaerah?->nama ?? '-').'</small>',
-                'jenis' => e(Konstanta::label('jenis', $p->jenis)),
-                'status' => '<span class="badge text-bg-'.$statusWarna.'">'.e($p->statusLabel()).'</span>',
+                'permintaan' => '<div class="row-title">'.e($p->judul).'</div>'
+                    .'<div class="row-meta">'.e($p->nomor).' · '.e($p->perangkatDaerah?->nama ?? '-').'</div>',
+                'jalur' => view('partials.jalur', ['status' => $p->status])->render(),
+                'status' => '<span class="badge-status '.e($p->status).'">'.e($p->statusLabel()).'</span>',
                 'prioritas' => $p->prioritas
-                    ? '<span class="badge text-bg-'.$prioritasWarna.'">'.e(Konstanta::label('prioritas', $p->prioritas)).'</span>'
-                    : '<span class="text-muted">-</span>',
-                'target_tanggal' => e($p->target_tanggal?->format('d M Y') ?? '-'),
-                'updated_at' => e(optional($p->updated_at)->setTimezone('Asia/Jakarta')->format('d M Y H:i')),
+                    ? e(Konstanta::label('prioritas', $p->prioritas))
+                    : '<span class="text-muted">—</span>',
                 'aksi' => $aksi,
             ];
         });

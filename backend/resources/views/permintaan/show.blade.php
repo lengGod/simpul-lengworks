@@ -3,165 +3,146 @@
 @section('title', 'Detail '.$permintaan->nomor)
 
 @section('content')
-<div class="mb-3">
-    <a href="{{ route('permintaan.index') }}" class="btn btn-sm btn-outline-secondary">← Kembali ke daftar</a>
+<div class="mb-3"><a href="{{ route('permintaan.index') }}" class="btn-outline-dark">← Kembali ke daftar</a></div>
+
+<div class="row-meta">{{ $permintaan->nomor }} · {{ strtoupper($permintaan->perangkatDaerah?->nama ?? '-') }}</div>
+<h1 class="page-title">
+    {{ $permintaan->judul }}
+    <span id="status-badge" class="badge-status {{ $permintaan->status }}">{{ $permintaan->statusLabel() }}</span>
+</h1>
+
+<div class="card-soft">
+    <div class="card-title">Posisi saat ini</div>
+    @include('partials.jalur', ['status' => $permintaan->status])
+    <div class="d-flex justify-content-between mt-2" style="font-size:11px; color:var(--muted)">
+        <span>Diajukan</span><span>Diverifikasi</span><span>Disetujui</span><span>Dikerjakan</span><span>Selesai</span>
+    </div>
 </div>
 
-<div class="row g-3">
-    <div class="col-12 col-lg-8">
-        <div class="card p-3 p-md-4 mb-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                <div>
-                    <h1 class="h5 mb-1">{{ $permintaan->judul }}</h1>
-                    <small class="text-muted">{{ $permintaan->nomor }}</small>
-                </div>
-                <span id="status-badge" class="badge text-bg-{{ $permintaan->warnaStatus() }} fs-6">
-                    {{ $permintaan->statusLabel() }}
-                </span>
-            </div>
-
-            <dl class="row mb-0 small">
-                <dt class="col-5 col-sm-3">Jenis</dt>
-                <dd class="col-7 col-sm-9">{{ App\Support\Konstanta::label('jenis', $permintaan->jenis) }}</dd>
-                <dt class="col-5 col-sm-3">Prioritas</dt>
-                <dd class="col-7 col-sm-9">
-                    @if ($permintaan->prioritas)
-                        <span class="badge text-bg-{{ App\Support\Konstanta::PRIORITAS_COLOR[$permintaan->prioritas] }}">
-                            {{ App\Support\Konstanta::label('prioritas', $permintaan->prioritas) }}
-                        </span>
-                    @else
-                        <span class="text-muted">Belum ditetapkan</span>
-                    @endif
+<div class="two-col">
+    <div>
+        <div class="card-soft">
+            <h2 class="card-title">Kebutuhan</h2>
+            <dl class="row mb-3" style="font-size:13px">
+                <dt class="col-4 text-muted">Jenis</dt><dd class="col-8">{{ App\Support\Konstanta::label('jenis', $permintaan->jenis) }}</dd>
+                <dt class="col-4 text-muted">Target</dt><dd class="col-8">{{ $permintaan->target_tanggal?->format('d F Y') ?? '-' }}</dd>
+                <dt class="col-4 text-muted">Pemohon</dt><dd class="col-8">{{ $permintaan->pemohon?->name ?? '-' }}</dd>
+                <dt class="col-4 text-muted">Prioritas</dt><dd class="col-8">{{ $permintaan->prioritas ? App\Support\Konstanta::label('prioritas', $permintaan->prioritas) : 'Belum ditetapkan' }}</dd>
+                <dt class="col-4 text-muted">Developer</dt><dd class="col-8">{{ $permintaan->developer?->name ?? 'Belum ditugaskan' }}</dd>
+                <dt class="col-4 text-muted">Lampiran</dt>
+                <dd class="col-8">
+                    @forelse ($permintaan->lampiran as $lampiran)
+                        <a href="{{ route('permintaan.lampiran', $lampiran) }}">{{ $lampiran->nama_file }}</a>
+                        <span class="text-muted">({{ number_format($lampiran->ukuran / 1024, 0) }} KB)</span>
+                    @empty
+                        <span class="text-muted">Tidak ada</span>
+                    @endforelse
                 </dd>
-                <dt class="col-5 col-sm-3">Perangkat Daerah</dt>
-                <dd class="col-7 col-sm-9">{{ $permintaan->perangkatDaerah?->nama ?? '-' }}</dd>
-                <dt class="col-5 col-sm-3">Pemohon</dt>
-                <dd class="col-7 col-sm-9">{{ $permintaan->pemohon?->name ?? '-' }}</dd>
-                <dt class="col-5 col-sm-3">Developer</dt>
-                <dd class="col-7 col-sm-9">{{ $permintaan->developer?->name ?? 'Belum ditugaskan' }}</dd>
-                <dt class="col-5 col-sm-3">Target Waktu</dt>
-                <dd class="col-7 col-sm-9">{{ $permintaan->target_tanggal?->format('d F Y') ?? '-' }}</dd>
-                <dt class="col-5 col-sm-3">Dibuat</dt>
-                <dd class="col-7 col-sm-9">{{ $permintaan->created_at?->setTimezone('Asia/Jakarta')->format('d M Y H:i') }}</dd>
             </dl>
-
-            <hr>
-            <h2 class="h6">Deskripsi Kebutuhan</h2>
-            <p class="mb-0" style="white-space: pre-line">{{ $permintaan->deskripsi }}</p>
+            <p style="white-space: pre-line">{{ $permintaan->deskripsi }}</p>
 
             @if ($permintaan->alasan_penolakan)
-                <div class="alert alert-danger mt-3 mb-0">
-                    <strong>Alasan penolakan:</strong> {{ $permintaan->alasan_penolakan }}
-                </div>
+                <div class="alert-soft danger"><strong>Alasan penolakan:</strong> {{ $permintaan->alasan_penolakan }}</div>
             @endif
             @if ($permintaan->catatan_progres)
-                <div class="alert alert-info mt-3 mb-0">
-                    <strong>Catatan progres:</strong> {{ $permintaan->catatan_progres }}
-                </div>
+                <div class="alert-soft info"><strong>Catatan progres:</strong> {{ $permintaan->catatan_progres }}</div>
             @endif
             @if ($permintaan->catatan_penyelesaian)
-                <div class="alert alert-success mt-3 mb-0">
-                    <strong>Catatan penyelesaian:</strong> {{ $permintaan->catatan_penyelesaian }}
-                </div>
+                <div class="alert-soft success"><strong>Catatan penyelesaian:</strong> {{ $permintaan->catatan_penyelesaian }}</div>
             @endif
         </div>
 
+        <div class="card-soft">
+            <h2 class="card-title">Riwayat status</h2>
+            <ul class="timeline">
+                @forelse ($permintaan->riwayat as $riwayat)
+                    <li>
+                        <strong>{{ $riwayat->status_dari ? App\Support\Konstanta::label('status', $riwayat->status_dari).' → ' : '' }}{{ App\Support\Konstanta::label('status', $riwayat->status_ke) }}</strong>
+                        <div class="when">{{ $riwayat->user?->name }} · {{ $riwayat->waktu?->setTimezone('Asia/Jakarta')->format('d M Y, H:i') }}</div>
+                        @if ($riwayat->catatan)<div>{{ $riwayat->catatan }}</div>@endif
+                    </li>
+                @empty
+                    <li class="text-muted">Belum ada riwayat.</li>
+                @endforelse
+            </ul>
+        </div>
+
+        @can('update', $permintaan)
+            <a href="{{ route('permintaan.edit', $permintaan) }}" class="btn-outline-dark">Ubah data permintaan</a>
+        @endcan
+    </div>
+
+    <div>
         @if (count($transisi) > 0)
-            <div class="card p-3 p-md-4 mb-3" id="aksi-card">
-                <h2 class="h6 mb-3">Aksi Perubahan Status</h2>
+            <div class="panel-dark" id="aksi-card">
+                <div class="eyebrow">Tindakan {{ strtoupper(auth()->user()->peran) }}</div>
+                <h2>
+                    @if (in_array('disetujui', $transisi, true)) Tetapkan lalu setujui
+                    @elseif (in_array('selesai', $transisi, true)) Selesaikan pekerjaan
+                    @elseif (in_array('dikerjakan', $transisi, true)) Mulai mengerjakan
+                    @else Perbarui status @endif
+                </h2>
+
                 @foreach ($transisi as $ke)
                     <form method="POST" action="{{ route('permintaan.status', $permintaan) }}" class="form-status">
                         @csrf
                         <input type="hidden" name="status" value="{{ $ke }}">
 
-                        @if ($ke === 'ditolak')
-                            <div class="mb-2">
-                                <label class="form-label small">Alasan Penolakan <span class="text-danger">*</span></label>
-                                <textarea name="alasan_penolakan" class="form-control form-control-sm" rows="2" required minlength="5"></textarea>
-                            </div>
+                        @if ($ke === 'diverifikasi')
+                            <p class="small-note">Berkas dan kebutuhan akan ditandai terverifikasi.</p>
+                            <button type="submit" class="btn-gold w-100 mt-3">Verifikasi permintaan</button>
                         @elseif ($ke === 'disetujui')
-                            <div class="row g-2 mb-2">
-                                <div class="col-12 col-sm-6">
-                                    <label class="form-label small">Prioritas <span class="text-danger">*</span></label>
-                                    <select name="prioritas" class="form-select form-select-sm" required>
-                                        <option value="">Pilih prioritas</option>
-                                        @foreach (App\Support\Konstanta::PRIORITAS as $prioritas)
-                                            <option value="{{ $prioritas }}">{{ App\Support\Konstanta::label('prioritas', $prioritas) }}</option>
-                                        @endforeach
-                                    </select>
+                            <div class="field mt-4">
+                                <label>Prioritas</label>
+                                <div class="priority-group">
+                                    @foreach (App\Support\Konstanta::PRIORITAS as $prioritas)
+                                        <button type="button" class="priority-option {{ $prioritas === 'tinggi' ? 'active' : '' }}"
+                                                data-prioritas="{{ $prioritas }}">{{ App\Support\Konstanta::label('prioritas', $prioritas) }}</button>
+                                    @endforeach
                                 </div>
-                                <div class="col-12 col-sm-6">
-                                    <label class="form-label small">Developer <span class="text-danger">*</span></label>
-                                    <select name="developer_id" class="form-select form-select-sm" required>
-                                        <option value="">Pilih developer</option>
-                                        @foreach ($developer as $dev)
-                                            <option value="{{ $dev->id }}">{{ $dev->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                                <input type="hidden" name="prioritas" class="input-prioritas" value="tinggi">
                             </div>
+                            <div class="field">
+                                <label>Developer</label>
+                                <select name="developer_id" required>
+                                    <option value="">Pilih developer</option>
+                                    @foreach ($developer as $dev)
+                                        <option value="{{ $dev->id }}">{{ $dev->name }} · 2 tugas aktif</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-gold w-100 mt-2">Setujui permintaan</button>
+                            <div class="small-note">Prioritas dan developer wajib dipilih sebelum disetujui.</div>
+                        @elseif ($ke === 'ditolak')
+                            <div class="divider"></div>
+                            <div class="eyebrow">Atau tolak (alasan wajib)</div>
+                            <div class="field mt-3">
+                                <textarea name="alasan_penolakan" rows="3" placeholder="Tulis alasan penolakan..." required minlength="5"></textarea>
+                            </div>
+                            <button type="submit" class="btn-outline-light w-100">Tolak permintaan</button>
                         @elseif ($ke === 'dikerjakan')
-                            <div class="mb-2">
-                                <label class="form-label small">Catatan Progres (opsional)</label>
-                                <textarea name="catatan_progres" class="form-control form-control-sm" rows="2"></textarea>
+                            <div class="field mt-4">
+                                <label>Catatan progres (opsional)</label>
+                                <textarea name="catatan_progres" rows="3" placeholder="Catatan progres..."></textarea>
                             </div>
+                            <button type="submit" class="btn-gold w-100">Mulai kerjakan</button>
                         @elseif ($ke === 'selesai')
-                            <div class="mb-2">
-                                <label class="form-label small">Catatan Penyelesaian <span class="text-danger">*</span></label>
-                                <textarea name="catatan_penyelesaian" class="form-control form-control-sm" rows="2" required minlength="5"></textarea>
+                            <div class="field mt-4">
+                                <label>Catatan penyelesaian</label>
+                                <textarea name="catatan_penyelesaian" rows="3" placeholder="_catatan penyerahan..." required minlength="5"></textarea>
                             </div>
+                            <button type="submit" class="btn-gold w-100">Tandai selesai</button>
                         @endif
-
-                        <button type="submit" class="btn btn-sm btn-primary">
-                            Ubah ke {{ App\Support\Konstanta::label('status', $ke) }}
-                        </button>
-                        @if (! $loop->last)<hr class="my-3">@endif
+                        @if (! $loop->last)<div class="divider"></div>@endif
                     </form>
                 @endforeach
-                <small class="text-muted">Perubahan dikirim dengan Fetch API (AJAX) tanpa memuat ulang halaman.</small>
+            </div>
+        @else
+            <div class="card-soft">
+                <h2 class="card-title">Menunggu tindakan</h2>
+                <p class="text-muted mb-0">Permintaan ini sedang menunggu peran berikutnya. Perubahan status dikirim lewat AJAX tanpa memuat ulang halaman bila tersedia.</p>
             </div>
         @endif
-
-        @can('update', $permintaan)
-            <a href="{{ route('permintaan.edit', $permintaan) }}" class="btn btn-outline-secondary">Ubah Data</a>
-        @endcan
-    </div>
-
-    <div class="col-12 col-lg-4">
-        <div class="card p-3 mb-3">
-            <h2 class="h6 mb-3">Riwayat Status</h2>
-            <ol class="list-group list-group-numbered list-group-flush small">
-                @forelse ($permintaan->riwayat as $riwayat)
-                    <li class="list-group-item d-flex justify-content-between align-items-start px-0">
-                        <div class="ms-2 me-auto">
-                            <div class="fw-semibold">
-                                {{ $riwayat->status_dari ? App\Support\Konstanta::label('status', $riwayat->status_dari).' → ' : '' }}
-                                {{ App\Support\Konstanta::label('status', $riwayat->status_ke) }}
-                            </div>
-                            <div class="text-muted">{{ $riwayat->user?->name ?? '-' }} ·
-                                {{ $riwayat->waktu?->setTimezone('Asia/Jakarta')->format('d M Y H:i') }}</div>
-                            @if ($riwayat->catatan)
-                                <div class="mt-1">{{ $riwayat->catatan }}</div>
-                            @endif
-                        </div>
-                    </li>
-                @empty
-                    <li class="list-group-item px-0 text-muted">Belum ada riwayat.</li>
-                @endforelse
-            </ol>
-        </div>
-
-        <div class="card p-3">
-            <h2 class="h6 mb-3">Lampiran</h2>
-            @forelse ($permintaan->lampiran as $lampiran)
-                <a href="{{ route('permintaan.lampiran', $lampiran) }}" class="d-block small">
-                    📎 {{ $lampiran->nama_file }}
-                    <span class="text-muted">({{ number_format($lampiran->ukuran / 1024, 0) }} KB)</span>
-                </a>
-            @empty
-                <p class="text-muted small mb-0">Tidak ada lampiran.</p>
-            @endforelse
-        </div>
     </div>
 </div>
 @endsection
@@ -169,17 +150,24 @@
 @push('scripts')
 <script>
 (function () {
-    const warna = {
-        diajukan: 'secondary', diverifikasi: 'info', ditolak: 'danger',
-        disetujui: 'primary', dikerjakan: 'warning', selesai: 'success'
-    };
+    // Tombol prioritas: nilai disimpan di input hidden yang ikut terkirim.
+    document.querySelectorAll('.priority-group').forEach(function (group) {
+        const hidden = group.parentElement.querySelector('.input-prioritas');
+        group.querySelectorAll('.priority-option').forEach(function (button) {
+            button.addEventListener('click', function () {
+                group.querySelectorAll('.priority-option').forEach(function (b) { b.classList.remove('active'); });
+                button.classList.add('active');
+                hidden.value = button.dataset.prioritas;
+            });
+        });
+    });
 
+    // Perubahan status dikirim dengan Fetch API tanpa reload halaman.
     document.querySelectorAll('form.form-status').forEach(function (form) {
         form.addEventListener('submit', async function (event) {
             event.preventDefault();
             const tombol = form.querySelector('button[type="submit"]');
             tombol.disabled = true;
-
             try {
                 const respons = await fetch(form.action, {
                     method: 'POST',
@@ -187,18 +175,16 @@
                     headers: { 'Accept': 'application/json' }
                 });
                 const hasil = await respons.json();
-
                 if (!respons.ok || !hasil.success) {
                     alert(hasil.message || 'Perubahan status gagal.');
                     tombol.disabled = false;
                     return;
                 }
-
                 const badge = document.getElementById('status-badge');
                 badge.textContent = hasil.data.status_label;
-                badge.className = 'badge text-bg-' + (warna[hasil.data.status] || 'secondary') + ' fs-6';
-                document.getElementById('aksi-card').remove();
+                badge.className = 'badge-status ' + hasil.data.status;
                 alert(hasil.message);
+                window.location.reload();
             } catch (galat) {
                 alert('Gagal terhubung ke server.');
                 tombol.disabled = false;

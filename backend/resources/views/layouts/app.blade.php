@@ -3,79 +3,80 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Sistem Permintaan Aplikasi') · Diskominfo Lampung Utara</title>
+    <title>@yield('title', 'Sistem Permintaan Aplikasi') · Simpul</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
-    <style>
-        body { background: #f4f6f9; }
-        .navbar-brand { font-weight: 600; }
-        .card { border: 0; border-radius: .75rem; box-shadow: 0 1px 4px rgba(16,24,40,.07); }
-        .stat-card .display-6 { font-weight: 700; }
-        main { min-height: calc(100vh - 56px); }
-        .table-responsive { border-radius: .5rem; }
-        @media (max-width: 360px) {
-            main { padding-left: .5rem !important; padding-right: .5rem !important; }
-            .navbar-brand { font-size: .9rem; }
-        }
-    </style>
+    <link href="{{ asset('css/theme.css') }}" rel="stylesheet">
     @stack('styles')
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container-fluid px-3 px-md-4">
-        <a class="navbar-brand" href="{{ route('dashboard') }}">Diskominfo · Permintaan Aplikasi</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
-                aria-controls="navbarMenu" aria-expanded="false" aria-label="Buka menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarMenu">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                @auth
-                    <li class="nav-item"><a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('permintaan.index') }}">Daftar Permintaan</a></li>
-                    @if (auth()->user()->isOperator())
-                        <li class="nav-item"><a class="nav-link" href="{{ route('permintaan.create') }}">Ajukan Permintaan</a></li>
-                    @endif
-                    @if (auth()->user()->isAdmin())
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Data Master</a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{{ route('master.pd.index') }}">Perangkat Daerah</a></li>
-                                <li><a class="dropdown-item" href="{{ route('master.user.index') }}">Pengguna</a></li>
-                            </ul>
-                        </li>
-                    @endif
-                @endauth
-            </ul>
-            @auth
-                <ul class="navbar-nav ms-auto align-items-lg-center">
-                    <li class="nav-item me-lg-3">
-                        <span class="navbar-text small">
-                            {{ auth()->user()->name }}
-                            <span class="badge text-bg-light">{{ App\Support\Konstanta::label('peran', auth()->user()->peran) }}</span>
-                        </span>
-                    </li>
-                    <li class="nav-item">
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="btn btn-sm btn-outline-light">Keluar</button>
-                        </form>
-                    </li>
-                </ul>
-            @endauth
-        </div>
-    </div>
-</nav>
+<div class="overlay" id="overlay"></div>
 
-<main class="container-fluid py-4 px-3 px-md-4">
-    @include('partials.alerts')
-    @yield('content')
-</main>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M2 20 L11 9 L17 16 L23 7 L30 20" stroke="#E9A200" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 25 H30" stroke="#E9A200" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div>
+                <div class="brand-name">Simpul</div>
+                <div class="brand-sub">Diskominfo Kabupaten<br>Contoh</div>
+            </div>
+        </div>
+
+        <nav class="side-nav">
+            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Beranda</a>
+            @auth
+                <a href="{{ route('permintaan.index') }}" class="{{ request()->routeIs('permintaan.*') ? 'active' : '' }}">Permintaan</a>
+                @if (auth()->user()->isAdmin())
+                    <a href="{{ route('master.pd.index') }}" class="{{ request()->routeIs('master.pd.*') ? 'active' : '' }}">Perangkat Daerah</a>
+                    <a href="{{ route('master.user.index') }}" class="{{ request()->routeIs('master.user.*') ? 'active' : '' }}">Pengguna</a>
+                @endif
+            @endauth
+        </nav>
+
+        @auth
+            <div class="side-footer">
+                <strong>{{ auth()->user()->name }}</strong>
+                {{ auth()->user()->username }}
+                <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-link p-0">Keluar</button>
+                </form>
+            </div>
+        @endauth
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <button class="menu-button" id="menuButton" type="button" aria-label="Buka menu">☰</button>
+            <div class="page-date">{{ now()->translatedFormat('l, d F Y') }}</div>
+        </div>
+
+        @include('partials.alerts')
+        @yield('content')
+    </main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script>
+    (function () {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        document.getElementById('menuButton').addEventListener('click', function () {
+            sidebar.classList.add('open');
+            overlay.classList.add('show');
+        });
+        overlay.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+        });
+    })();
+</script>
 @stack('scripts')
 </body>
 </html>

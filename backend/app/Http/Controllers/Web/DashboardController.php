@@ -22,6 +22,13 @@ class DashboardController extends Controller
 
         $perPrioritas = collect(Konstanta::PRIORITAS)
             ->mapWithKeys(fn ($p) => [$p => (clone $query)->where('prioritas', $p)->count()]);
+        $belumDitentapkan = (clone $query)->whereNull('prioritas')->count();
+
+        if ($user->isAdmin() || $user->isOperator()) {
+            $menunggu = $perStatus['diajukan'] + $perStatus['diverifikasi'];
+        } else {
+            $menunggu = $perStatus['disetujui'] + $perStatus['dikerjakan'];
+        }
 
         $perPd = $user->isAdmin()
             ? PerangkatDaerah::withCount('permintaan')->orderBy('nama')->get()
@@ -31,7 +38,7 @@ class DashboardController extends Controller
             ->latest()->limit(5)->get();
 
         return view('dashboard.index', compact(
-            'perStatus', 'total', 'perPrioritas', 'perPd', 'terbaru'
+            'perStatus', 'total', 'perPrioritas', 'belumDitentapkan', 'perPd', 'terbaru', 'menunggu'
         ));
     }
 

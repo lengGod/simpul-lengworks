@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ActivityIndicator,
@@ -89,8 +90,13 @@ export default function DaftarScreen({ navigation }) {
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <View style={styles.headerAtas}>
           <Text style={styles.logo}>Simpul</Text>
-          <TouchableOpacity style={styles.keluar} onPress={logout}>
-            <Text style={styles.teksKeluar}>Keluar</Text>
+          <TouchableOpacity
+            style={styles.keluar}
+            onPress={logout}
+            accessibilityRole="button"
+            accessibilityLabel="Keluar"
+          >
+            <Ionicons name="log-out-outline" size={19} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
         <Text style={styles.sub}>{user?.perangkat_daerah || 'Diskominfo'}</Text>
@@ -143,8 +149,16 @@ const styles = StyleSheet.create({
   header: { backgroundColor: '#173A34', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 22 },
   headerAtas: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   logo: { color: '#fff', fontSize: 26, fontWeight: '800' },
-  keluar: { borderWidth: 1, borderColor: '#fff', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
-  teksKeluar: { color: '#fff', fontSize: 12, fontWeight: '600' },
+  keluar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   sub: { color: '#B9C8C2', fontSize: 12, marginTop: 16 },
   judulBesar: { color: '#fff', fontSize: 26, fontWeight: '800', marginTop: 5 },
   filter: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingVertical: 16 },

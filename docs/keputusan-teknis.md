@@ -160,7 +160,10 @@ memberi `position: relative` pada kolom yang bisa diurutkan sehingga sticky
 hanya bekerja pada kolom Jalur/Aksi; diperbaiki dengan menaikkan spesifisitas
 selector header tabel. Pagination DataTables berbentuk
 `<ul class="pagination"><li class="page-item"><a class="page-link">`, jadi
-yang digayakan tema adalah `.page-link`-nya.
+yang digayakan tema adalah `.page-link`-nya. Seluruh elemen DataTables lain
+(ikon sortir, baris hover/selang-seling, keadaan kosong, indikator loading,
+scrollbar) juga ditimpa CSS tema di `theme.css`, dan teks bahasa tabel diatur
+di konfigurasi DataTables pada `app.js`.
 
 **Q: Kenapa handler JavaScript-nya memakai delegasi event?**
 A: Hotwire Turbo mengganti isi `<body>` setiap pindah halaman. Listener yang

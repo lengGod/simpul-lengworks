@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -13,6 +13,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 import { AuthProvider, useAuth } from './context/AuthContext';
 import FlashMessage from './components/FlashMessage';
+import SplashLayar from './components/SplashLayar';
 import LoginScreen from './screens/LoginScreen';
 import DaftarScreen from './screens/DaftarScreen';
 import DetailScreen from './screens/DetailScreen';
@@ -134,19 +135,21 @@ function TabUtama() {
 
 function Root() {
   const { user, siap } = useAuth();
+  const [splashSelesai, setSplashSelesai] = useState(false);
 
+  // Splash ditampilkan minimal sesaat agar logo sempat terlihat bermerek,
+  // baru disembunyikan setelah pemeriksaan sesi selesai.
   useEffect(() => {
-    if (siap) {
+    if (!siap) return;
+    const timer = setTimeout(() => {
       SplashScreen.hideAsync().catch(() => {});
-    }
+      setSplashSelesai(true);
+    }, 1000);
+    return () => clearTimeout(timer);
   }, [siap]);
 
-  if (!siap) {
-    return (
-      <View style={styles.muat}>
-        <ActivityIndicator color="#173A34" size="large" />
-      </View>
-    );
+  if (!siap || !splashSelesai) {
+    return <SplashLayar />;
   }
 
   return (

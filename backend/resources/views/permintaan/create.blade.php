@@ -9,7 +9,7 @@
         <p class="page-sub">Permintaan tersimpan dengan status Diajukan dan nomor otomatis.</p>
     </div>
 </div>
-<div class="card-soft" style="max-width:840px">
+<div class="card-soft">
     @include('permintaan._form', ['permintaan' => new App\Models\Permintaan()])
 </div>
 @endsection

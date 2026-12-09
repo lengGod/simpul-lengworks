@@ -9,7 +9,7 @@
         <p class="page-sub">{{ $permintaan->nomor }} · perubahan hanya saat berstatus Diajukan.</p>
     </div>
 </div>
-<div class="card-soft" style="max-width:840px">
+<div class="card-soft">
     @include('permintaan._form', ['permintaan' => $permintaan])
 </div>
 @endsection

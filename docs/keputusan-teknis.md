@@ -182,7 +182,10 @@ tombol prioritas, ubah status, konfirmasi hapus) didelegasikan di `document`
 pada `public/js/app.js`, dan DataTables diinisialisasi lewat event `turbo:load`.
 Flash message dikirim sebagai JSON tersembunyi (`partials/alerts.blade.php`)
 lalu ditampilkan SweetAlert2 oleh `app.js` — cara ini tetap terbawa setelah
-navigasi Turbo. Form unggah lampiran sengaja memakai `data-turbo="false"`
+navigasi Turbo. Tampilan SweetAlert2 sengaja dibiarkan bawaan, hanya warna
+tombolnya diganti lewat parameter resmi (`confirmButtonColor` emas,
+`cancelButtonColor` hijau tua): animasi popup kustom terbukti membuat popup
+gagal menutup karena proses tutup SweetAlert2 digerakkan `animationend`. Form unggah lampiran sengaja memakai `data-turbo="false"`
 supaya unggahan berkas stabil.
 
 ## 4b. Catatan mobile

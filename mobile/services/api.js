@@ -69,15 +69,31 @@ async function request(path, { method = 'GET', body = null, withAuth = true } = 
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
-  const init = {
-    method,
-    headers,
-    body: body ? (kirimForm ? body : JSON.stringify(body)) : undefined,
+  // FormData tidak boleh dipakai dua kali (retry) dan object { uri } tidak
+  // selalu diterima fetch RN di Android. Simpan deskripsi mentah, lalu
+  // bangun ulang FormData + blob pada setiap attempt.
+  const kirimFormBaru = () => {
+    const form = new FormData();
+    Object.entries(body.field).forEach(([kunci, nilai]) => form.append(kunci, nilai));
+    if (body.berkas) {
+      form.append('lampiran', {
+        uri: body.berkas.uri,
+        name: body.berkas.name || 'lampiran',
+        type: body.berkas.type || 'application/octet-stream',
+      });
+    }
+    return form;
   };
+
+  const isi = (body ? (kirimForm ? kirimFormBaru() : JSON.stringify(body)) : undefined);
 
   async function kirimKe(alamatDasar) {
     try {
-      return await fetch(`${alamatDasar}${path}`, init);
+      return await fetch(`${alamatDasar}${path}`, {
+        method,
+        headers,
+        body: isi,
+      });
     } catch (error) {
       throw new ApiError(
         'Tidak dapat terhubung ke server. Periksa alamat API dan koneksi jaringan.',
@@ -151,15 +167,17 @@ export const api = {
     if (!lampiran) {
       return request(`/permintaan/${id}`, { method: 'POST', body: { ...data, _method: 'PUT' } });
     }
-    const form = new FormData();
-    Object.entries(data).forEach(([kunci, nilai]) => form.append(kunci, nilai));
-    form.append('_method', 'PUT');
-    form.append('lampiran', {
-      uri: lampiran.uri,
-      name: lampiran.name,
-      type: lampiran.mimeType || 'application/pdf',
+    return request(`/permintaan/${id}`, {
+      method: 'POST',
+      body: {
+        field: { ...data, _method: 'PUT' },
+        berkas: {
+          uri: lampiran.uri,
+          name: lampiran.name || 'lampiran',
+          type: lampiran.mimeType || 'application/pdf',
+        },
+      },
     });
-    return request(`/permintaan/${id}`, { method: 'POST', body: form });
   },
 
   hapus: (id) => request(`/permintaan/${id}`, { method: 'DELETE' }),
@@ -168,13 +186,16 @@ export const api = {
   // dalam satu permintaan (aturan berkas ditegakkan juga di server).
   buat: (data, lampiran = null) => {
     if (!lampiran) return request('/permintaan', { method: 'POST', body: data });
-    const form = new FormData();
-    Object.entries(data).forEach(([kunci, nilai]) => form.append(kunci, nilai));
-    form.append('lampiran', {
-      uri: lampiran.uri,
-      name: lampiran.name,
-      type: lampiran.mimeType || 'application/pdf',
+    return request('/permintaan', {
+      method: 'POST',
+      body: {
+        field: data,
+        berkas: {
+          uri: lampiran.uri,
+          name: lampiran.name || 'lampiran',
+          type: lampiran.mimeType || 'application/pdf',
+        },
+      },
     });
-    return request('/permintaan', { method: 'POST', body: form });
   },
 };

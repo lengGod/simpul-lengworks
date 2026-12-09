@@ -164,6 +164,17 @@ export default function AjukanScreen({ navigation, route }) {
   return (
     <View style={styles.layar}>
       <View style={[styles.header, { paddingTop: insets.top }]}>
+        {modeEdit && (
+          <TouchableOpacity
+            style={styles.tombolKembali}
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="Kembali ke detail"
+          >
+            <Ionicons name="arrow-back" size={18} color="#FFFFFF" />
+            <Text style={styles.teksTombolKembali}>Kembali</Text>
+          </TouchableOpacity>
+        )}
         <Text style={styles.judulHeader}>{modeEdit ? 'Ubah Permintaan' : 'Ajukan Baru'}</Text>
         <Text style={styles.subHeader}>
           {modeEdit
@@ -275,6 +286,20 @@ const styles = StyleSheet.create({
   header: { backgroundColor: '#173A34', paddingHorizontal: 20, paddingBottom: 18 },
   judulHeader: { color: '#FFFFFF', fontSize: 24, fontWeight: '800' },
   subHeader: { color: '#B9C8C2', fontSize: 12, marginTop: 4, lineHeight: 17 },
+  tombolKembali: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    marginBottom: 12,
+  },
+  teksTombolKembali: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   memuatAwal: { color: '#E9A200', fontSize: 12, fontWeight: '700', marginTop: 8 },
   isi: { padding: 16, paddingBottom: 36 },
   kartu: {

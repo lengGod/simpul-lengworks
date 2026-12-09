@@ -163,7 +163,10 @@ selector header tabel. Pagination DataTables berbentuk
 yang digayakan tema adalah `.page-link`-nya. Seluruh elemen DataTables lain
 (ikon sortir, baris hover/selang-seling, keadaan kosong, indikator loading,
 scrollbar) juga ditimpa CSS tema di `theme.css`, dan teks bahasa tabel diatur
-di konfigurasi DataTables pada `app.js`.
+di konfigurasi DataTables pada `app.js`. Tabel master (perangkat daerah &
+pengguna) memakai pola tampilan yang sama persis dengan tabel permintaan,
+tetapi client-side karena datanya kecil dan khusus admin; tabel permintaan
+tetap server-side karena volumenya bisa besar dan difilter di server.
 
 **Q: Kenapa handler JavaScript-nya memakai delegasi event?**
 A: Hotwire Turbo mengganti isi `<body>` setiap pindah halaman. Listener yang

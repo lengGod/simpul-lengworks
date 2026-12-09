@@ -150,6 +150,16 @@ untuk uji lokal tetap kompatibel dengan MySQL. Validasi nilai ada di `Konstanta`
 
 ---
 
+**Q: Kenapa handler JavaScript-nya memakai delegasi event?**
+A: Hotwire Turbo mengganti isi `<body>` setiap pindah halaman. Listener yang
+dipasang ke elemen akan ikut hilang. Karena itu semua handler (filter tabel,
+tombol prioritas, ubah status, konfirmasi hapus) didelegasikan di `document`
+pada `public/js/app.js`, dan DataTables diinisialisasi lewat event `turbo:load`.
+Flash message dikirim sebagai JSON tersembunyi (`partials/alerts.blade.php`)
+lalu ditampilkan SweetAlert2 oleh `app.js` — cara ini tetap terbawa setelah
+navigasi Turbo. Form unggah lampiran sengaja memakai `data-turbo="false"`
+supaya unggahan berkas stabil.
+
 ## 4b. Catatan mobile
 
 - **Navigasi:** React Navigation (stack untuk Login/Detail, bottom tabs untuk

@@ -265,6 +265,8 @@ Contoh respons galat 403:
 - Form request dengan validasi client-side + server-side dan pesan per field.
 - Detail permintaan dengan riwayat, lampiran, dan tombol aksi sesuai peran.
 - Satu aksi memakai Fetch API tanpa reload halaman (perubahan status).
+- Navigasi web memakai **Hotwire Turbo**; flash message memakai **SweetAlert2**
+  bertema sama dengan aplikasi; tipografi memakai Plus Jakarta Sans.
 - Mobile: login, daftar + filter, detail + riwayat, ajukan baru, ganti alamat API, logout.
 - Data master pengguna dan perangkat daerah (admin).
 - Migration + seeder, ERD, Postman collection, `.env.example`.

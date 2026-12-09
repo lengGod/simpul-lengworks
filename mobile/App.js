@@ -5,7 +5,6 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Path } from 'react-native-svg';
 
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginScreen from './screens/LoginScreen';
@@ -39,8 +38,8 @@ function TabBarGelembung({ state, navigation }) {
   useEffect(() => {
     if (!lebar) return;
     const lebarTab = lebar / jumlah;
-    // useNativeDriver false karena lebar segmen garis ikut dianimasikan
-    // dari nilai yang sama agar garis selalu mengikuti posisi gelembung.
+    // useNativeDriver false dipertahankan konsisten agar node yang sama
+    // tidak berpindah driver saat Fast Refresh (penyebab Render Error).
     try {
       Animated.spring(posisi, {
         toValue: lebarTab * state.index + lebarTab / 2,
@@ -72,43 +71,7 @@ function TabBarGelembung({ state, navigation }) {
         setLebar(w);
       }}
     >
-      {lebar > 0 && (
-        <>
-          <Animated.View
-            style={[
-              styles.garisTab,
-              styles.garisKiri,
-              {
-                width: posisi.interpolate({
-                  inputRange: [40, Math.max(41, lebar - 40)],
-                  outputRange: [0, Math.max(0, lebar - 80)],
-                  extrapolate: 'clamp',
-                }),
-              },
-            ]}
-          />
-          <Animated.View
-            style={[
-              styles.garisTab,
-              styles.garisKanan,
-              {
-                width: posisi.interpolate({
-                  inputRange: [40, Math.max(41, lebar - 40)],
-                  outputRange: [Math.max(0, lebar - 80), 0],
-                  extrapolate: 'clamp',
-                }),
-              },
-            ]}
-          />
-        </>
-      )}
-      {lebar > 0 && (
-        <Animated.View style={[styles.lengkungPembungkus, { transform: [{ translateX: posisi }] }]}>
-          <Svg width={80} height={30} viewBox="0 0 80 30">
-            <Path d="M0 0 A 40 30 0 0 0 80 0" fill="none" stroke="#173A34" strokeWidth={1.5} />
-          </Svg>
-        </Animated.View>
-      )}
+      <View style={styles.garisAtas} />
       <Animated.View style={[styles.gelembung, { transform: [{ translateX: posisi }] }]}>
         <Ionicons name={IKON_TAB[ruteAktif.name].aktif} size={26} color="#FFFFFF" />
       </Animated.View>
@@ -201,22 +164,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFEFB',
     paddingTop: 22,
   },
-  // Garis atas container digambar sebagai dua segmen yang putus tepat
-  // di sekeliling gelembung dan lebarnya mengikuti posisi gelembung.
-  garisTab: { position: 'absolute', top: 0, height: 1.5, backgroundColor: '#173A34' },
-  garisKiri: { left: 0 },
-  garisKanan: { right: 0 },
-  // Lengkungan SVG yang bergerak bersama gelembung, mengisi celah garis
-  // dengan lekuk yang mengikuti kontur bawah gelembung.
-  lengkungPembungkus: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 80,
-    height: 30,
-    marginLeft: -40,
-    zIndex: 1,
-  },
+  // Garis atas container utuh membentang penuh; gelembung yang menonjol
+  // di atasnya menutupinya tepat di titik gelembung berada, sehingga
+  // garis terlihat menyambung menyentuh kedua sisi gelembung dan
+  // "celahnya" ikut berpindah mengikuti gelembung.
+  garisAtas: { position: 'absolute', top: 0, left: 0, right: 0, height: 1.5, backgroundColor: '#173A34' },
   gelembung: {
     position: 'absolute',
     top: -16,

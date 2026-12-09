@@ -86,7 +86,7 @@ export default function DaftarScreen({ navigation }) {
 
   return (
     <View style={styles.layar}>
-      <View style={[styles.header, { paddingTop: insets.top + 20 }]}>
+      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <View style={styles.headerAtas}>
           <Text style={styles.logo}>Simpul</Text>
           <TouchableOpacity style={styles.keluar} onPress={logout}>

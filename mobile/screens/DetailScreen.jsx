@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import {
   ActivityIndicator,
   ScrollView,
@@ -36,9 +37,14 @@ export default function DetailScreen({ route, navigation }) {
 
   return (
     <View style={styles.layar}>
-      <View style={[styles.header, { paddingTop: insets.top + 18 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.kembali}>← Kembali</Text>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <TouchableOpacity
+          style={styles.tombolKembali}
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="Kembali ke daftar">
+          <Ionicons name="arrow-back" size={18} color="#FFFFFF" />
+          <Text style={styles.teksKembali}>Kembali</Text>
         </TouchableOpacity>
         <Text style={styles.logo}>Simpul</Text>
       </View>
@@ -111,9 +117,10 @@ function Baris({ label, value }) {
 
 const styles = StyleSheet.create({
   layar: { flex: 1, backgroundColor: '#F7F4EC' },
-  header: { backgroundColor: '#173A34', paddingHorizontal: 18, paddingTop: 18, paddingBottom: 16 },
-  kembali: { color: '#B9C8C2', fontSize: 12 },
-  logo: { color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 12 },
+  header: { backgroundColor: '#173A34', paddingHorizontal: 18, paddingTop: 18, paddingBottom: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  tombolKembali: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999 },
+  teksKembali: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  logo: { color: '#fff', fontSize: 17, fontWeight: '800' },
   isi: { padding: 16, paddingBottom: 30 },
   meta: { color: '#5F6D68', fontSize: 11, fontWeight: '600' },
   judulBaris: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginTop: 6 },

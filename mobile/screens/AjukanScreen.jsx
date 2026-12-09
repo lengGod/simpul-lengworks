@@ -51,7 +51,7 @@ export default function AjukanScreen({ navigation }) {
   }
 
   return (
-    <ScrollView style={styles.layar} contentContainerStyle={[styles.isi, { paddingTop: insets.top + 24 }]}>
+    <ScrollView style={styles.layar} contentContainerStyle={[styles.isi, { paddingTop: insets.top + 16 }]}>
       <Text style={styles.judul}>Ajukan baru</Text>
       <Text style={styles.petunjuk}>Permintaan tersimpan dengan status Diajukan.</Text>
 

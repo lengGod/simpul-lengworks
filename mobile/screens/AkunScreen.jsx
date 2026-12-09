@@ -32,7 +32,7 @@ export default function AkunScreen() {
   }
 
   return (
-    <ScrollView style={styles.layar} contentContainerStyle={[styles.isi, { paddingTop: insets.top + 24 }]}>
+    <ScrollView style={styles.layar} contentContainerStyle={[styles.isi, { paddingTop: insets.top + 16 }]}>
       <Text style={styles.judul}>Akun</Text>
 
       <View style={styles.kartu}>

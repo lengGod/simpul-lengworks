@@ -288,6 +288,9 @@ Contoh respons galat 403:
 | Laravel 12 | Backend, routing, ORM, validasi, migrasi | MIT |
 | Laravel Sanctum | Token API | MIT |
 | Bootstrap 5.3.3 | Tampilan responsif web | MIT |
+| Bootstrap Icons 1.11.3 | Ikon antarmuka web (navigasi, tombol, kartu status) | MIT |
+| @expo/vector-icons (Ionicons) | Ikon tabBar aplikasi mobile | MIT |
+| Hotwire Turbo 8.0.5 | Navigasi web tanpa reload; progress bar digayakan emas | MIT |
 | DataTables 1.13.8 | Tabel interaktif | MIT |
 | jQuery 3.7.1 | Dependency DataTables | MIT |
 | AdminLTE / template admin | **Tidak dipakai** — seluruh UI ditulis sendiri | - |

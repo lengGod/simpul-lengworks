@@ -88,6 +88,11 @@ export default function DaftarScreen({ navigation }) {
     { key: "pengembangan_fitur", label: "Fitur" },
     { key: "perbaikan_bug", label: "Bug" },
   ];
+  const LABEL_JENIS = {
+    aplikasi_baru: "Aplikasi Baru",
+    pengembangan_fitur: "Pengembangan Fitur",
+    perbaikan_bug: "Perbaikan Bug",
+  };
   const kata = kataKunci.trim().toLowerCase();
   const filterAktif =
     filter !== "semua" || filterJenis !== "semua" || filterPrioritas !== "semua" || kata !== "";
@@ -107,7 +112,7 @@ export default function DaftarScreen({ navigation }) {
         item.perangkat_daerah,
         item.pemohon,
         item.developer,
-        LABEL[item.jenis] || item.jenis,
+        LABEL_JENIS[item.jenis] || item.jenis,
       ]
         .filter(Boolean)
         .join(" ")

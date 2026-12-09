@@ -8,6 +8,7 @@ import {
   RefreshControl,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -47,6 +48,10 @@ export default function DaftarScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [galat, setGalat] = useState("");
   const [filter, setFilter] = useState("semua");
+  const [kataKunci, setKataKunci] = useState("");
+  const [filterJenis, setFilterJenis] = useState("semua");
+  const [filterPrioritas, setFilterPrioritas] = useState("semua");
+  const [urutan, setUrutan] = useState("terbaru");
 
   const muat = useCallback(async () => {
     setGalat("");
@@ -78,15 +83,77 @@ export default function DaftarScreen({ navigation }) {
     }, [muat]),
   );
 
+  const OPSI_JENIS = [
+    { key: "semua", label: "Semua Jenis" },
+    { key: "aplikasi_baru", label: "Aplikasi Baru" },
+    { key: "pengembangan_fitur", label: "Pengembangan Fitur" },
+    { key: "perbaikan_bug", label: "Perbaikan Bug" },
+  ];
+  const OPSI_PRIORITAS = [
+    { key: "semua", label: "Semua Prioritas" },
+    { key: "tinggi", label: "Tinggi" },
+    { key: "sedang", label: "Sedang" },
+    { key: "rendah", label: "Rendah" },
+    { key: "belum", label: "Belum ditetapkan" },
+  ];
+
+  const kata = kataKunci.trim().toLowerCase();
+  const filterAktif =
+    filter !== "semua" || filterJenis !== "semua" || filterPrioritas !== "semua" || kata !== "";
+
   const tersaring = daftar.filter((item) => {
-    if (filter === "berjalan") {
-      return ["diajukan", "diverifikasi", "disetujui", "dikerjakan"].includes(
-        item.status,
-      );
+    if (filter === "berjalan" && !["diajukan", "diverifikasi", "disetujui", "dikerjakan"].includes(item.status)) {
+      return false;
     }
-    if (filter === "selesai") return item.status === "selesai";
+    if (filter === "selesai" && item.status !== "selesai") return false;
+    if (filterJenis !== "semua" && item.jenis !== filterJenis) return false;
+    if (filterPrioritas === "belum" && item.prioritas) return false;
+    if (filterPrioritas !== "semua" && filterPrioritas !== "belum" && item.prioritas !== filterPrioritas) return false;
+    if (kata) {
+      const haystack = [
+        item.judul,
+        item.nomor,
+        item.perangkat_daerah,
+        item.pemohon,
+        item.developer,
+        LABEL[item.jenis] || item.jenis,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!haystack.includes(kata)) return false;
+    }
     return true;
   });
+
+  const terurut = [...tersaring].sort((a, b) => {
+    if (urutan === "target") {
+      if (!a.target_tanggal) return 1;
+      if (!b.target_tanggal) return -1;
+      return a.target_tanggal.localeCompare(b.target_tanggal);
+    }
+    if (urutan === "prioritas") {
+      const peringkat = { tinggi: 0, sedang: 1, rendah: 2 };
+      const pa = peringkat[a.prioritas] ?? 3;
+      const pb = peringkat[b.prioritas] ?? 3;
+      return pa - pb || b.id - a.id;
+    }
+    return 0;
+  });
+
+  const labelUrutan =
+    urutan === "target" ? "Target terdekat" : urutan === "prioritas" ? "Prioritas" : "Terbaru";
+
+  function putarUrutan() {
+    setUrutan((u) => (u === "terbaru" ? "target" : u === "target" ? "prioritas" : "terbaru"));
+  }
+
+  function aturUlangFilter() {
+    setFilter("semua");
+    setFilterJenis("semua");
+    setFilterPrioritas("semua");
+    setKataKunci("");
+  }
 
   function hitung(key) {
     if (key === "semua") return daftar.length;
@@ -97,6 +164,16 @@ export default function DaftarScreen({ navigation }) {
             item.status,
           ),
     ).length;
+  }
+
+  function hitungJenis(key) {
+    return key === "semua" ? daftar.length : daftar.filter((i) => i.jenis === key).length;
+  }
+
+  function hitungPrioritas(key) {
+    if (key === "semua") return daftar.length;
+    if (key === "belum") return daftar.filter((i) => !i.prioritas).length;
+    return daftar.filter((i) => i.prioritas === key).length;
   }
 
   function kartu(item) {
@@ -138,6 +215,34 @@ export default function DaftarScreen({ navigation }) {
         <Text style={styles.judulBesar}>{judulDaftar}</Text>
       </View>
 
+      <View style={styles.barPencarian}>
+        <View style={styles.kotakCari}>
+          <Ionicons name="search-outline" size={17} color="#5F6D68" />
+          <TextInput
+            style={styles.inputCari}
+            value={kataKunci}
+            onChangeText={setKataKunci}
+            placeholder="Cari judul, nomor, atau perangkat daerah..."
+            placeholderTextColor="#8A978F"
+            returnKeyType="search"
+          />
+          {kataKunci ? (
+            <TouchableOpacity onPress={() => setKataKunci("")} accessibilityRole="button" accessibilityLabel="Hapus kata pencarian">
+              <Ionicons name="close-circle" size={18} color="#8A978F" />
+            </TouchableOpacity>
+          ) : null}
+        </View>
+        <TouchableOpacity
+          style={styles.tombolUrutan}
+          onPress={putarUrutan}
+          accessibilityRole="button"
+          accessibilityLabel={`Urutkan: ${labelUrutan}. Ketuk untuk mengubah urutan.`}
+        >
+          <Ionicons name="swap-vertical-outline" size={16} color="#173A34" />
+          <Text style={styles.teksUrutan}>{labelUrutan}</Text>
+        </TouchableOpacity>
+      </View>
+
       <View style={styles.filter}>
         {FILTER.map((f) => (
           <TouchableOpacity
@@ -157,6 +262,45 @@ export default function DaftarScreen({ navigation }) {
         ))}
       </View>
 
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterGeser}>
+        {OPSI_JENIS.map((o) => (
+          <TouchableOpacity
+            key={o.key}
+            style={[styles.chip, filterJenis === o.key && styles.chipAktif]}
+            onPress={() => setFilterJenis(o.key)}
+          >
+            <Text style={[styles.teksChip, filterJenis === o.key && styles.teksChipAktif]}>
+              {o.label} {hitungJenis(o.key)}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterGeser}>
+        {OPSI_PRIORITAS.map((o) => (
+          <TouchableOpacity
+            key={o.key}
+            style={[styles.chip, filterPrioritas === o.key && styles.chipAktif]}
+            onPress={() => setFilterPrioritas(o.key)}
+          >
+            <Text style={[styles.teksChip, filterPrioritas === o.key && styles.teksChipAktif]}>
+              {o.label} {hitungPrioritas(o.key)}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+
+      {filterAktif && (
+        <View style={styles.barisHasil}>
+          <Text style={styles.teksHasil}>
+            Menampilkan {terurut.length} dari {daftar.length} permintaan
+          </Text>
+          <TouchableOpacity onPress={aturUlangFilter} accessibilityRole="button">
+            <Text style={styles.teksAturUlang}>Atur ulang</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
       {loading ? (
         <View style={styles.tengah}>
           <ActivityIndicator color="#173A34" />
@@ -170,7 +314,7 @@ export default function DaftarScreen({ navigation }) {
         </View>
       ) : (
         <FlatList
-          data={tersaring}
+          data={terurut}
           keyExtractor={(item) => String(item.id)}
           renderItem={({ item }) => kartu(item)}
           contentContainerStyle={styles.daftar}
@@ -186,8 +330,15 @@ export default function DaftarScreen({ navigation }) {
           ListEmptyComponent={
             <View style={styles.tengah}>
               <Text style={styles.kosong}>
-                Belum ada permintaan pada filter ini.
+                {filterAktif
+                  ? "Tidak ada permintaan yang cocok dengan pencarian atau filter."
+                  : "Belum ada permintaan pada filter ini."}
               </Text>
+              {filterAktif && (
+                <TouchableOpacity style={styles.coba} onPress={aturUlangFilter}>
+                  <Text style={styles.teksCoba}>Atur ulang filter</Text>
+                </TouchableOpacity>
+              )}
             </View>
           }
         />
@@ -236,7 +387,54 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 8,
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
+  },
+  barPencarian: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  kotakCari: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1.5,
+    borderColor: "#173A34",
+    borderRadius: 999,
+    paddingHorizontal: 14,
+  },
+  inputCari: { flex: 1, fontSize: 13.5, color: "#1E2A26", paddingVertical: 11 },
+  tombolUrutan: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1.5,
+    borderColor: "#173A34",
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+  },
+  teksUrutan: { color: "#173A34", fontWeight: "700", fontSize: 12 },
+  filterGeser: { paddingHorizontal: 16, paddingBottom: 8, gap: 8 },
+  barisHasil: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingBottom: 10,
+  },
+  teksHasil: { color: "#5F6D68", fontSize: 11.5 },
+  teksAturUlang: {
+    color: "#B97900",
+    fontSize: 12,
+    fontWeight: "700",
+    textDecorationLine: "underline",
   },
   chip: {
     borderWidth: 1.5,

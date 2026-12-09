@@ -181,6 +181,13 @@ benar setelah validasi gagal). Dropdown isian memakai Tom Select yang bisa
 dicari dan digayakan tema; instance-nya dihancurkan pada
 `turbo:before-cache` agar snapshot halaman Turbo tetap bersih.
 
+**Q: Semua pesan galatnya Bahasa Indonesia?**
+A: Ya. Terjemahan validasi/auth/pagination dipasang di `lang/id`, halaman
+galat 403/404/419/500 memakai tampilan sendiri berbahasa Indonesia, teks
+dropdown Tom Select diatur di `render` pada `app.js` (kuncinya `no_results`),
+dan form modal/status memakai `novalidate` agar tidak muncul balon galat
+bawaan browser yang bahasanya tergantung locale browser.
+
 **Q: Kenapa handler JavaScript-nya memakai delegasi event?**
 A: Hotwire Turbo mengganti isi `<body>` setiap pindah halaman. Listener yang
 dipasang ke elemen akan ikut hilang. Karena itu semua handler (filter tabel,

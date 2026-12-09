@@ -161,7 +161,9 @@ function Root() {
 
   return (
     <NavigationContainer theme={TemaNavigasi}>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {/* Transisi antarhalaman dibuat polos tanpa animasi ease-in-out;
+          loading ditangani skeleton pada tiap layar. */}
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'none' }}>
         {user ? (
           <>
             <Stack.Screen name="Utama" component={TabUtama} />

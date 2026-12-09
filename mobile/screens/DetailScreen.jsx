@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import StatusBadge from '../components/StatusBadge';
 import ModalKonfirmasi from '../components/ModalKonfirmasi';
+import { SkeletonDetail } from '../components/Skeleton';
 import * as WebBrowser from 'expo-web-browser';
 import * as Sharing from 'expo-sharing';
 import { cacheDirectory, downloadAsync } from 'expo-file-system/legacy';
@@ -214,7 +215,9 @@ export default function DetailScreen({ route, navigation }) {
       </View>
 
       {loading ? (
-        <View style={styles.tengah}><ActivityIndicator color="#173A34" /></View>
+        <ScrollView contentContainerStyle={styles.isi}>
+          <SkeletonDetail />
+        </ScrollView>
       ) : galat ? (
         <View style={styles.tengah}>
           <Text style={styles.galat}>{galat}</Text>

@@ -16,6 +16,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { api } from '../services/api';
 import { flashGagal, flashPeringatan } from '../utils/flash';
 import ModalKonfirmasi from '../components/ModalKonfirmasi';
+import { SkeletonFormulir } from '../components/Skeleton';
 
 const OPSI_JENIS = [
   {
@@ -224,7 +225,6 @@ export default function AjukanScreen({ navigation, route }) {
             ? 'Perubahan hanya dapat dilakukan saat status masih Diajukan.'
             : 'Permintaan tersimpan dengan status Diajukan dan nomor otomatis.'}
         </Text>
-        {memuatAwal && <Text style={styles.memuatAwal}>Memuat data permintaan...</Text>}
       </View>
 
       <ScrollView
@@ -232,7 +232,8 @@ export default function AjukanScreen({ navigation, route }) {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets={true}
       >
-        <View style={styles.kartu}>
+        {memuatAwal && <SkeletonFormulir />}
+        <View style={[styles.kartu, memuatAwal && styles.sembunyi]}>
           <Label ikon="create-outline" pertama>Judul permintaan *</Label>
           <TextInput style={styles.input} value={judul} onChangeText={setJudul} placeholder="Judul permintaan" />
 
@@ -399,7 +400,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   teksTombolKembali: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  memuatAwal: { color: '#E9A200', fontSize: 12, fontWeight: '700', marginTop: 8 },
+  sembunyi: { display: 'none' },
   isi: { padding: 16, paddingBottom: 36 },
   kartu: {
     backgroundColor: '#FFFFFF',

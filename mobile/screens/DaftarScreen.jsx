@@ -3,7 +3,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -18,6 +17,7 @@ import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 import { flashBerhasil } from "../utils/flash";
 import ModalKeluar from "../components/ModalKeluar";
+import { SkeletonDaftar } from "../components/Skeleton";
 import { formatWaktu } from "../utils/status";
 
 const FILTER = [
@@ -286,9 +286,7 @@ export default function DaftarScreen({ navigation }) {
       )}
 
       {loading ? (
-        <View style={styles.tengah}>
-          <ActivityIndicator color="#173A34" />
-        </View>
+        <SkeletonDaftar />
       ) : galat ? (
         <View style={styles.tengah}>
           <Text style={styles.galat}>{galat}</Text>

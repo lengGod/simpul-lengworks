@@ -51,18 +51,38 @@ async function request(path, { method = 'GET', body = null, withAuth = true } = 
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
+  const init = {
+    method,
+    headers,
+    body: body ? (kirimForm ? body : JSON.stringify(body)) : undefined,
+  };
+
+  async function kirimKe(alamatDasar) {
+    try {
+      return await fetch(`${alamatDasar}${path}`, init);
+    } catch (error) {
+      throw new ApiError(
+        'Tidak dapat terhubung ke server. Periksa alamat API dan koneksi jaringan.',
+        0,
+      );
+    }
+  }
+
   let respons;
   try {
-    respons = await fetch(`${base}${path}`, {
-      method,
-      headers,
-      body: body ? (kirimForm ? body : JSON.stringify(body)) : undefined,
-    });
+    respons = await kirimKe(base);
   } catch (error) {
-    throw new ApiError(
-      'Tidak dapat terhubung ke server. Periksa alamat API dan koneksi jaringan.',
-      0,
-    );
+    // IP PC berubah adalah kasus biasa (ganti Wi-Fi/router): bila alamat
+    // tersimpan tidak terjangkau, coba sekali alamat turunan Metro.
+    // Berhasil berarti alamat lama basi — simpan yang baru agar
+    // pemanggilan berikutnya langsung benar tanpa edit manual.
+    const turunan = alamatDariMetro();
+    if (error.status === 0 && turunan && turunan !== base) {
+      respons = await kirimKe(turunan);
+      await simpanApiUrl(turunan);
+    } else {
+      throw error;
+    }
   }
 
   let json;

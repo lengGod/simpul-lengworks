@@ -6,6 +6,7 @@ import { CardStyleInterpolators, createStackNavigator } from '@react-navigation/
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 // Tahan layar splash sampai sesi selesai diperiksa di Root (siap),
 // agar transisi ke layar masuk/utama tidak berkedip.
@@ -193,14 +194,17 @@ function Root() {
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <AuthProvider>
-        <View style={styles.akar}>
-          <Root />
-        </View>
-        <FlashMessage />
-      </AuthProvider>
-    </SafeAreaProvider>
+    // GestureHandlerRootView wajib untuk JS stack navigator (@react-navigation/stack).
+    <GestureHandlerRootView style={styles.akar}>
+      <SafeAreaProvider>
+        <AuthProvider>
+          <View style={styles.akar}>
+            <Root />
+          </View>
+          <FlashMessage />
+        </AuthProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

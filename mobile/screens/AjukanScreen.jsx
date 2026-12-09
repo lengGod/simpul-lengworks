@@ -80,6 +80,7 @@ export default function AjukanScreen({ navigation, route }) {
   const [lampiran, setLampiran] = useState(null);
   const [lampiranLama, setLampiranLama] = useState([]);
   const [dihapusLampiranIds, setDihapusLampiranIds] = useState([]);
+  const [lampiranAkanDihapus, setLampiranAkanDihapus] = useState(null);
   const [loading, setLoading] = useState(false);
   const [memuatAwal, setMemuatAwal] = useState(modeEdit);
   const [modalSukses, setModalSukses] = useState(null);
@@ -164,6 +165,14 @@ export default function AjukanScreen({ navigation, route }) {
     } finally {
       setLoading(false);
     }
+  }
+
+  function konfirmasiHapusLampiranLama() {
+    const item = lampiranAkanDihapus;
+    if (!item) return;
+    setLampiranLama((prev) => prev.filter((l) => l.id !== item.id));
+    setDihapusLampiranIds((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]));
+    setLampiranAkanDihapus(null);
   }
 
   function bersihForm() {
@@ -291,10 +300,7 @@ export default function AjukanScreen({ navigation, route }) {
                     <Text style={styles.berkasUkuran}>{formatUkuran(item.ukuran)}</Text>
                   </View>
                   <TouchableOpacity
-                    onPress={() => {
-                      setLampiranLama((prev) => prev.filter((l) => l.id !== item.id));
-                      setDihapusLampiranIds((prev) => [...prev, item.id]);
-                    }}
+                    onPress={() => setLampiranAkanDihapus(item)}
                     accessibilityRole="button"
                     accessibilityLabel={`Hapus lampiran ${item.nama_file}`}
                     style={styles.tombolHapusBerkas}
@@ -358,6 +364,17 @@ export default function AjukanScreen({ navigation, route }) {
         warnaYa="#173A34"
         warnaIkon="#2F5D3C"
         latarIkon="#D2EAD9"
+      />
+
+      <ModalKonfirmasi
+        visible={!!lampiranAkanDihapus}
+        onBatal={() => setLampiranAkanDihapus(null)}
+        onYa={konfirmasiHapusLampiranLama}
+        judul="Hapus lampiran?"
+        sub={lampiranAkanDihapus?.nama_file}
+        isi="Lampiran ini akan dihapus dari permintaan saat Anda menyimpan perubahan. Tindakan ini tidak dapat dibatalkan setelah disimpan."
+        ikon="trash-outline"
+        labelYa="Ya, hapus"
       />
     </KeyboardAvoidingView>
   );

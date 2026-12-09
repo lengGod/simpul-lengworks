@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { getApiUrl, simpanApiUrl } from '../services/api';
 import { flashBerhasil, flashGagal } from '../utils/flash';
+import ModalKeluar from '../components/ModalKeluar';
 import { LABEL } from '../utils/status';
 
 function inisial(nama = '') {
@@ -41,6 +42,7 @@ function BarisProfil({ ikon, label, nilai }) {
 export default function AkunScreen() {
   const { user, logout } = useAuth();
   const insets = useSafeAreaInsets();
+  const [tampilKonfirmasiKeluar, setTampilKonfirmasiKeluar] = useState(false);
   const [url, setUrl] = useState('');
 
   useEffect(() => {
@@ -116,7 +118,7 @@ export default function AkunScreen() {
 
         <TouchableOpacity
           style={styles.tombolKeluar}
-          onPress={keluar}
+          onPress={() => setTampilKonfirmasiKeluar(true)}
           accessibilityRole="button"
           accessibilityLabel="Keluar dari aplikasi"
         >
@@ -124,6 +126,15 @@ export default function AkunScreen() {
           <Text style={styles.teksKeluar}>Keluar</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <ModalKeluar
+        visible={tampilKonfirmasiKeluar}
+        onBatal={() => setTampilKonfirmasiKeluar(false)}
+        onYaKeluar={async () => {
+          setTampilKonfirmasiKeluar(false);
+          await keluar();
+        }}
+      />
     </View>
   );
 }

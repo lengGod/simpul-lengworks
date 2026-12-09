@@ -16,6 +16,7 @@ import ProgressLine from '../components/ProgressLine';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { flashBerhasil } from '../utils/flash';
+import ModalKeluar from '../components/ModalKeluar';
 import { formatWaktu } from '../utils/status';
 
 const FILTER = [
@@ -27,6 +28,7 @@ const FILTER = [
 export default function DaftarScreen({ navigation }) {
   const { user, logout } = useAuth();
   const insets = useSafeAreaInsets();
+  const [tampilKonfirmasiKeluar, setTampilKonfirmasiKeluar] = useState(false);
   // Judul mengikuti peran: admin melihat semua, developer tugasnya,
   // operator permintaan perangkat daerahnya (data sudah difilter backend).
   const judulDaftar =
@@ -106,7 +108,7 @@ export default function DaftarScreen({ navigation }) {
           <Text style={styles.logo}>Simpul</Text>
           <TouchableOpacity
             style={styles.keluar}
-            onPress={keluar}
+            onPress={() => setTampilKonfirmasiKeluar(true)}
             accessibilityRole="button"
             accessibilityLabel="Keluar"
           >
@@ -154,6 +156,15 @@ export default function DaftarScreen({ navigation }) {
           }
         />
       )}
+
+      <ModalKeluar
+        visible={tampilKonfirmasiKeluar}
+        onBatal={() => setTampilKonfirmasiKeluar(false)}
+        onYaKeluar={async () => {
+          setTampilKonfirmasiKeluar(false);
+          await keluar();
+        }}
+      />
     </View>
   );
 }

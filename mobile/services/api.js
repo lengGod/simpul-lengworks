@@ -1,7 +1,12 @@
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
 import { NativeModules } from 'react-native';
-import { FileSystemUploadType, uploadAsync } from 'expo-file-system/legacy';
+import {
+  FileSystemUploadType,
+  cacheDirectory,
+  copyAsync,
+  uploadAsync,
+} from 'expo-file-system/legacy';
 import { API_URL_KEY, DEFAULT_API_BASE_URL, TOKEN_KEY } from '../config';
 
 // Di Expo Go, hostUri memuat IP komputer dev tempat Metro berjalan
@@ -133,9 +138,28 @@ async function unggah(path, { method = 'POST', field = {}, berkas }) {
     if (nilai !== null && nilai !== undefined) parameters[kunci] = String(nilai);
   });
 
+  // uploadAsync hanya membaca berkas file://. URI dari pemilih berkas
+  // bisa berbentuk content:// di sebagian perangkat, jadi salin dulu
+  // ke direktori cache bila bukan file://.
+  let uriBerkas = berkas.uri;
+  if (!String(uriBerkas).startsWith('file://')) {
+    try {
+      const namaAman = String(berkas.name || 'lampiran').replace(/[^\w.\-]+/g, '_');
+      const tujuan = `${cacheDirectory}${namaAman}`;
+      await copyAsync({ from: uriBerkas, to: tujuan });
+      uriBerkas = tujuan;
+    } catch (error) {
+      throw new ApiError(
+        'Berkas lampiran tidak dapat dibaca perangkat.',
+        0,
+        error?.message || null,
+      );
+    }
+  }
+
   let hasil;
   try {
-    hasil = await uploadAsync(`${base}${path}`, berkas.uri, {
+    hasil = await uploadAsync(`${base}${path}`, uriBerkas, {
       httpMethod: method,
       uploadType: FileSystemUploadType.MULTIPART,
       fieldName: 'lampiran',
@@ -144,9 +168,13 @@ async function unggah(path, { method = 'POST', field = {}, berkas }) {
       headers,
     });
   } catch (error) {
+    // Tampilkan pesan asli dari modul native sebagai detail agar penyebab
+    // nyata (berkas tidak terbaca, modul tidak tersedia, dsb.) terlihat,
+    // bukan tertutup pesan jaringan generik.
     throw new ApiError(
       'Tidak dapat terhubung ke server. Periksa alamat API dan koneksi jaringan.',
       0,
+      error?.message || null,
     );
   }
 

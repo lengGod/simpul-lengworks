@@ -20,7 +20,8 @@ class PerangkatDaerahController extends Controller
 
     public function create()
     {
-        return view('master.pd.form', ['item' => new PerangkatDaerah(), 'jenis' => Konstanta::JENIS_PD]);
+        // Form tambah kini modal di halaman daftar; URL lama dialihkan ke sana.
+        return redirect()->route('master.pd.index', ['aksi' => 'tambah']);
     }
 
     public function store(Request $request)
@@ -38,10 +39,8 @@ class PerangkatDaerahController extends Controller
 
     public function edit(PerangkatDaerah $perangkatDaerah)
     {
-        return view('master.pd.form', [
-            'item' => $perangkatDaerah,
-            'jenis' => Konstanta::JENIS_PD,
-        ]);
+        // Form ubah kini modal di halaman daftar; URL lama dialihkan ke daftar.
+        return redirect()->route('master.pd.index');
     }
 
     public function update(Request $request, PerangkatDaerah $perangkatDaerah)

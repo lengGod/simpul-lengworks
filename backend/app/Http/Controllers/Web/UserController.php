@@ -22,11 +22,8 @@ class UserController extends Controller
 
     public function create()
     {
-        return view('master.user.form', [
-            'item' => new User(),
-            'peran' => Konstanta::PERAN,
-            'pd' => PerangkatDaerah::orderBy('nama')->get(),
-        ]);
+        // Form tambah kini modal di halaman daftar; URL lama dialihkan ke sana.
+        return redirect()->route('master.user.index', ['aksi' => 'tambah']);
     }
 
     public function store(Request $request)
@@ -52,11 +49,8 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        return view('master.user.form', [
-            'item' => $user,
-            'peran' => Konstanta::PERAN,
-            'pd' => PerangkatDaerah::orderBy('nama')->get(),
-        ]);
+        // Form ubah kini modal di halaman daftar; URL lama dialihkan ke daftar.
+        return redirect()->route('master.user.index');
     }
 
     public function update(Request $request, User $user)

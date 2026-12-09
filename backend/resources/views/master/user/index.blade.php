@@ -8,7 +8,10 @@
         <h1 class="page-title">Pengguna</h1>
         <p class="page-sub">Kelola akun admin, developer, dan operator.</p>
     </div>
-    <a href="{{ route('master.user.create') }}" class="btn-dark"><i class="bi bi-plus-lg" aria-hidden="true"></i>Tambah</a>
+    <button type="button" class="btn-dark"
+            data-form-action="{{ route('master.user.store') }}" data-form-method="POST"
+            data-form-title="Tambah pengguna"
+            ><i class="bi bi-plus-lg" aria-hidden="true"></i>Tambah</button>
 </div>
 
 <div class="card-soft">
@@ -26,7 +29,13 @@
                     <td><span class="badge-status diverifikasi">{{ App\Support\Konstanta::label('peran', $item->peran) }}</span></td>
                     <td>{{ $item->perangkatDaerah?->nama ?? '-' }}</td>
                     <td class="text-nowrap">
-                        <a href="{{ route('master.user.edit', $item) }}" class="btn-outline-dark"><i class="bi bi-pencil" aria-hidden="true"></i>Ubah</a>
+                        <button type="button" class="btn-outline-dark"
+                                data-form-action="{{ route('master.user.update', $item) }}" data-form-method="PUT"
+                                data-form-title="Ubah pengguna"
+                                data-field-name="{{ $item->name }}" data-field-username="{{ $item->username }}"
+                                data-field-email="{{ $item->email }}" data-field-peran="{{ $item->peran }}"
+                                data-field-perangkat_daerah_id="{{ $item->perangkat_daerah_id }}"
+                                ><i class="bi bi-pencil" aria-hidden="true"></i>Ubah</button>
                         <form class="d-inline form-hapus" method="POST" action="{{ route('master.user.destroy', $item) }}">
                             @csrf @method('DELETE')
                             <button class="btn-outline-dark" type="submit"><i class="bi bi-trash" aria-hidden="true"></i>Hapus</button>
@@ -37,4 +46,6 @@
         </tbody>
     </table>
 </div>
+
+@include('master.user._modal')
 @endsection

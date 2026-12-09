@@ -189,10 +189,59 @@
     if (tabelPermintaan) tabelPermintaan.ajax.reload();
   }
 
+  /* ---------- Modal form master (tambah/ubah) ----------
+     Satu modal dipakai ulang: tombol pemicu membawa tujuan form dan
+     nilai awal lewat atribut data-*. Password hanya wajib saat tambah. */
+  function bukaModalMaster(modalEl) {
+    if (window.bootstrap && bootstrap.Modal) {
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+  }
+
+  function bukaModalOtomatis() {
+    var modalEl = document.getElementById('modal-master');
+    if (modalEl && modalEl.dataset.autopen === '1') bukaModalMaster(modalEl);
+  }
+
+  document.addEventListener('click', function (event) {
+    var pemicu = event.target.closest('[data-form-action]');
+    if (!pemicu) return;
+    var form = document.getElementById('form-master');
+    var modalEl = document.getElementById('modal-master');
+    if (!form || !modalEl) return;
+
+    form.reset();
+    form.action = pemicu.dataset.formAction;
+
+    var nilaiMetode = pemicu.dataset.formMethod || 'POST';
+    var metode = form.querySelector('[name="_method"]');
+    if (metode) metode.value = nilaiMetode;
+    var aksiTersimpan = form.querySelector('[name="_form_action"]');
+    if (aksiTersimpan) aksiTersimpan.value = pemicu.dataset.formAction;
+
+    var judul = document.getElementById('judul-form-master');
+    if (judul && pemicu.dataset.formTitle) judul.textContent = pemicu.dataset.formTitle;
+
+    Object.keys(pemicu.dataset).forEach(function (kunci) {
+      if (kunci.indexOf('field') !== 0) return;
+      var sisa = kunci.slice(5);
+      var namaField = (sisa.charAt(0).toLowerCase() + sisa.slice(1))
+        .replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
+      var input = form.elements.namedItem(namaField);
+      if (input) input.value = pemicu.dataset[kunci];
+    });
+
+    var password = form.querySelector('[name="password"]');
+    if (password) password.required = nilaiMetode !== 'PUT';
+
+    bukaModalMaster(modalEl);
+  });
+
   /* ---------- Inisialisasi per halaman ---------- */
   function mulai() {
     tampilkanFlash();
     initDataTables();
+    bukaModalOtomatis();
   }
 
   document.addEventListener('DOMContentLoaded', mulai);

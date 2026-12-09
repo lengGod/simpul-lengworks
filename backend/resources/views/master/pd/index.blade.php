@@ -8,7 +8,10 @@
         <h1 class="page-title">Perangkat daerah</h1>
         <p class="page-sub">Data master pemilik permintaan.</p>
     </div>
-    <a href="{{ route('master.pd.create') }}" class="btn-dark"><i class="bi bi-plus-lg" aria-hidden="true"></i>Tambah</a>
+    <button type="button" class="btn-dark"
+            data-form-action="{{ route('master.pd.store') }}" data-form-method="POST"
+            data-form-title="Tambah perangkat daerah"
+            ><i class="bi bi-plus-lg" aria-hidden="true"></i>Tambah</button>
 </div>
 
 <div class="card-soft">
@@ -26,7 +29,12 @@
                     <td>{{ ucfirst($item->jenis) }}</td>
                     <td>{{ $item->permintaan_count }}</td>
                     <td class="text-nowrap">
-                        <a href="{{ route('master.pd.edit', $item) }}" class="btn-outline-dark"><i class="bi bi-pencil" aria-hidden="true"></i>Ubah</a>
+                        <button type="button" class="btn-outline-dark"
+                                data-form-action="{{ route('master.pd.update', $item) }}" data-form-method="PUT"
+                                data-form-title="Ubah perangkat daerah"
+                                data-field-nama="{{ $item->nama }}" data-field-kode="{{ $item->kode }}"
+                                data-field-jenis="{{ $item->jenis }}"
+                                ><i class="bi bi-pencil" aria-hidden="true"></i>Ubah</button>
                         <form class="d-inline form-hapus" method="POST" action="{{ route('master.pd.destroy', $item) }}">
                             @csrf @method('DELETE')
                             <button class="btn-outline-dark" type="submit"><i class="bi bi-trash" aria-hidden="true"></i>Hapus</button>
@@ -37,4 +45,6 @@
         </tbody>
     </table>
 </div>
+
+@include('master.pd._modal')
 @endsection

@@ -123,6 +123,22 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
 
 .main { padding: 28px 36px 60px; min-height: calc(100vh - 66px); }
 
+/* ---------- Modal form master (tambah/ubah tanpa pindah halaman) ---------- */
+.modal-tema .modal-content {
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fffefb;
+}
+.modal-tema .modal-header { border-bottom: 1px solid #e3ddcc; background: #fffefb; }
+.modal-tema .modal-title {
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+}
+.modal-tema .modal-footer { border-top: 1px solid #e6e0ce; background: #fcfaf4; }
+
 /* ---------- Header ---------- */
 .page-date {
     text-transform: uppercase;

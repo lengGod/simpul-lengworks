@@ -3,7 +3,8 @@
     $action = $editing ? route('permintaan.update', $permintaan) : route('permintaan.store');
 @endphp
 
-<form method="POST" action="{{ $action }}" enctype="multipart/form-data" novalidate>
+{{-- data-turbo="false": form unggah lampiran dikirim biasa agar unggahan berkas stabil. --}}
+<form method="POST" action="{{ $action }}" enctype="multipart/form-data" novalidate data-turbo="false">
     @csrf
     @if ($editing) @method('PUT') @endif
 

@@ -24,7 +24,7 @@
                         <td class="text-end">{{ $item->permintaan_count }}</td>
                         <td class="text-nowrap">
                             <a href="{{ route('master.pd.edit', $item) }}" class="btn-outline-dark">Ubah</a>
-                            <form class="d-inline" method="POST" action="{{ route('master.pd.destroy', $item) }}" onsubmit="return confirm('Hapus perangkat daerah ini?')">
+                            <form class="d-inline form-hapus" method="POST" action="{{ route('master.pd.destroy', $item) }}">
                                 @csrf @method('DELETE')
                                 <button class="btn-outline-dark" type="submit">Hapus</button>
                             </form>

@@ -24,7 +24,7 @@
                         <td>{{ $item->perangkatDaerah?->nama ?? '-' }}</td>
                         <td class="text-nowrap">
                             <a href="{{ route('master.user.edit', $item) }}" class="btn-outline-dark">Ubah</a>
-                            <form class="d-inline" method="POST" action="{{ route('master.user.destroy', $item) }}" onsubmit="return confirm('Hapus pengguna ini?')">
+                            <form class="d-inline form-hapus" method="POST" action="{{ route('master.user.destroy', $item) }}">
                                 @csrf @method('DELETE')
                                 <button class="btn-outline-dark" type="submit">Hapus</button>
                             </form>

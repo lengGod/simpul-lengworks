@@ -41,7 +41,7 @@
         <input type="hidden" id="filter-status" value="">
     </div>
 
-    <table id="tabel-permintaan" class="table-clean w-100">
+    <table id="tabel-permintaan" class="table-clean w-100" data-data-url="{{ route('permintaan.data') }}">
         <thead>
             <tr>
                 <th>Permintaan</th><th>Jalur</th><th>Status</th><th>Prioritas</th><th>Aksi</th>
@@ -51,52 +51,4 @@
     </table>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-$(function () {
-    const tabel = $('#tabel-permintaan').DataTable({
-        processing: true,
-        serverSide: true,
-        ajax: {
-            url: '{{ route('permintaan.data') }}',
-            data: function (d) {
-                d.status = $('#filter-status').val();
-                d.prioritas = $('#filter-prioritas').val();
-                d.perangkat_daerah_id = $('#filter-pd').val() || '';
-            }
-        },
-        columns: [
-            { data: 'permintaan', name: 'nomor' },
-            { data: 'jalur', orderable: false, searchable: false },
-            { data: 'status', name: 'status' },
-            { data: 'prioritas', name: 'prioritas' },
-            { data: 'aksi', orderable: false, searchable: false }
-        ],
-        order: [[0, 'desc']],
-        pageLength: 5,
-        dom: '<"table-responsive"t><"table-footer"ip>',
-        language: {
-            url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/id.json',
-            info: 'Menampilkan _START_–_END_ dari _TOTAL_ permintaan',
-            paginate: { previous: '‹', next: '›' }
-        }
-    });
-
-    let jeda;
-    $('#cari').on('input', function () {
-        clearTimeout(jeda);
-        jeda = setTimeout(function () { tabel.search($('#cari').val()).draw(); }, 250);
-    });
-
-    $('.chip').on('click', function () {
-        $('.chip').removeClass('active');
-        $(this).addClass('active');
-        $('#filter-status').val($(this).data('status'));
-        tabel.ajax.reload();
-    });
-
-    $('#filter-prioritas, #filter-pd').on('change', function () { tabel.ajax.reload(); });
-});
-</script>
-@endpush
+{{-- Inisialisasi DataTables kini ada di public/js/app.js (event turbo:load). --}}

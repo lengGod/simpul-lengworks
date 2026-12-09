@@ -88,7 +88,7 @@ class PermintaanController extends Controller
 
             $aksi = '<a class="btn-outline-dark" href="'.route('permintaan.show', $p).'">Lihat</a>';
             if ($bolehUbah) {
-                $aksi .= ' <form class="d-inline" method="POST" action="'.route('permintaan.destroy', $p).'" onsubmit="return confirm(\'Hapus permintaan ini?\')">'
+                $aksi .= ' <form class="d-inline form-hapus" method="POST" action="'.route('permintaan.destroy', $p).'">'          
                     .csrf_field().method_field('DELETE')
                     .'<button class="btn-outline-dark" type="submit">Hapus</button></form>';
             }

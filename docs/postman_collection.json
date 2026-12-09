@@ -1,0 +1,171 @@
+{
+  "info": {
+    "name": "Pengelolaan Permintaan Aplikasi PD - Fullstack Selection 2026",
+    "description": "Koleksi untuk menguji endpoint wajib (Bagian 4.1) dan endpoint tambahan. Jalankan request 'Login' terlebih dahulu; token otomatis disimpan ke variabel koleksi.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Wajib",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('success true dan token ada', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.be.true;",
+                  "  pm.expect(json.data.token).to.be.a('string');",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin#2026\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/me", "host": ["{{baseUrl}}"], "path": ["me"] }
+          }
+        },
+        {
+          "name": "Daftar permintaan",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "url": {
+              "raw": "{{baseUrl}}/permintaan?status=diverifikasi&page=1&per_page=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["permintaan"],
+              "query": [
+                { "key": "status", "value": "diverifikasi", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail permintaan",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/permintaan/{{id}}", "host": ["{{baseUrl}}"], "path": ["permintaan", "{{id}}"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/logout", "host": ["{{baseUrl}}"], "path": ["logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tambahan (nilai tambah)",
+      "item": [
+        {
+          "name": "Buat permintaan (operator)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Aplikasi uji tambahan\",\n  \"jenis\": \"aplikasi_baru\",\n  \"deskripsi\": \"Permintaan uji fiktif untuk menguji endpoint tambahan.\",\n  \"target_tanggal\": \"2027-03-01\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/permintaan", "host": ["{{baseUrl}}"], "path": ["permintaan"] }
+          }
+        },
+        {
+          "name": "Ubah status",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"diverifikasi\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/permintaan/{{id}}/status", "host": ["{{baseUrl}}"], "path": ["permintaan", "{{id}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Uji kasus galat",
+      "item": [
+        {
+          "name": "401 tanpa token",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/permintaan", "host": ["{{baseUrl}}"], "path": ["permintaan"] }
+          }
+        },
+        {
+          "name": "403 operator mengakses PD lain",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"operator.kecamatan\",\n  \"password\": \"Operator#2026\"\n}" },
+            "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.collectionVariables.set('token', pm.response.json().data.token);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 data tidak ada",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/permintaan/9999", "host": ["{{baseUrl}}"], "path": ["permintaan", "9999"] }
+          }
+        },
+        {
+          "name": "422 parameter tidak valid",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "url": {
+              "raw": "{{baseUrl}}/permintaan?status=bootstrap",
+              "host": ["{{baseUrl}}"],
+              "path": ["permintaan"],
+              "query": [{ "key": "status", "value": "bootstrap" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Permintaan;
+use App\Models\RiwayatStatus;
+use App\Services\PermintaanService;
+use App\Support\ApiResponse;
+use App\Support\Konstanta;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class PermintaanController extends Controller
+{
+    public function __construct(private PermintaanService $service)
+    {
+    }
+
+    /**
+     * GET /api/permintaan — daftar sesuai hak akses.
+     * Parameter opsional: status, page, per_page.
+     */
+    public function index(Request $request)
+    {
+        $validator = Validator($request->all(), [
+            'status' => ['sometimes', 'in:'.implode(',', Konstanta::STATUS)],
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        if ($validator->fails()) {
+            return ApiResponse::error('Parameter tidak valid.', 422, $validator->errors()->toArray());
+        }
+
+        $user = $request->user();
+        $query = Permintaan::query()->with(['perangkatDaerah', 'pemohon', 'developer']);
+
+        if ($user->isOperator()) {
+            $query->where('perangkat_daerah_id', $user->perangkat_daerah_id);
+        } elseif ($user->isDeveloper()) {
+            $query->where('developer_id', $user->id);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        $perHalaman = (int) $request->input('per_page', 10);
+        $halaman = (int) $request->input('page', 1);
+
+        $result = $query->orderByDesc('id')->paginate($perHalaman, ['*'], 'page', $halaman);
+
+        return ApiResponse::success(
+            $result->items() ? array_map(fn ($p) => $p->toApiArray(), $result->items()) : [],
+            'Data permintaan berhasil diambil',
+            [
+                'page' => $result->currentPage(),
+                'per_page' => $result->perPage(),
+                'total' => $result->total(),
+            ]
+        );
+    }
+
+    /**
+     * GET /api/permintaan/{id} — detail beserta riwayat status.
+     * Operator yang mengakses permintaan PD lain mendapat 403 lewat policy.
+     */
+    public function show(Request $request, int $id)
+    {
+        $permintaan = Permintaan::with(['perangkatDaerah', 'pemohon', 'developer', 'riwayat.user', 'lampiran'])
+            ->find($id);
+
+        if (! $permintaan) {
+            return ApiResponse::error('Data permintaan tidak ditemukan.', 404);
+        }
+
+        if (! $request->user()->can('view', $permintaan)) {
+            return ApiResponse::error('Anda tidak berhak mengakses permintaan ini.', 403);
+        }
+
+        return ApiResponse::success($permintaan->toApiArray(true), 'Detail permintaan berhasil diambil');
+    }
+
+    /**
+     * POST /api/permintaan — endpoint tambahan (nilai tambah).
+     */
+    public function store(Request $request)
+    {
+        if (! $request->user()->isOperator()) {
+            return ApiResponse::error('Hanya operator yang boleh membuat permintaan.', 403);
+        }
+
+        $validator = Validator($request->all(), [
+            'judul' => ['required', 'string', 'max:150'],
+            'jenis' => ['required', 'in:'.implode(',', Konstanta::JENIS)],
+            'deskripsi' => ['required', 'string', 'min:10', 'max:5000'],
+            'target_tanggal' => ['required', 'date', 'after_or_equal:today'],
+        ]);
+
+        if ($validator->fails()) {
+            return ApiResponse::error('Validasi input gagal.', 422, $validator->errors()->toArray());
+        }
+
+        $user = $request->user();
+        $permintaan = DB::transaction(function () use ($validator, $user) {
+            $data = $validator->validated();
+            $p = new Permintaan([
+                'nomor' => $this->service->nomorBaru(),
+                'judul' => $data['judul'],
+                'jenis' => $data['jenis'],
+                'deskripsi' => $data['deskripsi'],
+                'target_tanggal' => $data['target_tanggal'],
+                'status' => 'diajukan',
+                'perangkat_daerah_id' => $user->perangkat_daerah_id,
+                'pemohon_id' => $user->id,
+            ]);
+            $p->save();
+
+            RiwayatStatus::create([
+                'permintaan_id' => $p->id,
+                'status_dari' => null,
+                'status_ke' => 'diajukan',
+                'user_id' => $user->id,
+                'catatan' => 'Permintaan diajukan melalui API.',
+                'waktu' => now(),
+            ]);
+
+            return $p;
+        });
+
+        return ApiResponse::success(
+            $permintaan->toApiArray(true),
+            'Permintaan berhasil dibuat.',
+            null,
+            201
+        );
+    }
+
+    /**
+     * POST /api/permintaan/{id}/status — endpoint tambahan (nilai tambah).
+     */
+    public function ubahStatus(Request $request, int $id)
+    {
+        $permintaan = Permintaan::find($id);
+
+        if (! $permintaan) {
+            return ApiResponse::error('Data permintaan tidak ditemukan.', 404);
+        }
+
+        $validator = Validator($request->all(), [
+            'status' => ['required', 'in:'.implode(',', Konstanta::STATUS)],
+            'alasan_penolakan' => ['required_if:status,ditolak', 'nullable', 'string'],
+            'prioritas' => ['required_if:status,disetujui', 'nullable', 'in:'.implode(',', Konstanta::PRIORITAS)],
+            'developer_id' => ['required_if:status,disetujui', 'nullable', 'exists:users,id'],
+            'catatan_progres' => ['nullable', 'string'],
+            'catatan_penyelesaian' => ['required_if:status,selesai', 'nullable', 'string'],
+        ]);
+
+        if ($validator->fails()) {
+            return ApiResponse::error('Validasi input gagal.', 422, $validator->errors()->toArray());
+        }
+
+        if (! $request->user()->can('ubahStatus', [$permintaan, $request->input('status')])) {
+            return ApiResponse::error('Anda tidak berhak mengubah status permintaan ini.', 403);
+        }
+
+        try {
+            $permintaan = $this->service->ubahStatus(
+                $permintaan,
+                $request->input('status'),
+                $request->user(),
+                $validator->validated()
+            );
+        } catch (ValidationException $e) {
+            return ApiResponse::error('Perubahan status ditolak.', 422, $e->errors());
+        }
+
+        return ApiResponse::success($permintaan->toApiArray(true), 'Status berhasil diubah.');
+    }
+}

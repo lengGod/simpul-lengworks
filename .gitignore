@@ -1,0 +1,32 @@
+# === Backend ===
+backend/.env
+backend/vendor/
+backend/node_modules/
+backend/storage/*.key
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/database/*.sqlite
+backend/public/storage
+backend/.phpunit.result.cache
+backend/coverage/
+
+# === Mobile ===
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/android/.gradle/
+mobile/android/app/build/
+mobile/ios/Pods/
+mobile/npm-debug.log*
+
+# === Referensi lokal (bukan bagian pengumpulan) ===
+2. Tugas Proyek Seleksi Fullstack Developer.pdf
+UiProyek/
+
+# === Umum ===
+.DS_Store
+Thumbs.db
+*.apk
+!release/*.apk

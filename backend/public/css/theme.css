@@ -44,7 +44,9 @@ h1, h2, h3, h4, h5, h6 { color: var(--ink); font-weight: 800; letter-spacing: -0
 
 .topbar-app {
     position: sticky;
-    top: 0;
+    /* -1px (bukan 0): menutup celah sub-piksel 1px yang sempat terlihat
+       sebagai garis tipis di tepi atas saat halaman digulir. */
+    top: -1px;
     z-index: 1030;
     background: var(--ink);
     color: #eaf0ed;

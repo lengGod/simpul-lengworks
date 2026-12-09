@@ -172,4 +172,34 @@ class AlurPermintaanTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_operator_dapat_menghapus_lampiran_lama_saat_mengganti_berkas(): void
+    {
+        $operator = User::where('username', 'operator.dinas')->firstOrFail();
+        $token = $operator->createToken('test')->plainTextToken;
+
+        $buat = $this->withToken($token)->post('/api/permintaan', [
+            'judul' => 'Permintaan untuk ganti lampiran',
+            'jenis' => 'perbaikan_bug',
+            'deskripsi' => 'Deskripsi uji penggantian berkas lampiran.',
+            'target_tanggal' => now()->addMonth()->toDateString(),
+            'lampiran' => \Illuminate\Http\UploadedFile::fake()->create('lama.pdf', 100, 'application/pdf'),
+        ])->assertCreated();
+
+        $idBaru = $buat->json('data.id');
+        $idLampiranLama = $buat->json('data.lampiran.0.id');
+        $this->assertNotEmpty($idLampiranLama);
+
+        // Ubah dengan menghapus lampiran lama (format string koma ala multipart).
+        $this->withToken($token)->putJson('/api/permintaan/'.$idBaru, [
+            'judul' => 'Permintaan untuk ganti lampiran',
+            'jenis' => 'perbaikan_bug',
+            'deskripsi' => 'Deskripsi uji penggantian berkas lampiran.',
+            'target_tanggal' => now()->addMonth()->toDateString(),
+            'hapus_lampiran_ids' => (string) $idLampiranLama,
+        ])->assertOk()
+            ->assertJsonCount(0, 'data.lampiran');
+
+        $this->assertDatabaseMissing('lampiran', ['id' => $idLampiranLama]);
+    }
 }

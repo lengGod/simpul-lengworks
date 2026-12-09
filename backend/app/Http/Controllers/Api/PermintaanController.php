@@ -11,6 +11,7 @@ use App\Support\ApiResponse;
 use App\Support\Konstanta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class PermintaanController extends Controller
@@ -175,6 +176,9 @@ class PermintaanController extends Controller
             'deskripsi' => ['required', 'string', 'min:10', 'max:5000'],
             'target_tanggal' => ['required', 'date', 'after_or_equal:today'],
             'lampiran' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
+            // ID lampiran yang ingin dihapus saat mengganti berkas.
+            // Dari JSON berupa array; dari multipart berupa string "1,2".
+            'hapus_lampiran_ids' => ['nullable'],
         ], [], [
             'judul' => 'Judul',
             'jenis' => 'Jenis',
@@ -189,8 +193,28 @@ class PermintaanController extends Controller
 
         DB::transaction(function () use ($validator, $request, $permintaan) {
             $data = $validator->validated();
-            unset($data['lampiran']);
+            $idsHapus = $data['hapus_lampiran_ids'] ?? null;
+            unset($data['lampiran'], $data['hapus_lampiran_ids']);
             $permintaan->update($data);
+
+            // Hapus berkas lama yang ditandai (hanya milik permintaan ini),
+            // lalu simpan berkas pengganti bila ada — bukan menumpuk.
+            $daftarId = is_array($idsHapus)
+                ? array_map('intval', $idsHapus)
+                : array_map('intval', explode(',', (string) $idsHapus));
+            $daftarId = array_values(array_filter($daftarId, fn ($id) => $id > 0));
+
+            if ($daftarId !== []) {
+                $lampiranHapus = Lampiran::where('permintaan_id', $permintaan->id)
+                    ->whereIn('id', $daftarId)
+                    ->get();
+
+                foreach ($lampiranHapus as $l) {
+                    Storage::disk('public')->delete($l->path);
+                    $l->delete();
+                }
+            }
+
             $this->simpanLampiran($request, $permintaan);
         });
 

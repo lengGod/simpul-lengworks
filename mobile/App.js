@@ -23,8 +23,8 @@ import AkunScreen from './screens/AkunScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// Latar navigator disamakan krem halaman agar area strip transparan
-// di sekeliling pil melayang menyatu dengan konten layar.
+// Latar navigator disamakan krem halaman agar strip di belakang pil
+// melayang menyatu tak terlihat; desain floatingnya sendiri tidak diubah.
 const TemaNavigasi = {
   ...DefaultTheme,
   colors: { ...DefaultTheme.colors, background: '#F7F4EC' },
@@ -74,7 +74,7 @@ function TabBarGelembung({ state, navigation }) {
 
   return (
     <View
-      style={[styles.tabBarKontainer, { marginBottom: Math.max(12, insets.bottom + 10) }]}
+      style={[styles.tabBar, { paddingBottom: 10, marginBottom: Math.max(12, insets.bottom + 10) }]}
       onLayout={(e) => {
         const w = e.nativeEvent.layout.width;
         if (!sudahLayout.current) {
@@ -89,7 +89,6 @@ function TabBarGelembung({ state, navigation }) {
       <Animated.View style={[styles.gelembung, { transform: [{ translateX: posisi }] }]}>
         <Ionicons name={IKON_TAB[ruteAktif.name].aktif} size={22} color="#FFFFFF" />
       </Animated.View>
-      <View style={styles.tabBar}>
       <View style={styles.tabRow}>
         {state.routes.map((route, index) => {
           const aktif = state.index === index;
@@ -119,7 +118,6 @@ function TabBarGelembung({ state, navigation }) {
           );
         })}
       </View>
-      </View>
     </View>
   );
 }
@@ -132,10 +130,7 @@ function TabUtama() {
 
   return (
     <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: { backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0, shadowOpacity: 0 },
-      }}
+      screenOptions={{ headerShown: false }}
       tabBar={(props) => <TabBarGelembung {...props} />}
     >
       <Tab.Screen name="Permintaan" component={DaftarScreen} />
@@ -194,19 +189,13 @@ export default function App() {
 
 const styles = StyleSheet.create({
   muat: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F7F4EC' },
-  // Wadah luar strip tab bar: transparan sepenuhnya agar tidak ada
-  // strip persegi di belakang pil; konten di sekelilingnya terlihat.
-  tabBarKontainer: {
-    backgroundColor: 'transparent',
-    paddingHorizontal: 18,
-    paddingTop: 20,
-  },
-  // Pil melayangnya sendiri tetap putih utuh berbayang.
+  // Container navigasi melayang (floating pill) TANPA outline:
+  // hanya latar putih lembut, sudut membulat penuh, dan bayangan.
   tabBar: {
     backgroundColor: '#FFFEFB',
+    marginHorizontal: 18,
     borderRadius: 34,
     paddingTop: 18,
-    paddingBottom: 10,
     elevation: 8,
     shadowColor: '#173A34',
     shadowOpacity: 0.18,
@@ -217,7 +206,7 @@ const styles = StyleSheet.create({
   // sehingga background navigasi mengikuti bentuk dan posisi gelembung.
   latarGelembung: {
     position: 'absolute',
-    top: 32,
+    top: 12,
     left: 0,
     width: 58,
     height: 36,
@@ -227,7 +216,7 @@ const styles = StyleSheet.create({
   },
   gelembung: {
     position: 'absolute',
-    top: 4,
+    top: -16,
     left: 0,
     width: 48,
     height: 48,

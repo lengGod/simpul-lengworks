@@ -108,7 +108,8 @@
       // memilih 5 / 25 / 50 lewat menu di bawah tabel.
       pageLength: 10,
       lengthMenu: [[5, 10, 25, 50], ['5', '10', '25', '50']],
-      dom: '<"table-responsive"t><"table-footer"ilp>',
+      // "table-scroll": hanya isi tabel yang bergeser, header tetap terlihat.
+      dom: '<"table-scroll"t><"table-footer"ilp>',
       language: {
         url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/id.json',
         info: 'Menampilkan _START_–_END_ dari _TOTAL_ permintaan',

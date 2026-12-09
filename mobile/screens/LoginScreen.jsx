@@ -53,6 +53,11 @@ export default function LoginScreen() {
         <Image source={require('../assets/icon.png')} style={styles.logoAplikasi} />
         <Text style={styles.logo}>Simpul</Text>
         <Text style={styles.tagline}>Diskominfo</Text>
+        <Text style={styles.sambutan}>Selamat datang</Text>
+        <Text style={styles.pengenalan}>
+          Simpul membantu perangkat daerah mengajukan permintaan pembuatan dan perbaikan aplikasi,
+          lalu memantau status pengerjaannya sampai selesai — semua dari satu aplikasi.
+        </Text>
       </View>
 
       <View style={styles.form}>
@@ -112,6 +117,15 @@ const styles = StyleSheet.create({
   },
   logo: { color: '#fff', fontSize: 38, fontWeight: '800', textAlign: 'center' },
   tagline: { color: '#B9C8C2', fontSize: 13, marginTop: 6, textAlign: 'center' },
+  sambutan: { color: '#FFFFFF', fontSize: 18, fontWeight: '800', marginTop: 22, textAlign: 'center' },
+  pengenalan: {
+    color: '#CFE0D8',
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 8,
+    paddingHorizontal: 12,
+    textAlign: 'center',
+  },
   form: {
     backgroundColor: '#F7F4EC',
     borderRadius: 16,

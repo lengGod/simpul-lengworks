@@ -4,6 +4,7 @@ import {
   ActivityIndicator,
   Image,
   ImageBackground,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -28,10 +29,10 @@ export default function LoginScreen() {
 
   // Field alamat server berada di bagian bawah kartu; saat dibuka atau
   // difokuskan, gulir ke bawah agar selalu terlihat di atas keyboard.
-  function gulirKeBawah() {
+  function gulirKeBawah(jeda = 650) {
     setTimeout(() => {
       scrollRef.current?.scrollToEnd({ animated: true });
-    }, 350);
+    }, jeda);
   }
   const [loading, setLoading] = useState(false);
   const [galat, setGalat] = useState('');
@@ -41,6 +42,18 @@ export default function LoginScreen() {
   const [serverAktif, setServerAktif] = useState('');
   const [serverInput, setServerInput] = useState('');
   const [tampilServer, setTampilServer] = useState(false);
+
+  // Setelah keyboard benar-benar muncul (inset keyboard sudah diterapkan),
+  // gulir lagi ke bawah — scroll saat fokus saja kalah cepat dari animasi
+  // keyboard sehingga field server di dasar kartu tetap tertutup di
+  // sebagian perangkat.
+  useEffect(() => {
+    if (!tampilServer) return;
+    const sub = Keyboard.addListener('keyboardDidShow', () => {
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
+    });
+    return () => sub.remove();
+  }, [tampilServer]);
 
   useEffect(() => {
     getApiUrl().then((url) => {

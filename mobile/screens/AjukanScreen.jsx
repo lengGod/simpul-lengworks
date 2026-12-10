@@ -114,7 +114,8 @@ export default function AjukanScreen({ navigation, route }) {
     if (!iso) return 'Pilih tanggal target';
     const d = new Date(`${iso}T00:00:00`);
     if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}`;
   }
 
   function pilihTanggal(event, terpilih) {

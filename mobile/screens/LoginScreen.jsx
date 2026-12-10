@@ -108,7 +108,7 @@ export default function LoginScreen() {
     <ImageBackground source={require('../assets/login-bg.png')} style={styles.latar} resizeMode="cover">
     <KeyboardAvoidingView
       style={styles.layar}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
     <ScrollView
       ref={scrollRef}
@@ -117,7 +117,7 @@ export default function LoginScreen() {
         { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 20 },
       ]}
       keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets={true}
+      automaticallyAdjustKeyboardInsets={false}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.brand}>
@@ -279,7 +279,10 @@ const styles = StyleSheet.create({
   // Bisa di-scroll: di layar tinggi/pixel tampil sama seperti sebelumnya
   // (brand di atas, form di bawah), di layar pendek atau font sistem
   // besar konten menggeser ke atas alih-alih saling menumpuk.
-  isi: { flexGrow: 1, justifyContent: 'space-between', padding: 24 },
+  // Tanpa space-between: form mengalir setelah brand (marginTop form)
+  // agar konten selalu bisa di-scroll saat keyboard membuka, bukan
+  // terpaku mentok ke dasar layar yang tertutup keyboard.
+  isi: { flexGrow: 1, padding: 24 },
   brand: { alignItems: 'center' },
   logoAplikasi: {
     width: 84,

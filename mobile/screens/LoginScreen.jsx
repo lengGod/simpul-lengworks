@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { getApiUrl, simpanApiUrl } from '../services/api';
 import { flashBerhasil, flashGagal } from '../utils/flash';
@@ -22,6 +23,7 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [tampilkanPassword, setTampilkanPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [galat, setGalat] = useState('');
   // Alamat server API yang sedang dipakai (diturunkan dari Metro atau
@@ -106,18 +108,32 @@ export default function LoginScreen() {
           value={username}
           onChangeText={setUsername}
           placeholder="contoh: operator.dinas"
+          placeholderTextColor="#8A978F"
           autoCapitalize="none"
           autoCorrect={false}
         />
 
         <Text style={styles.label}>Password</Text>
-        <TextInput
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Password"
-          secureTextEntry
-        />
+        <View style={styles.kotakPassword}>
+          <TextInput
+            style={styles.inputDalamPassword}
+            value={password}
+            onChangeText={setPassword}
+            placeholder="Password"
+            placeholderTextColor="#8A978F"
+            autoCapitalize="none"
+            autoCorrect={false}
+            secureTextEntry={!tampilkanPassword}
+          />
+          <TouchableOpacity
+            style={styles.tombolMata}
+            onPress={() => setTampilkanPassword(!tampilkanPassword)}
+            accessibilityRole="button"
+            accessibilityLabel={tampilkanPassword ? 'Sembunyikan password' : 'Lihat password'}
+          >
+            <Ionicons name={tampilkanPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#173A34" />
+          </TouchableOpacity>
+        </View>
 
         {galat ? <Text style={styles.galat}>{galat}</Text> : null}
 
@@ -215,7 +231,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 11,
     fontSize: 14,
+    // Warna teks eksplisit: tanpa ini, di perangkat mode gelap sistem
+    // teks ketik bisa putih di atas field putih (tampak transparan).
+    color: '#1E2A26',
   },
+  kotakPassword: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderWidth: 1.5,
+    borderColor: '#173A34',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+  },
+  inputDalamPassword: {
+    flex: 1,
+    paddingVertical: 11,
+    fontSize: 14,
+    color: '#1E2A26',
+  },
+  tombolMata: { padding: 6 },
   galat: { color: '#A43737', fontSize: 12, marginTop: 12 },
   tombol: {
     backgroundColor: '#E9A200',

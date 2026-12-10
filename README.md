@@ -9,10 +9,27 @@ mobile Android (React Native/Expo) memakai satu backend dan satu database yang s
 - **Backend:** Laravel 12 (PHP 8.2+) dengan REST API Sanctum
 - **Web:** Blade + Bootstrap 5 + DataTables + Hotwire Turbo
 - **Database:** MySQL 8 / MariaDB 10.6+
-- **Mobile:** React Native via Expo SDK 58 (Android 10+)
+- **Mobile:** React Native 0.88 via Expo SDK 58 (Android 10+)
 
 Seluruh data di repositori ini adalah data uji fiktif; tidak ada data pribadi
 atau data pemerintah asli.
+
+## Arsitektur
+
+```
+Operator / Admin / Developer
+        │
+        ├── Web (Blade, sesi login) ──┐
+        │                             ├──> Laravel ──> MySQL/MariaDB
+        └── Mobile (Bearer Sanctum) ──┘        └──> disk privat (lampiran)
+```
+
+- Web dan mobile tidak punya logika bisnis sendiri untuk status: semua
+  perpindahan status melewati satu service (`PermintaanService`) dan semua
+  hak akses ditegakkan Policy di server, sehingga aturan di kedua kanal
+  selalu sama.
+- Web memakai sesi Laravel + CSRF; API/mobile memakai token Sanctum yang
+  disimpan di `expo-secure-store`.
 
 ## Cuplikan tampilan
 
@@ -113,8 +130,8 @@ Bila URL yang tercetak bukan IP PC Anda saat ini, ketik manual di Expo Go:
 Mobile, APK mandiri (tanpa Metro):
 
 1. Pasang `release/simpul-release.apk` di HP Android.
-2. Di layar login, ketuk **Server → Ubah**, isi alamat backend di jaringan
-   lokal, contoh `http://192.168.1.10:8000/api`, lalu **Simpan server**.
+2. Di layar login, ketuk tombol **Server** di kanan atas, isi alamat backend
+   di jaringan lokal, contoh `http://192.168.1.10:8000/api`, lalu **Simpan server**.
    Alamat ini juga bisa diganti kapan saja dari tab **Akun**.
    Untuk emulator Android, alamat bawaannya sudah `http://10.0.2.2:8000/api`.
 3. Login dengan akun uji di bawah.

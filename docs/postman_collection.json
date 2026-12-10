@@ -2,7 +2,8 @@
   "info": {
     "name": "Pengelolaan Permintaan Aplikasi PD - Fullstack Selection 2026",
     "description": "Koleksi untuk menguji endpoint wajib (Bagian 4.1) dan endpoint tambahan.\n\nCARA MENJALANKAN (Collection Runner, urutan folder tidak diubah):\n1. Folder '1. Login semua peran' menyimpan token tiap peran ke variabel koleksi (login dibatasi throttle 5x/menit, jadi jangan diulang-ulang dalam satu menit).\n2. Folder 'Wajib' memakai tokenAdmin. Request 'Buat permintaan' membuat permintaan milik operator.dinas dan menyimpan id-nya ke {{idBuatan}} untuk folder berikutnya.\n3. Folder 'Tambahan' dan 'Uji kasus galat' bergantung pada {{idBuatan}} dan token per peran.\n4. Folder 'Penutup' berisi Logout dan WAJIB paling akhir karena token yang di-logout tidak bisa dipakai lagi. Jangan menjalankan folder ini di tengah.\n\nPrasyarat: backend jalan di {{baseUrl}} dengan data seed (akun di README). Token kedaluwarsa/dicabut cukup jalankan ulang folder login.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "0a66cf6a-2316-480c-9752-829e544c9f44"
   },
   "variable": [
     {
@@ -43,6 +44,14 @@
     },
     {
       "key": "idHapus",
+      "value": ""
+    },
+    {
+      "key": "lampiranExpires",
+      "value": ""
+    },
+    {
+      "key": "lampiranSignature",
       "value": ""
     }
   ],
@@ -325,8 +334,15 @@
                   "  pm.expect(json.success).to.be.true;",
                   "  pm.expect(json.data).to.have.property('riwayat');",
                   "  if (json.data.lampiran && json.data.lampiran.length) {",
-                  "    pm.collectionVariables.set('lampiranUrl', json.data.lampiran[0].url);",
+                  "    var mentah = json.data.lampiran[0].url;",
+                  "    pm.collectionVariables.set('lampiranUrl', mentah);",
                   "    pm.collectionVariables.set('idLampiran', json.data.lampiran[0].id);",
+                  "    var iExp = mentah.indexOf('expires=');",
+                  "    var iSig = mentah.indexOf('&signature=');",
+                  "    if (iExp > -1 && iSig > iExp) {",
+                  "      pm.collectionVariables.set('lampiranExpires', mentah.substring(iExp + 8, iSig));",
+                  "      pm.collectionVariables.set('lampiranSignature', mentah.substring(iSig + 11));",
+                  "    }",
                   "  }",
                   "});"
                 ]
@@ -631,7 +647,26 @@
           "name": "Buka lampiran via URL signed (tanpa token)",
           "request": {
             "method": "GET",
-            "url": "{{lampiranUrl}}",
+            "url": {
+              "raw": "{{baseUrl}}/lampiran/{{idLampiran}}?expires={{lampiranExpires}}&signature={{lampiranSignature}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lampiran",
+                "{{idLampiran}}"
+              ],
+              "query": [
+                {
+                  "key": "expires",
+                  "value": "{{lampiranExpires}}"
+                },
+                {
+                  "key": "signature",
+                  "value": "{{lampiranSignature}}"
+                }
+              ]
+            },
             "description": "lampiranUrl diisi otomatis test script Detail/Buat bila respons memuat lampiran. Tanda tangan URL berlaku 60 menit; tanpa login tambahan karena URL itulah otorisasinya."
           },
           "event": [

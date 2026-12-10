@@ -77,15 +77,15 @@ Backend dan database:
 ```bash
 cd backend
 composer install
-cp .env.example .env
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
 php artisan key:generate
 ```
 
 Atur `.env` sesuai database Anda (`DB_HOST`, `DB_PORT`, `DB_DATABASE`,
 `DB_USERNAME`, `DB_PASSWORD`), buat database-nya, lalu:
 
-```sql
-CREATE DATABASE permintaan_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```bash
+mysql -u root -p -e "CREATE DATABASE permintaan_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
 
 ```bash
@@ -107,6 +107,8 @@ npx expo start
 ```
 
 Pindai QR dengan Expo Go dari HP yang berada di **Wi‑Fi yang sama** dengan PC.
+Bila URL yang tercetak bukan IP PC Anda saat ini, ketik manual di Expo Go:
+`exp://<IP-PC>:8081`.
 
 Mobile, APK mandiri (tanpa Metro):
 

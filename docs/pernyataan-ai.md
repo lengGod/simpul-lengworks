@@ -1,6 +1,6 @@
 # Pernyataan Penggunaan AI
 
-Nama peserta: ................................................
+Nama peserta: Galang Samudro
 
 Alat AI yang dipakai: OpenCode (asisten berbasis LLM), untuk membantu menulis,
 menjelaskan, dan meninjau kode selama masa pengerjaan 51 jam.
@@ -18,4 +18,4 @@ menjelaskan, dan meninjau kode selama masa pengerjaan 51 jam.
 Saya menyatakan memahami seluruh kode yang saya serahkan dan
 sanggup menjelaskan serta mengubahnya tanpa bantuan AI.
 
-Tanggal: ........  Tanda tangan / nama: ................................
+Tanggal: 10 Desember 2026  Tanda tangan / nama: Galang Samudro

@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   Image,
   ImageBackground,
-  Keyboard,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -25,15 +25,6 @@ export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [tampilkanPassword, setTampilkanPassword] = useState(false);
-  const scrollRef = useRef(null);
-
-  // Field alamat server berada di bagian bawah kartu; saat dibuka atau
-  // difokuskan, gulir ke bawah agar selalu terlihat di atas keyboard.
-  function gulirKeBawah(jeda = 650) {
-    setTimeout(() => {
-      scrollRef.current?.scrollToEnd({ animated: true });
-    }, jeda);
-  }
   const [loading, setLoading] = useState(false);
   const [galat, setGalat] = useState('');
   // Alamat server API yang sedang dipakai (diturunkan dari Metro atau
@@ -42,18 +33,6 @@ export default function LoginScreen() {
   const [serverAktif, setServerAktif] = useState('');
   const [serverInput, setServerInput] = useState('');
   const [tampilServer, setTampilServer] = useState(false);
-
-  // Setelah keyboard benar-benar muncul (inset keyboard sudah diterapkan),
-  // gulir lagi ke bawah — scroll saat fokus saja kalah cepat dari animasi
-  // keyboard sehingga field server di dasar kartu tetap tertutup di
-  // sebagian perangkat.
-  useEffect(() => {
-    if (!tampilServer) return;
-    const sub = Keyboard.addListener('keyboardDidShow', () => {
-      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
-    });
-    return () => sub.remove();
-  }, [tampilServer]);
 
   useEffect(() => {
     getApiUrl().then((url) => {
@@ -101,7 +80,6 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
     <ScrollView
-      ref={scrollRef}
       contentContainerStyle={[
         styles.isi,
         { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 20 },
@@ -170,39 +148,90 @@ export default function LoginScreen() {
 
         <Text style={styles.kaki}>Akun uji: admin / Admin#2026{'\n'}dev1 / Dev#2026 · operator.dinas / Operator#2026</Text>
 
-        {tampilServer && (
-          <>
-            <Text style={styles.label}>Alamat server API</Text>
-            <TextInput
-              style={styles.input}
-              value={serverInput}
-              onChangeText={setServerInput}
-              onFocus={gulirKeBawah}
-              autoCapitalize="none"
-              autoCorrect={false}
-              placeholder="http://192.168.100.18:8000/api"
-            />
-            <TouchableOpacity style={styles.tombolServer} onPress={simpanServer}>
-              <Text style={styles.teksTombolServer}>Simpan server</Text>
-            </TouchableOpacity>
-          </>
-        )}
-
-        <TouchableOpacity
-          style={styles.barisServer}
-          onPress={() => {
-            setServerInput(serverAktif);
-            setTampilServer(!tampilServer);
-            if (!tampilServer) gulirKeBawah();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Ubah alamat server API"
-        >
-          <Text style={styles.teksServer} numberOfLines={1}>Server: {serverAktif || '...'}</Text>
-          <Text style={styles.tautanUbah}>{tampilServer ? 'Tutup' : 'Ubah'}</Text>
-        </TouchableOpacity>
       </View>
     </ScrollView>
+
+    {/* Tombol Server di kanan atas: editor dibuka sebagai modal agar
+        tidak tertutup keyboard (field lama di dasar kartu selalu
+        berada di balik keyboard di layar pendek). */}
+    <TouchableOpacity
+      style={[styles.tombolServerAtas, { top: insets.top + 12 }]}
+      onPress={() => {
+        setServerInput(serverAktif);
+        setTampilServer(true);
+      }}
+      accessibilityRole="button"
+      accessibilityLabel="Ubah alamat server API"
+    >
+      <Ionicons name="server-outline" size={15} color="#FFFFFF" />
+      <Text style={styles.teksTombolServerAtas}>Server</Text>
+    </TouchableOpacity>
+
+    <Modal
+      visible={tampilServer}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setTampilServer(false)}
+    >
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.latarModalServer}
+      >
+        <View style={styles.kartuModalServer}>
+          <View style={styles.kepalaModalServer}>
+            <View style={styles.lingkaranModalServer}>
+              <Ionicons name="server-outline" size={20} color="#8A5F00" />
+            </View>
+            <View style={styles.teksKepalaModalServer}>
+              <Text style={styles.judulModalServer}>Alamat Server API</Text>
+              <Text style={styles.subModalServer}>Saat ini: {serverAktif || '...'}</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setTampilServer(false)}
+              accessibilityRole="button"
+              accessibilityLabel="Tutup"
+              style={styles.tombolTutupModal}
+            >
+              <Ionicons name="close" size={18} color="#173A34" />
+            </TouchableOpacity>
+          </View>
+
+          <Text style={styles.label}>Alamat server API</Text>
+          <TextInput
+            style={styles.input}
+            value={serverInput}
+            onChangeText={setServerInput}
+            autoCapitalize="none"
+            autoCorrect={false}
+            placeholder="http://192.168.100.18:8000/api"
+            placeholderTextColor="#8A978F"
+            autoFocus
+          />
+          <Text style={styles.petunjukModalServer}>
+            HP dan komputer harus berada di jaringan Wi‑Fi yang sama dengan alamat ini.
+          </Text>
+
+          <View style={styles.barisTombolModalServer}>
+            <TouchableOpacity
+              style={[styles.tombolModalServer, styles.tombolModalBatal]}
+              onPress={() => setTampilServer(false)}
+              accessibilityRole="button"
+              accessibilityLabel="Batal"
+            >
+              <Text style={styles.teksTombolModalBatal}>Batal</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tombolModalServer, styles.tombolModalSimpan]}
+              onPress={simpanServer}
+              accessibilityRole="button"
+              accessibilityLabel="Simpan server"
+            >
+              <Text style={styles.teksTombolModalSimpan}>Simpan server</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
     </KeyboardAvoidingView>
     </ImageBackground>
   );
@@ -286,21 +315,64 @@ const styles = StyleSheet.create({
   },
   teksTombol: { color: '#fff', fontWeight: '700', fontSize: 15 },
   kaki: { color: '#5F6D68', fontSize: 11, marginTop: 18, lineHeight: 17 },
-  tombolServer: {
-    backgroundColor: '#173A34',
-    borderRadius: 10,
-    paddingVertical: 11,
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  teksTombolServer: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  barisServer: {
+  tombolServerAtas: {
+    position: 'absolute',
+    right: 16,
+    zIndex: 20,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 12,
-    marginTop: 16,
+    gap: 6,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.28)',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
   },
-  teksServer: { flexShrink: 1, color: '#5F6D68', fontSize: 11 },
-  tautanUbah: { color: '#8A5F00', fontSize: 11, fontWeight: '800' },
+  teksTombolServerAtas: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  latarModalServer: {
+    flex: 1,
+    backgroundColor: 'rgba(26, 42, 38, 0.55)',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  kartuModalServer: {
+    backgroundColor: '#FFFEFB',
+    borderWidth: 1.5,
+    borderColor: '#173A34',
+    borderRadius: 18,
+    padding: 22,
+  },
+  kepalaModalServer: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
+  lingkaranModalServer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FBF0D9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  teksKepalaModalServer: { flex: 1 },
+  judulModalServer: { color: '#173A34', fontSize: 16, fontWeight: '800' },
+  subModalServer: { color: '#5F6D68', fontSize: 11.5, marginTop: 2 },
+  tombolTutupModal: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#EEF3F1',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  petunjukModalServer: { color: '#5F6D68', fontSize: 11.5, lineHeight: 16, marginTop: 8 },
+  barisTombolModalServer: { flexDirection: 'row', gap: 10, marginTop: 18 },
+  tombolModalServer: {
+    flex: 1,
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  tombolModalBatal: { backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#173A34' },
+  teksTombolModalBatal: { color: '#173A34', fontWeight: '700', fontSize: 13.5 },
+  tombolModalSimpan: { backgroundColor: '#173A34' },
+  teksTombolModalSimpan: { color: '#FFFFFF', fontWeight: '700', fontSize: 13.5 },
 });

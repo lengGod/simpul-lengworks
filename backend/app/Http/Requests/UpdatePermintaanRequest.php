@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Permintaan;
+use App\Services\PermintaanService;
 use App\Support\Konstanta;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,6 +15,15 @@ class UpdatePermintaanRequest extends FormRequest
 
         return $permintaan instanceof Permintaan
             && $this->user()?->can('update', $permintaan) === true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('target_tanggal')) {
+            $this->merge([
+                'target_tanggal' => PermintaanService::normalisasiTanggalInput($this->input('target_tanggal')),
+            ]);
+        }
     }
 
     public function rules(): array

@@ -46,6 +46,28 @@ class PermintaanService
     }
 
     /**
+     * Terima tanggal format Indonesia (DD-MM-YYYY atau DD/MM/YYYY) selain
+     * ISO (YYYY-MM-DD), lalu normalisasi ke YYYY-MM-DD untuk validasi dan
+     * penyimpanan. Nilai lain dibiarkan apa adanya agar validator yang
+     * menolaknya dengan pesan yang jelas.
+     */
+    public static function normalisasiTanggalInput(mixed $nilai): mixed
+    {
+        if (! is_string($nilai)) {
+            return $nilai;
+        }
+
+        $nilai = trim($nilai);
+
+        if (preg_match('/^(\d{2})-(\d{2})-(\d{4})$/', $nilai, $m)
+            || preg_match('#^(\d{2})/(\d{2})/(\d{4})$#', $nilai, $m)) {
+            return "{$m[3]}-{$m[2]}-{$m[1]}";
+        }
+
+        return $nilai;
+    }
+
+    /**
      * Validasi aturan server-side. Melempar ValidationException dengan pesan jelas.
      */
     public function validasi(

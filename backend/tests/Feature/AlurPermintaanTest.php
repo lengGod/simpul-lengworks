@@ -202,4 +202,18 @@ class AlurPermintaanTest extends TestCase
 
         $this->assertDatabaseMissing('lampiran', ['id' => $idLampiranLama]);
     }
+
+    public function test_api_menerima_target_tanggal_format_indonesia(): void
+    {
+        $operator = User::where('username', 'operator.dinas')->firstOrFail();
+
+        $this->withToken($operator->createToken('test')->plainTextToken)
+            ->postJson('/api/permintaan', [
+                'judul' => 'Permintaan format tanggal Indonesia',
+                'jenis' => 'aplikasi_baru',
+                'deskripsi' => 'Deskripsi uji format tanggal DD-MM-YYYY.',
+                'target_tanggal' => '15-02-2027',
+            ])->assertCreated()
+            ->assertJsonPath('data.target_tanggal', '2027-02-15');
+    }
 }

@@ -98,6 +98,11 @@ class PermintaanController extends Controller
             return ApiResponse::error('Hanya operator yang boleh membuat permintaan.', 403);
         }
 
+        // Terima juga format Indonesia DD-MM-YYYY dari klien.
+        $request->merge([
+            'target_tanggal' => PermintaanService::normalisasiTanggalInput($request->input('target_tanggal')),
+        ]);
+
         $validator = Validator($request->all(), [
             'judul' => ['required', 'string', 'max:150'],
             'jenis' => ['required', 'in:'.implode(',', Konstanta::JENIS)],
@@ -169,6 +174,10 @@ class PermintaanController extends Controller
         if (! $request->user()->can('update', $permintaan)) {
             return ApiResponse::error('Anda tidak berhak mengubah permintaan ini.', 403);
         }
+
+        $request->merge([
+            'target_tanggal' => PermintaanService::normalisasiTanggalInput($request->input('target_tanggal')),
+        ]);
 
         $validator = Validator($request->all(), [
             'judul' => ['required', 'string', 'max:150'],

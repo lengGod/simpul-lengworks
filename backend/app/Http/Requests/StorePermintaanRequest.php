@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\PermintaanService;
 use App\Support\Konstanta;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -10,6 +11,15 @@ class StorePermintaanRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()?->isOperator() ?? false;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('target_tanggal')) {
+            $this->merge([
+                'target_tanggal' => PermintaanService::normalisasiTanggalInput($this->input('target_tanggal')),
+            ]);
+        }
     }
 
     public function rules(): array

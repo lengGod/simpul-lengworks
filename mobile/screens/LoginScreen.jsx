@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
@@ -24,6 +24,15 @@ export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [tampilkanPassword, setTampilkanPassword] = useState(false);
+  const scrollRef = useRef(null);
+
+  // Field alamat server berada di bagian bawah kartu; saat dibuka atau
+  // difokuskan, gulir ke bawah agar selalu terlihat di atas keyboard.
+  function gulirKeBawah() {
+    setTimeout(() => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }, 350);
+  }
   const [loading, setLoading] = useState(false);
   const [galat, setGalat] = useState('');
   // Alamat server API yang sedang dipakai (diturunkan dari Metro atau
@@ -79,6 +88,7 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
     <ScrollView
+      ref={scrollRef}
       contentContainerStyle={[
         styles.isi,
         { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 20 },
@@ -154,6 +164,7 @@ export default function LoginScreen() {
               style={styles.input}
               value={serverInput}
               onChangeText={setServerInput}
+              onFocus={gulirKeBawah}
               autoCapitalize="none"
               autoCorrect={false}
               placeholder="http://192.168.100.18:8000/api"
@@ -169,6 +180,7 @@ export default function LoginScreen() {
           onPress={() => {
             setServerInput(serverAktif);
             setTampilServer(!tampilServer);
+            if (!tampilServer) gulirKeBawah();
           }}
           accessibilityRole="button"
           accessibilityLabel="Ubah alamat server API"

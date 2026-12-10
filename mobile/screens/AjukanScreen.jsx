@@ -321,7 +321,7 @@ export default function AjukanScreen({ navigation, route }) {
           <Label ikon="attach-outline">Lampiran pendukung (opsional)</Label>
 
           {modeEdit && lampiranLama.length > 0 && (
-            <>
+            <View style={styles.grupLampiranLama}>
               <Text style={styles.petunjuk}>Lampiran yang sudah tersimpan — ketuk tempat sampah untuk menghapusnya saat disimpan.</Text>
               {lampiranLama.map((item) => (
                 <View key={item.id} style={styles.berkasChip}>
@@ -342,7 +342,7 @@ export default function AjukanScreen({ navigation, route }) {
                   </TouchableOpacity>
                 </View>
               ))}
-            </>
+            </View>
           )}
 
           {lampiran ? (
@@ -486,6 +486,7 @@ const styles = StyleSheet.create({
   },
   teksUnggahJudul: { color: '#173A34', fontSize: 13.5, fontWeight: '700' },
   teksUnggahKet: { color: '#5F6D68', fontSize: 11.5 },
+  grupLampiranLama: { gap: 10, marginBottom: 14 },
   berkasChip: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { api } from '../services/api';
 import { flashGagal, flashPeringatan } from '../utils/flash';
 import ModalKonfirmasi from '../components/ModalKonfirmasi';
@@ -85,6 +86,7 @@ export default function AjukanScreen({ navigation, route }) {
   const [loading, setLoading] = useState(false);
   const [memuatAwal, setMemuatAwal] = useState(modeEdit);
   const [modalSukses, setModalSukses] = useState(null);
+  const [tampilPemilihTanggal, setTampilPemilihTanggal] = useState(false);
 
   useEffect(() => {
     if (!modeEdit) return;
@@ -105,6 +107,22 @@ export default function AjukanScreen({ navigation, route }) {
       }
     })();
   }, [modeEdit, editId]);
+
+  // Tampilan untuk pengguna Indonesia: tanggal dulu, lalu bulan, tahun.
+  // Nilai yang disimpan/dikirim tetap format standar YYYY-MM-DD.
+  function formatTampilTanggal(iso) {
+    if (!iso) return 'Pilih tanggal target';
+    const d = new Date(`${iso}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function pilihTanggal(event, terpilih) {
+    setTampilPemilihTanggal(false);
+    if (!terpilih || event?.type === 'dismissed') return;
+    const pad = (n) => String(n).padStart(2, '0');
+    setTarget(`${terpilih.getFullYear()}-${pad(terpilih.getMonth() + 1)}-${pad(terpilih.getDate())}`);
+  }
 
   async function pilihLampiran() {
     try {
@@ -137,7 +155,7 @@ export default function AjukanScreen({ navigation, route }) {
 
   async function kirim() {
     if (!judul.trim() || deskripsi.trim().length < 10 || !/^\d{4}-\d{2}-\d{2}$/.test(target)) {
-      flashPeringatan('Judul, deskripsi minimal 10 karakter, dan target tanggal format YYYY-MM-DD wajib diisi dengan benar.');
+      flashPeringatan('Judul, deskripsi minimal 10 karakter, dan target tanggal wajib diisi dengan benar.');
       return;
     }
     setLoading(true);
@@ -265,14 +283,27 @@ export default function AjukanScreen({ navigation, route }) {
           })}
 
           <Label ikon="calendar-outline">Target waktu *</Label>
-          <TextInput
-            style={styles.input}
-            value={target}
-            onChangeText={setTarget}
-            placeholder="2027-03-01"
-            keyboardType="numbers-and-punctuation"
-          />
-          <Text style={styles.petunjuk}>Format tanggal: tahun-bulan-tanggal, contoh 2027-03-01.</Text>
+          <TouchableOpacity
+            style={[styles.input, styles.kotakTanggal]}
+            onPress={() => setTampilPemilihTanggal(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Pilih tanggal target"
+          >
+            <Ionicons name="calendar-outline" size={18} color="#173A34" />
+            <Text style={[styles.teksTanggal, !target && styles.teksTanggalKosong]}>
+              {formatTampilTanggal(target)}
+            </Text>
+          </TouchableOpacity>
+          <Text style={styles.petunjuk}>Ketuk untuk memilih tanggal (tampil tanggal-bulan-tahun).</Text>
+          {tampilPemilihTanggal && (
+            <DateTimePicker
+              value={target ? new Date(`${target}T00:00:00`) : new Date()}
+              mode="date"
+              display="default"
+              minimumDate={new Date()}
+              onChange={pilihTanggal}
+            />
+          )}
 
           <Label ikon="chatbox-ellipses-outline">Deskripsi kebutuhan *</Label>
           <TextInput
@@ -415,6 +446,9 @@ const styles = StyleSheet.create({
   input: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#173A34', borderRadius: 10, padding: 12, fontSize: 14 },
   textarea: { minHeight: 110 },
   petunjuk: { color: '#5F6D68', fontSize: 11.5, marginTop: 5 },
+  kotakTanggal: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  teksTanggal: { color: '#1E2A26', fontSize: 14 },
+  teksTanggalKosong: { color: '#8A978F' },
   opsi: {
     flexDirection: 'row',
     alignItems: 'center',

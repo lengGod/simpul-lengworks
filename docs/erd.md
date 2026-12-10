@@ -1,14 +1,14 @@
 # ERD (Entity Relationship Diagram)
 
-Diagram berikut menggambarkan skema relasional minimal sesuai Bagian 3.5 dokumen tugas.
-Nama tabel sengaja memakai bahasa Indonesia dan **tanpa akhiran jamak** agar tidak
-terkonversi menjadi `perangkat_daerahs` oleh Eloquent. Setiap model Laravel memiliki
-deklarasi `protected $table` eksplisit.
+Skema database yang saya pakai ada lima tabel. Nama tabel memakai bahasa
+Indonesia dan **tanpa akhiran jamak** supaya tidak berubah jadi
+`perangkat_daerahs` di Eloquent — karena itu tiap model mendeklarasikan
+`protected $table` secara eksplisit. Gambar diagramnya ada di `erd.svg`.
 
 ```mermaid
 erDiagram
     perangkat_daerah ||--o{ users : "memiliki"
-    perangkat_daerah ||--o{ permintaan : "memilikii"
+    perangkat_daerah ||--o{ permintaan : "memiliki"
     users            ||--o{ permintaan : "pemohon"
     users            ||--o{ permintaan : "developer"
     permintaan       ||--o{ riwayat_status : "dicatat di"
@@ -85,4 +85,5 @@ erDiagram
 - **Indeks:** `status`, `prioritas`, `target_tanggal`, serta indeks komposit
   `(perangkat_daerah_id, status)`, `(developer_id, status)`, `(pemohon_id, status)`.
 
-Versi gambar: `docs/erd.svg` (dapat dibuka di browser atau diekspor ke PNG/PDF).
+Gambar `docs/erd.svg` adalah versi gambar dari diagram ini (digambar ulang
+manual per tabel agar konektornya terbaca jelas saat dicetak).

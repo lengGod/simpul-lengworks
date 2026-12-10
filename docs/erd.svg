@@ -1,99 +1,219 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="820" viewBox="0 0 1180 820" font-family="Segoe UI, Arial, sans-serif">
-  <rect width="1180" height="820" fill="#F7F4EC"/>
-  <text x="40" y="46" font-size="26" font-weight="700" fill="#173A34">ERD — Sistem Pengelolaan Permintaan Aplikasi PD</text>
-  <text x="40" y="72" font-size="13" fill="#4B5A55">Skema relasional sesuai Bagian 3.5 dokumen tugas. PK = primary key, FK = foreign key, UK = unique.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="920" viewBox="0 0 1240 920" font-family="Segoe UI, Arial, sans-serif">
+<rect x="14" y="14" width="1212" height="892" fill="#FCFBF7" stroke="#D8D2BE" stroke-width="2"/>
+<text x="44" y="58" font-size="25" font-weight="700" fill="#173A34" text-anchor="start">ERD — Sistem Pengelolaan Permintaan Aplikasi PD</text>
+<text x="44" y="82" font-size="13" font-weight="400" fill="#6B7773" text-anchor="start">Lima tabel utama.  PK = primary key · FK = foreign key · UK = unique.</text>
+<text x="1196" y="58" font-size="13" font-weight="600" fill="#6B7773" text-anchor="end">Galang Samudro</text>
+<text x="1196" y="80" font-size="12" font-weight="400" fill="#6B7773" text-anchor="end">10 Desember 2026</text>
+<line x1="44" y1="94" x2="1196" y2="94" stroke="#E3DDCC" stroke-width="2"/>
+<path d="M169,130 L169,104 L930,104 L930,100" fill="none" stroke="#173A34" stroke-width="2"/><circle cx="169" cy="130" r="3.5" fill="#173A34"/><circle cx="930" cy="100" r="3.5" fill="#173A34"/><rect x="502" y="83" width="116" height="19" rx="9" fill="#FCFBF7" stroke="#C9D4CE"/><text x="560" y="97" font-size="11.5" font-weight="600" fill="#173A34" text-anchor="middle">1 : N  memiliki</text>
+<path d="M298,210 L370,210" fill="none" stroke="#173A34" stroke-width="2"/><circle cx="298" cy="210" r="3.5" fill="#173A34"/><circle cx="370" cy="210" r="3.5" fill="#173A34"/><rect x="276" y="187" width="116" height="19" rx="9" fill="#FCFBF7" stroke="#C9D4CE"/><text x="334" y="201" font-size="11.5" font-weight="600" fill="#173A34" text-anchor="middle">1 : N</text>
+<path d="M658,230 L740,230" fill="none" stroke="#173A34" stroke-width="2"/><circle cx="658" cy="230" r="3.5" fill="#173A34"/><circle cx="740" cy="230" r="3.5" fill="#173A34"/><rect x="641" y="207" width="116" height="19" rx="9" fill="#FCFBF7" stroke="#C9D4CE"/><text x="699" y="221" font-size="11.5" font-weight="600" fill="#173A34" text-anchor="middle">pemohon  1 : N</text>
+<path d="M658,330 L740,330" fill="none" stroke="#173A34" stroke-width="2"/><circle cx="658" cy="330" r="3.5" fill="#173A34"/><circle cx="740" cy="330" r="3.5" fill="#173A34"/><rect x="641" y="307" width="116" height="19" rx="9" fill="#FCFBF7" stroke="#C9D4CE"/><text x="699" y="321" font-size="11.5" font-weight="600" fill="#173A34" text-anchor="middle">developer  1 : N</text>
+<path d="M800,538 L800,470 L225,470 L225,520" fill="none" stroke="#173A34" stroke-width="2"/><circle cx="800" cy="538" r="3.5" fill="#173A34"/><circle cx="225" cy="520" r="3.5" fill="#173A34"/><rect x="487" y="449" width="116" height="19" rx="9" fill="#FCFBF7" stroke="#C9D4CE"/><text x="545" y="463" font-size="11.5" font-weight="600" fill="#173A34" text-anchor="middle">1 : N  dicatat</text>
+<path d="M500,386 L500,442 L300,442 L300,520" fill="none" stroke="#173A34" stroke-width="2"/><circle cx="500" cy="386" r="3.5" fill="#173A34"/><circle cx="300" cy="520" r="3.5" fill="#173A34"/><rect x="342" y="421" width="116" height="19" rx="9" fill="#FCFBF7" stroke="#C9D4CE"/><text x="400" y="435" font-size="11.5" font-weight="600" fill="#173A34" text-anchor="middle">mencatat  1 : N</text>
+<path d="M1120,300 L1162,300 L1162,630 L870,630" fill="none" stroke="#173A34" stroke-width="2"/><circle cx="1120" cy="300" r="3.5" fill="#173A34"/><circle cx="870" cy="630" r="3.5" fill="#173A34"/><rect x="957" y="609" width="116" height="19" rx="9" fill="#FCFBF7" stroke="#C9D4CE"/><text x="1015" y="623" font-size="11.5" font-weight="600" fill="#173A34" text-anchor="middle">1 : N  memiliki</text>
+<defs><clipPath id="clip0"><rect x="40" y="130" width="258" height="178" rx="10"/></clipPath></defs>
+<g clip-path="url(#clip0)">
+<rect x="40" y="130" width="258" height="178" fill="#FFFFFF"/>
+<rect x="40" y="130" width="258" height="38" fill="#173A34"/>
+</g>
+<rect x="40" y="130" width="258" height="178" rx="10" fill="none" stroke="#173A34" stroke-width="1.8"/>
+<text x="54" y="155" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start">perangkat_daerah</text>
+<rect x="234" y="139" width="50" height="20" rx="10" fill="rgba(255,255,255,.16)"/>
+<text x="259" y="154" font-size="10.5" font-weight="600" fill="#CFE0D8" text-anchor="middle">tabel</text>
+<text x="54" y="187" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">id</text>
+<rect x="254" y="175" width="26" height="16" rx="8" fill="#F5D67B"/><text x="267.0" y="187" font-size="9.5" font-weight="700" fill="#6d4c00" text-anchor="middle">PK</text>
+<text x="248" y="187" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
+<line x1="50" y1="197" x2="288" y2="197" stroke="#EFE9DC"/>
+<text x="54" y="213" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">nama</text>
+<text x="284" y="213" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(150)</text>
+<line x1="50" y1="223" x2="288" y2="223" stroke="#EFE9DC"/>
+<text x="54" y="239" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">kode</text>
+<rect x="254" y="227" width="28" height="16" rx="8" fill="#E7E0D2"/><text x="268.0" y="239" font-size="9.5" font-weight="700" fill="#5A4A21" text-anchor="middle">UK</text>
+<text x="248" y="239" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(30)</text>
+<line x1="50" y1="249" x2="288" y2="249" stroke="#EFE9DC"/>
+<text x="54" y="265" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">jenis</text>
+<text x="284" y="265" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">dinas · badan · kecamatan</text>
+<line x1="50" y1="275" x2="288" y2="275" stroke="#EFE9DC"/>
+<text x="54" y="291" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">created_at / updated_at</text>
+<text x="284" y="291" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">timestamp</text>
 
-  <!-- perangkat_daerah -->
-  <g>
-    <rect x="40" y="110" width="250" height="170" rx="12" fill="#FFFFFF" stroke="#173A34" stroke-width="2"/>
-    <rect x="40" y="110" width="250" height="36" rx="12" fill="#173A34"/>
-    <text x="56" y="134" font-size="15" font-weight="700" fill="#FFFFFF">perangkat_daerah</text>
-    <text x="56" y="170" font-size="13" fill="#1E2A26">id  PK  bigint</text>
-    <text x="56" y="194" font-size="13" fill="#1E2A26">nama  varchar(150)</text>
-    <text x="56" y="218" font-size="13" fill="#1E2A26">kode  UK  varchar(30)</text>
-    <text x="56" y="242" font-size="13" fill="#1E2A26">jenis  dinas|badan|kec</text>
-    <text x="56" y="266" font-size="12" fill="#6B7773">timestamps</text>
-  </g>
+<defs><clipPath id="clip1"><rect x="370" y="110" width="288" height="282" rx="10"/></clipPath></defs>
+<g clip-path="url(#clip1)">
+<rect x="370" y="110" width="288" height="282" fill="#FFFFFF"/>
+<rect x="370" y="110" width="288" height="38" fill="#173A34"/>
+</g>
+<rect x="370" y="110" width="288" height="282" rx="10" fill="none" stroke="#173A34" stroke-width="1.8"/>
+<text x="384" y="135" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start">users</text>
+<rect x="594" y="119" width="50" height="20" rx="10" fill="rgba(255,255,255,.16)"/>
+<text x="619" y="134" font-size="10.5" font-weight="600" fill="#CFE0D8" text-anchor="middle">tabel</text>
+<text x="384" y="167" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">id</text>
+<rect x="614" y="155" width="26" height="16" rx="8" fill="#F5D67B"/><text x="627.0" y="167" font-size="9.5" font-weight="700" fill="#6d4c00" text-anchor="middle">PK</text>
+<text x="608" y="167" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
+<line x1="380" y1="177" x2="648" y2="177" stroke="#EFE9DC"/>
+<text x="384" y="193" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">name</text>
+<text x="644" y="193" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(150)</text>
+<line x1="380" y1="203" x2="648" y2="203" stroke="#EFE9DC"/>
+<text x="384" y="219" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">username</text>
+<rect x="614" y="207" width="28" height="16" rx="8" fill="#E7E0D2"/><text x="628.0" y="219" font-size="9.5" font-weight="700" fill="#5A4A21" text-anchor="middle">UK</text>
+<text x="608" y="219" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(100)</text>
+<line x1="380" y1="229" x2="648" y2="229" stroke="#EFE9DC"/>
+<text x="384" y="245" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">email</text>
+<rect x="614" y="233" width="28" height="16" rx="8" fill="#E7E0D2"/><text x="628.0" y="245" font-size="9.5" font-weight="700" fill="#5A4A21" text-anchor="middle">UK</text>
+<text x="608" y="245" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(150)</text>
+<line x1="380" y1="255" x2="648" y2="255" stroke="#EFE9DC"/>
+<text x="384" y="271" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">password</text>
+<text x="644" y="271" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">hash bcrypt</text>
+<line x1="380" y1="281" x2="648" y2="281" stroke="#EFE9DC"/>
+<text x="384" y="297" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">peran</text>
+<text x="644" y="297" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">admin · developer · operator</text>
+<line x1="380" y1="307" x2="648" y2="307" stroke="#EFE9DC"/>
+<text x="384" y="323" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">perangkat_daerah_id</text>
+<rect x="614" y="311" width="26" height="16" rx="8" fill="#CFE5F5"/><text x="627.0" y="323" font-size="9.5" font-weight="700" fill="#24485E" text-anchor="middle">FK</text>
+<text x="608" y="323" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
 
-  <!-- users -->
-  <g>
-    <rect x="360" y="110" width="270" height="242" rx="12" fill="#FFFFFF" stroke="#173A34" stroke-width="2"/>
-    <rect x="360" y="110" width="270" height="36" rx="12" fill="#173A34"/>
-    <text x="376" y="134" font-size="15" font-weight="700" fill="#FFFFFF">users</text>
-    <text x="376" y="170" font-size="13" fill="#1E2A26">id  PK  bigint</text>
-    <text x="376" y="194" font-size="13" fill="#1E2A26">name  varchar(150)</text>
-    <text x="376" y="218" font-size="13" fill="#1E2A26">username  UK</text>
-    <text x="376" y="242" font-size="13" fill="#1E2A26">email  UK</text>
-    <text x="376" y="266" font-size="13" fill="#1E2A26">password  hash bcrypt</text>
-    <text x="376" y="290" font-size="13" fill="#1E2A26">peran  admin|dev|operator</text>
-    <text x="376" y="314" font-size="13" fill="#1E2A26">perangkat_daerah_id  FK</text>
-    <text x="376" y="338" font-size="12" fill="#6B7773">nullable, untuk operator</text>
-  </g>
+<line x1="380" y1="333" x2="648" y2="333" stroke="#EFE9DC"/>
+<text x="384" y="349" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">remember_token</text>
+<text x="644" y="349" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(100)</text>
 
-  <!-- permintaan -->
-  <g>
-    <rect x="700" y="110" width="420" height="338" rx="12" fill="#FFFFFF" stroke="#173A34" stroke-width="2"/>
-    <rect x="700" y="110" width="420" height="36" rx="12" fill="#173A34"/>
-    <text x="716" y="134" font-size="15" font-weight="700" fill="#FFFFFF">permintaan</text>
-    <text x="716" y="170" font-size="13" fill="#1E2A26">id  PK  bigint</text>
-    <text x="716" y="194" font-size="13" fill="#1E2A26">nomor  UK  REQ-2026-0001</text>
-    <text x="716" y="218" font-size="13" fill="#1E2A26">judul  varchar(150)</text>
-    <text x="716" y="242" font-size="13" fill="#1E2A26">jenis  aplikasi_baru|...</text>
-    <text x="716" y="266" font-size="13" fill="#1E2A26">deskripsi  text</text>
-    <text x="716" y="290" font-size="13" fill="#1E2A26">target_tanggal  date</text>
-    <text x="716" y="314" font-size="13" fill="#1E2A26">prioritas  rendah|sedang|tinggi</text>
-    <text x="716" y="338" font-size="13" fill="#1E2A26">status  default 'diajukan'</text>
-    <text x="716" y="362" font-size="13" fill="#1E2A26">perangkat_daerah_id  FK</text>
-    <text x="716" y="386" font-size="13" fill="#1E2A26">pemohon_id  FK  (users)</text>
-    <text x="716" y="410" font-size="13" fill="#1E2A26">developer_id  FK  nullable</text>
-    <text x="716" y="434" font-size="12" fill="#6B7773">alasan_penolakan / catatan_progres</text>
-    <text x="716" y="454" font-size="12" fill="#6B7773">catatan_penyelesaian · timestamps</text>
-  </g>
+<line x1="380" y1="359" x2="648" y2="359" stroke="#EFE9DC"/>
+<text x="384" y="375" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">created_at / updated_at</text>
+<text x="644" y="375" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">timestamp</text>
 
-  <!-- riwayat_status -->
-  <g>
-    <rect x="120" y="500" width="300" height="210" rx="12" fill="#FFFFFF" stroke="#173A34" stroke-width="2"/>
-    <rect x="120" y="500" width="300" height="36" rx="12" fill="#173A34"/>
-    <text x="136" y="524" font-size="15" font-weight="700" fill="#FFFFFF">riwayat_status</text>
-    <text x="136" y="560" font-size="13" fill="#1E2A26">id  PK  bigint</text>
-    <text x="136" y="584" font-size="13" fill="#1E2A26">permintaan_id  FK</text>
-    <text x="136" y="608" font-size="13" fill="#1E2A26">status_dari  nullable</text>
-    <text x="136" y="632" font-size="13" fill="#1E2A26">status_ke</text>
-    <text x="136" y="656" font-size="13" fill="#1E2A26">user_id  FK</text>
-    <text x="136" y="680" font-size="13" fill="#1E2A26">catatan  nullable</text>
-    <text x="136" y="700" font-size="12" fill="#6B7773">waktu = CREATED_AT (append-only)</text>
-  </g>
+<defs><clipPath id="clip2"><rect x="740" y="100" width="380" height="438" rx="10"/></clipPath></defs>
+<g clip-path="url(#clip2)">
+<rect x="740" y="100" width="380" height="438" fill="#FFFFFF"/>
+<rect x="740" y="100" width="380" height="38" fill="#173A34"/>
+</g>
+<rect x="740" y="100" width="380" height="438" rx="10" fill="none" stroke="#173A34" stroke-width="1.8"/>
+<text x="754" y="125" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start">permintaan</text>
+<rect x="1056" y="109" width="50" height="20" rx="10" fill="rgba(255,255,255,.16)"/>
+<text x="1081" y="124" font-size="10.5" font-weight="600" fill="#CFE0D8" text-anchor="middle">tabel</text>
+<text x="754" y="157" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">id</text>
+<rect x="1076" y="145" width="26" height="16" rx="8" fill="#F5D67B"/><text x="1089.0" y="157" font-size="9.5" font-weight="700" fill="#6d4c00" text-anchor="middle">PK</text>
+<text x="1070" y="157" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
+<line x1="750" y1="167" x2="1110" y2="167" stroke="#EFE9DC"/>
+<text x="754" y="183" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">nomor</text>
+<rect x="1076" y="171" width="28" height="16" rx="8" fill="#E7E0D2"/><text x="1090.0" y="183" font-size="9.5" font-weight="700" fill="#5A4A21" text-anchor="middle">UK</text>
+<text x="1070" y="183" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">REQ-2026-0001</text>
+<line x1="750" y1="193" x2="1110" y2="193" stroke="#EFE9DC"/>
+<text x="754" y="209" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">judul</text>
+<text x="1106" y="209" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(150)</text>
+<line x1="750" y1="219" x2="1110" y2="219" stroke="#EFE9DC"/>
+<text x="754" y="235" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">jenis</text>
+<text x="1106" y="235" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">aplikasi_baru · pengembangan_fitur · perbaikan_bug</text>
+<line x1="750" y1="245" x2="1110" y2="245" stroke="#EFE9DC"/>
+<text x="754" y="261" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">deskripsi</text>
+<text x="1106" y="261" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">text</text>
+<line x1="750" y1="271" x2="1110" y2="271" stroke="#EFE9DC"/>
+<text x="754" y="287" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">target_tanggal</text>
+<text x="1106" y="287" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">date</text>
+<line x1="750" y1="297" x2="1110" y2="297" stroke="#EFE9DC"/>
+<text x="754" y="313" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">prioritas</text>
+<text x="1106" y="313" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">rendah · sedang · tinggi · nullable</text>
 
-  <!-- lampiran -->
-  <g>
-    <rect x="560" y="500" width="300" height="174" rx="12" fill="#FFFFFF" stroke="#173A34" stroke-width="2"/>
-    <rect x="560" y="500" width="300" height="36" rx="12" fill="#173A34"/>
-    <text x="576" y="524" font-size="15" font-weight="700" fill="#FFFFFF">lampiran</text>
-    <text x="576" y="560" font-size="13" fill="#1E2A26">id  PK  bigint</text>
-    <text x="576" y="584" font-size="13" fill="#1E2A26">permintaan_id  FK</text>
-    <text x="576" y="608" font-size="13" fill="#1E2A26">nama_file · path</text>
-    <text x="576" y="632" font-size="13" fill="#1E2A26">ukuran (byte) · tipe</text>
-    <text x="576" y="654" font-size="12" fill="#6B7773">PDF/JPG/PNG, maks. 2 MB</text>
-  </g>
+<line x1="750" y1="323" x2="1110" y2="323" stroke="#EFE9DC"/>
+<text x="754" y="339" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">status</text>
+<text x="1106" y="339" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">default 'diajukan'</text>
+<line x1="750" y1="349" x2="1110" y2="349" stroke="#EFE9DC"/>
+<text x="754" y="365" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">perangkat_daerah_id</text>
+<rect x="1076" y="353" width="26" height="16" rx="8" fill="#CFE5F5"/><text x="1089.0" y="365" font-size="9.5" font-weight="700" fill="#24485E" text-anchor="middle">FK</text>
+<text x="1070" y="365" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
+<line x1="750" y1="375" x2="1110" y2="375" stroke="#EFE9DC"/>
+<text x="754" y="391" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">pemohon_id  → users</text>
+<rect x="1076" y="379" width="26" height="16" rx="8" fill="#CFE5F5"/><text x="1089.0" y="391" font-size="9.5" font-weight="700" fill="#24485E" text-anchor="middle">FK</text>
+<text x="1070" y="391" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
+<line x1="750" y1="401" x2="1110" y2="401" stroke="#EFE9DC"/>
+<text x="754" y="417" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">developer_id (nullable)</text>
+<rect x="1076" y="405" width="26" height="16" rx="8" fill="#CFE5F5"/><text x="1089.0" y="417" font-size="9.5" font-weight="700" fill="#24485E" text-anchor="middle">FK</text>
+<text x="1070" y="417" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint → users</text>
+<line x1="750" y1="427" x2="1110" y2="427" stroke="#EFE9DC"/>
+<text x="754" y="443" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">alasan_penolakan</text>
+<text x="1106" y="443" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">text</text>
 
-  <!-- relations -->
-  <g stroke="#173A34" stroke-width="2" fill="none">
-    <path d="M290 195 H360"/>
-    <path d="M495 230 H700"/>
-    <path d="M910 448 V500 H860"/>
-    <path d="M760 448 V500 H710"/>
-    <path d="M270 605 H300 V300 H360"/>
-    <path d="M630 605 V674 H560"/>
-  </g>
-  <g font-size="11" fill="#8A5A00" font-weight="600">
-    <text x="296" y="188">1 : n</text>
-    <text x="585" y="222">1 : n</text>
-    <text x="900" y="476">1 : n</text>
-    <text x="760" y="476">1 : n</text>
-    <text x="306" y="450">pencatat</text>
-    <text x="636" y="660">1 : n</text>
-  </g>
+<line x1="750" y1="453" x2="1110" y2="453" stroke="#EFE9DC"/>
+<text x="754" y="469" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">catatan_progres</text>
+<text x="1106" y="469" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">text</text>
 
-  <text x="40" y="770" font-size="12" fill="#4B5A55">Catatan: indeks pada status, prioritas, target_tanggal, dan komposit (pd,status), (developer,status), (pemohon,status).</text>
-  <text x="40" y="792" font-size="12" fill="#4B5A55">riwayat_status.user_id memakai restrictOnDelete; lampiran &amp; riwayat mengikuti cascadeOnDelete saat permintaan dihapus.</text>
+<line x1="750" y1="479" x2="1110" y2="479" stroke="#EFE9DC"/>
+<text x="754" y="495" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">catatan_penyelesaian</text>
+<text x="1106" y="495" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">text</text>
+
+<line x1="750" y1="505" x2="1110" y2="505" stroke="#EFE9DC"/>
+<text x="754" y="521" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">created_at / updated_at</text>
+<text x="1106" y="521" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">timestamp</text>
+
+<defs><clipPath id="clip3"><rect x="70" y="520" width="310" height="230" rx="10"/></clipPath></defs>
+<g clip-path="url(#clip3)">
+<rect x="70" y="520" width="310" height="230" fill="#FFFFFF"/>
+<rect x="70" y="520" width="310" height="38" fill="#173A34"/>
+</g>
+<rect x="70" y="520" width="310" height="230" rx="10" fill="none" stroke="#173A34" stroke-width="1.8"/>
+<text x="84" y="545" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start">riwayat_status</text>
+<rect x="316" y="529" width="50" height="20" rx="10" fill="rgba(255,255,255,.16)"/>
+<text x="341" y="544" font-size="10.5" font-weight="600" fill="#CFE0D8" text-anchor="middle">tabel</text>
+<text x="84" y="577" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">id</text>
+<rect x="336" y="565" width="26" height="16" rx="8" fill="#F5D67B"/><text x="349.0" y="577" font-size="9.5" font-weight="700" fill="#6d4c00" text-anchor="middle">PK</text>
+<text x="330" y="577" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
+<line x1="80" y1="587" x2="370" y2="587" stroke="#EFE9DC"/>
+<text x="84" y="603" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">permintaan_id</text>
+<rect x="336" y="591" width="26" height="16" rx="8" fill="#CFE5F5"/><text x="349.0" y="603" font-size="9.5" font-weight="700" fill="#24485E" text-anchor="middle">FK</text>
+<text x="330" y="603" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
+<line x1="80" y1="613" x2="370" y2="613" stroke="#EFE9DC"/>
+<text x="84" y="629" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">status_dari</text>
+<text x="366" y="629" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(20)</text>
+
+<line x1="80" y1="639" x2="370" y2="639" stroke="#EFE9DC"/>
+<text x="84" y="655" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">status_ke</text>
+<text x="366" y="655" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(20)</text>
+<line x1="80" y1="665" x2="370" y2="665" stroke="#EFE9DC"/>
+<text x="84" y="681" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">user_id</text>
+<rect x="336" y="669" width="26" height="16" rx="8" fill="#CFE5F5"/><text x="349.0" y="681" font-size="9.5" font-weight="700" fill="#24485E" text-anchor="middle">FK</text>
+<text x="330" y="681" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
+
+<line x1="80" y1="691" x2="370" y2="691" stroke="#EFE9DC"/>
+<text x="84" y="707" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">catatan</text>
+<text x="366" y="707" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">text</text>
+
+<line x1="80" y1="717" x2="370" y2="717" stroke="#EFE9DC"/>
+<text x="84" y="733" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">waktu</text>
+<text x="366" y="733" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">timestamp</text>
+
+
+<defs><clipPath id="clip4"><rect x="560" y="540" width="310" height="230" rx="10"/></clipPath></defs>
+<g clip-path="url(#clip4)">
+<rect x="560" y="540" width="310" height="230" fill="#FFFFFF"/>
+<rect x="560" y="540" width="310" height="38" fill="#173A34"/>
+</g>
+<rect x="560" y="540" width="310" height="230" rx="10" fill="none" stroke="#173A34" stroke-width="1.8"/>
+<text x="574" y="565" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start">lampiran</text>
+<rect x="806" y="549" width="50" height="20" rx="10" fill="rgba(255,255,255,.16)"/>
+<text x="831" y="564" font-size="10.5" font-weight="600" fill="#CFE0D8" text-anchor="middle">tabel</text>
+<text x="574" y="597" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">id</text>
+<rect x="826" y="585" width="26" height="16" rx="8" fill="#F5D67B"/><text x="839.0" y="597" font-size="9.5" font-weight="700" fill="#6d4c00" text-anchor="middle">PK</text>
+<text x="820" y="597" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
+<line x1="570" y1="607" x2="860" y2="607" stroke="#EFE9DC"/>
+<text x="574" y="623" font-size="12.5" font-weight="600" fill="#1E2A26" text-anchor="start">permintaan_id</text>
+<rect x="826" y="611" width="26" height="16" rx="8" fill="#CFE5F5"/><text x="839.0" y="623" font-size="9.5" font-weight="700" fill="#24485E" text-anchor="middle">FK</text>
+<text x="820" y="623" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">bigint</text>
+<line x1="570" y1="633" x2="860" y2="633" stroke="#EFE9DC"/>
+<text x="574" y="649" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">nama_file</text>
+<text x="856" y="649" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(255)</text>
+<line x1="570" y1="659" x2="860" y2="659" stroke="#EFE9DC"/>
+<text x="574" y="675" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">path</text>
+<text x="856" y="675" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">varchar(255)</text>
+
+<line x1="570" y1="685" x2="860" y2="685" stroke="#EFE9DC"/>
+<text x="574" y="701" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">ukuran</text>
+<text x="856" y="701" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">int (byte)</text>
+<line x1="570" y1="711" x2="860" y2="711" stroke="#EFE9DC"/>
+<text x="574" y="727" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">tipe</text>
+<text x="856" y="727" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">mime</text>
+
+<line x1="570" y1="737" x2="860" y2="737" stroke="#EFE9DC"/>
+<text x="574" y="753" font-size="12.5" font-weight="400" fill="#1E2A26" text-anchor="start">created_at / updated_at</text>
+<text x="856" y="753" font-size="11.5" font-weight="400" fill="#6B7773" text-anchor="end">timestamp</text>
+
+<text x="44" y="868" font-size="12" font-weight="400" fill="#4B5A55" text-anchor="start">Catatan: indeks pada status, prioritas, target_tanggal, (perangkat_daerah_id, status), (developer_id, status), (pemohon_id, status).</text>
+<text x="44" y="890" font-size="12" font-weight="400" fill="#4B5A55" text-anchor="start">riwayat_status.user_id memakai restrictOnDelete; lampiran &amp; riwayat ikut cascadeOnDelete saat permintaan dihapus (hanya saat masih Diajukan).</text>
 </svg>

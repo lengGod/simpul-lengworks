@@ -331,11 +331,53 @@
     });
   });
 
+  /* ---------- Pemilih tanggal field target waktu ----------
+     Field tampil DD-MM-YYYY (teks, bisa diketik manual); tombol kalender
+     membuka picker native tersembunyi lewat showPicker(), lalu hasilnya
+     dikonversi dari ISO (YYYY-MM-DD) ke tampilan DD-MM-YYYY. */
+  function initPemilihTanggal() {
+    var teks = document.getElementById('target_tanggal');
+    var tombol = document.getElementById('tombolPickerTanggal');
+    var picker = document.getElementById('target_tanggal_picker');
+    if (!teks || !tombol || !picker || picker.dataset.terpasang) return;
+    picker.dataset.terpasang = '1';
+
+    function keIso(nilai) {
+      var m = String(nilai || '').trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
+      return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+    }
+    function keTampil(iso) {
+      var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+    }
+
+    if (!picker.value && teks.value) picker.value = keIso(teks.value);
+
+    tombol.addEventListener('click', function () {
+      var iso = keIso(teks.value);
+      if (iso) picker.value = iso;
+      try {
+        picker.showPicker();
+      } catch (e) {
+        picker.focus();
+        picker.click();
+      }
+    });
+
+    picker.addEventListener('change', function () {
+      if (!picker.value) return;
+      teks.value = keTampil(picker.value);
+      teks.dispatchEvent(new Event('input', { bubbles: true }));
+      teks.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+
   /* ---------- Inisialisasi per halaman ---------- */
   function mulai() {
     tampilkanFlash();
     initDataTables();
     initSelectCerdas();
+    initPemilihTanggal();
     bukaModalOtomatis();
     document.querySelectorAll('.topnav').forEach(perbaruiHintGeser);
   }

@@ -33,9 +33,31 @@
         <div class="col-12 col-lg-4">
             <div class="field">
                 <label for="target_tanggal"><i class="bi bi-calendar-event" aria-hidden="true"></i>Target waktu *</label>
-                <input type="date" id="target_tanggal" name="target_tanggal"
-                       value="{{ old('target_tanggal', isset($permintaan->target_tanggal) ? $permintaan->target_tanggal->format('Y-m-d') : '') }}"
-                       min="{{ now()->format('Y-m-d') }}" required>
+                @php
+                    $targetMentah = old('target_tanggal', isset($permintaan->target_tanggal) ? $permintaan->target_tanggal->format('Y-m-d') : '');
+                    $targetTampil = '';
+                    foreach (['Y-m-d', 'd-m-Y', 'd/m/Y'] as $fmtTarget) {
+                        $dtTarget = \DateTimeImmutable::createFromFormat($fmtTarget, (string) $targetMentah);
+                        if ($dtTarget) { $targetTampil = $dtTarget->format('d-m-Y'); break; }
+                    }
+                    $targetTampil = $targetTampil ?: $targetMentah;
+                    $targetIso = ($targetTampil && !empty($dtTarget)) ? $dtTarget->format('Y-m-d') : '';
+                @endphp
+                <div class="position-relative">
+                    <input type="text" id="target_tanggal" name="target_tanggal"
+                           value="{{ $targetTampil }}"
+                           placeholder="dd-mm-yyyy" inputmode="numeric" autocomplete="off" required
+                           style="padding-right:2.75rem">
+                    <button type="button" id="tombolPickerTanggal" class="btn-picker-tanggal"
+                            aria-label="Pilih tanggal target" title="Pilih tanggal">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    </button>
+                    {{-- Picker native tersembunyi: dibuka lewat showPicker(), nilainya (ISO) selalu dikonversi ke tampilan DD-MM-YYYY. --}}
+                    <input type="date" id="target_tanggal_picker" value="{{ $targetIso }}"
+                           min="{{ now()->format('Y-m-d') }}" tabindex="-1" aria-hidden="true"
+                           class="picker-tersembunyi">
+                </div>
+                <div class="hint">Format tanggal-bulan-tahun, contoh 01-03-2027.</div>
                 @error('target_tanggal')<div class="field-error">{{ $message }}</div>@enderror
             </div>
         </div>

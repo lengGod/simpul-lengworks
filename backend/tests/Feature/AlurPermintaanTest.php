@@ -244,4 +244,50 @@ class AlurPermintaanTest extends TestCase
             ])->assertCreated()
             ->assertJsonPath('data.target_tanggal', '2027-02-15');
     }
+
+    public function test_url_lampiran_api_bertanda_tangan_dan_kedaluwarsa_ditolak(): void
+    {
+        $operator = User::where('username', 'operator.dinas')->firstOrFail();
+        $token = $operator->createToken('test')->plainTextToken;
+
+        $buat = $this->withToken($token)->post('/api/permintaan', [
+            'judul' => 'Permintaan untuk URL lampiran',
+            'jenis' => 'perbaikan_bug',
+            'deskripsi' => 'Deskripsi uji URL lampiran bertanda tangan.',
+            'target_tanggal' => now()->addMonth()->toDateString(),
+            'lampiran' => \Illuminate\Http\UploadedFile::fake()->create('bertanda.pdf', 100, 'application/pdf'),
+        ])->assertCreated();
+
+        $url = $buat->json('data.lampiran.0.url');
+        $this->assertStringContainsString('signature=', $url);
+
+        // Tanpa token pun boleh karena tanda tangan adalah otorisasinya.
+        $this->get($url)->assertOk();
+
+        // Tanda tangan yang diubah harus ditolak.
+        $this->get($url.'u')->assertForbidden();
+    }
+
+    public function test_login_api_dibatasi_429_setelah_gagal_beruntun(): void
+    {
+        $responsTerakhir = null;
+
+        for ($i = 0; $i < 6; $i++) {
+            $responsTerakhir = $this->postJson('/api/login', [
+                'username' => 'admin',
+                'password' => 'salah-terus',
+            ]);
+        }
+
+        $responsTerakhir->assertTooManyRequests();
+    }
+
+    public function test_header_keamanan_terpasang(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
 }

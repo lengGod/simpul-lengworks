@@ -256,11 +256,11 @@ class PermintaanController extends Controller
         $permintaan = $lampiran->permintaan;
         $this->authorize('view', $permintaan);
 
-        if (! Storage::disk('public')->exists($lampiran->path)) {
+        if (! Storage::disk('privat')->exists($lampiran->path)) {
             abort(404, 'Berkas lampiran tidak ditemukan.');
         }
 
-        return Storage::disk('public')->download(
+        return Storage::disk('privat')->download(
             $lampiran->path,
             $lampiran->nama_file,
             ['Content-Type' => $lampiran->tipe]
@@ -280,11 +280,11 @@ class PermintaanController extends Controller
         $tipeBoleh = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
 
         if (! in_array($lampiran->tipe, $tipeBoleh, true)
-            || ! Storage::disk('public')->exists($lampiran->path)) {
+            || ! Storage::disk('privat')->exists($lampiran->path)) {
             abort(404, 'Berkas lampiran tidak ditemukan.');
         }
 
-        return Storage::disk('public')->response($lampiran->path, $lampiran->nama_file, [
+        return Storage::disk('privat')->response($lampiran->path, $lampiran->nama_file, [
             'Content-Type' => $lampiran->tipe,
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'; sandbox",
@@ -298,7 +298,7 @@ class PermintaanController extends Controller
         }
 
         $file = $request->file('lampiran');
-        $path = $file->store('lampiran', 'public');
+        $path = $file->store('lampiran', 'privat');
 
         Lampiran::create([
             'permintaan_id' => $permintaan->id,

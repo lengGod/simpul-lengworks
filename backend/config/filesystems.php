@@ -38,6 +38,17 @@ return [
             'report' => false,
         ],
 
+        // Berkas lampiran permintaan: privat, hanya dilayani lewat route
+        // terproteksi (web sesi / URL bertanda tangan API), tidak pernah
+        // melalui symlink publik /storage.
+        'privat' => [
+            'driver' => 'local',
+            'root' => storage_path('app/privat'),
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

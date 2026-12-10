@@ -219,7 +219,7 @@ class PermintaanController extends Controller
                     ->get();
 
                 foreach ($lampiranHapus as $l) {
-                    Storage::disk('public')->delete($l->path);
+                    Storage::disk('privat')->delete($l->path);
                     $l->delete();
                 }
             }
@@ -253,6 +253,24 @@ class PermintaanController extends Controller
         return ApiResponse::success(null, 'Permintaan berhasil dihapus.');
     }
 
+    /**
+     * Berkas lampiran untuk mobile lewat URL bertanda tangan kedaluwarsa.
+     * Tanda tangan hanya dibuatkan pada respons detail yang sudah lolos
+     * policy; middleware `signed` menolak akses tanpa/kedaluwarsa.
+     */
+    public function berkas(Lampiran $lampiran)
+    {
+        if (! Storage::disk('privat')->exists($lampiran->path)) {
+            return ApiResponse::error('Berkas lampiran tidak ditemukan.', 404);
+        }
+
+        return Storage::disk('privat')->response($lampiran->path, $lampiran->nama_file, [
+            'Content-Type' => $lampiran->tipe,
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+        ]);
+    }
+
     private function simpanLampiran(Request $request, Permintaan $p): void
     {
         if (! $request->hasFile('lampiran')) {
@@ -264,7 +282,7 @@ class PermintaanController extends Controller
         Lampiran::create([
             'permintaan_id' => $p->id,
             'nama_file' => $file->getClientOriginalName(),
-            'path' => $file->store('lampiran', 'public'),
+            'path' => $file->store('lampiran', 'privat'),
             'ukuran' => $file->getSize(),
             'tipe' => $file->getMimeType(),
         ]);

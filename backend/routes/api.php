@@ -6,7 +6,13 @@ use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Endpoint wajib Bagian 4.1 dokumen tugas.
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+
+// Berkas lampiran untuk mobile: hanya lewat URL bertanda tangan
+// kedaluwarsa yang dibuatkan respons detail (setelah policy berlalu).
+Route::get('/lampiran/{lampiran}', [PermintaanController::class, 'berkas'])
+    ->middleware('signed')
+    ->name('lampiran.berkas');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);

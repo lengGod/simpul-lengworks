@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\SecurityHeaders;
 use App\Support\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -10,6 +11,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -23,10 +25,18 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias(['role' => EnsureRole::class]);
+        $middleware->appendToGroup('web', SecurityHeaders::class);
+        $middleware->appendToGroup('api', SecurityHeaders::class);
         $middleware->validateCsrfTokens(except: ['api/*']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $api = fn (Request $r) => $r->is('api/*');
+
+        $exceptions->render(function (InvalidSignatureException $e, Request $request) use ($api) {
+            if ($api($request)) {
+                return ApiResponse::error('Tautan berkas tidak valid atau sudah kedaluwarsa.', 403);
+            }
+        });
 
         $exceptions->render(function (AuthenticationException $e, Request $request) use ($api) {
             if ($api($request)) {

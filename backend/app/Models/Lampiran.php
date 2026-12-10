@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\URL;
 
 class Lampiran extends Model
 {
@@ -31,7 +32,9 @@ class Lampiran extends Model
             'nama_file' => $this->nama_file,
             'ukuran' => $this->ukuran,
             'tipe' => $this->tipe,
-            'url' => url('/storage/'.$this->path),
+            // URL bertanda tangan kedaluwarsa: berkas ada di disk privat
+            // sehingga tidak bisa diakses publik lewat /storage.
+            'url' => URL::temporarySignedRoute('lampiran.berkas', now()->addMinutes(60), ['lampiran' => $this->id]),
         ];
     }
 }

@@ -9,6 +9,7 @@ use App\Models\RiwayatStatus;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 class PermintaanSeeder extends Seeder
 {
@@ -98,6 +99,18 @@ class PermintaanSeeder extends Seeder
                         'tipe' => 'application/pdf',
                     ]
                 );
+
+                // Tulis berkas fisiknya di disk privat agar pratinjau/unduh
+                // lampiran contoh benar-benar bekerja di instalasi bersih.
+                if (! Storage::disk('privat')->exists('contoh/spesifikasi-contoh.pdf')) {
+                    Storage::disk('privat')->put(
+                        'contoh/spesifikasi-contoh.pdf',
+                        "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"
+                        ."2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"
+                        ."3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>\nendobj\n"
+                        ."trailer\n<< /Root 1 0 R >>\n%%EOF\n"
+                    );
+                }
             }
         }
     }

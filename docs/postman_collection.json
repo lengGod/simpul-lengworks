@@ -1,20 +1,57 @@
 {
   "info": {
     "name": "Pengelolaan Permintaan Aplikasi PD - Fullstack Selection 2026",
-    "description": "Koleksi untuk menguji endpoint wajib (Bagian 4.1) dan endpoint tambahan. Jalankan request 'Login' terlebih dahulu; token otomatis disimpan ke variabel koleksi.",
+    "description": "Koleksi untuk menguji endpoint wajib (Bagian 4.1) dan endpoint tambahan.\n\nCARA MENJALANKAN (Collection Runner, urutan folder tidak diubah):\n1. Folder '1. Login semua peran' menyimpan token tiap peran ke variabel koleksi (login dibatasi throttle 5x/menit, jadi jangan diulang-ulang dalam satu menit).\n2. Folder 'Wajib' memakai tokenAdmin. Request 'Buat permintaan' membuat permintaan milik operator.dinas dan menyimpan id-nya ke {{idBuatan}} untuk folder berikutnya.\n3. Folder 'Tambahan' dan 'Uji kasus galat' bergantung pada {{idBuatan}} dan token per peran.\n4. Folder 'Penutup' berisi Logout dan WAJIB paling akhir karena token yang di-logout tidak bisa dipakai lagi. Jangan menjalankan folder ini di tengah.\n\nPrasyarat: backend jalan di {{baseUrl}} dengan data seed (akun di README). Token kedaluwarsa/dicabut cukup jalankan ulang folder login.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8000/api" },
-    { "key": "token", "value": "" },
-    { "key": "id", "value": "1" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenOperatorDinas",
+      "value": ""
+    },
+    {
+      "key": "tokenOperatorKecamatan",
+      "value": ""
+    },
+    {
+      "key": "tokenDeveloper",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "1"
+    },
+    {
+      "key": "idBuatan",
+      "value": ""
+    },
+    {
+      "key": "idLampiran",
+      "value": ""
+    },
+    {
+      "key": "lampiranUrl",
+      "value": ""
+    },
+    {
+      "key": "idHapus",
+      "value": ""
+    }
   ],
   "item": [
     {
-      "name": "Wajib",
+      "name": "1. Login semua peran (jalankan pertama)",
       "item": [
         {
-          "name": "Login",
+          "name": "Login admin",
           "event": [
             {
               "listen": "test",
@@ -22,11 +59,11 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('success true dan token ada', function () {",
+                  "pm.test('token tersimpan ke variabel koleksi', function () {",
                   "  var json = pm.response.json();",
                   "  pm.expect(json.success).to.be.true;",
                   "  pm.expect(json.data.token).to.be.a('string');",
-                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "  pm.collectionVariables.set('tokenAdmin', json.data.token);",
                   "});"
                 ]
               }
@@ -34,35 +71,219 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin#2026\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
           }
         },
+        {
+          "name": "Login operator.dinas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('token tersimpan ke variabel koleksi', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.be.true;",
+                  "  pm.expect(json.data.token).to.be.a('string');",
+                  "  pm.collectionVariables.set('tokenOperatorDinas', json.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"operator.dinas\",\n  \"password\": \"Operator#2026\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login operator.kecamatan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('token tersimpan ke variabel koleksi', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.be.true;",
+                  "  pm.expect(json.data.token).to.be.a('string');",
+                  "  pm.collectionVariables.set('tokenOperatorKecamatan', json.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"operator.kecamatan\",\n  \"password\": \"Operator#2026\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login dev1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('token tersimpan ke variabel koleksi', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.be.true;",
+                  "  pm.expect(json.data.token).to.be.a('string');",
+                  "  pm.collectionVariables.set('tokenDeveloper', json.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"dev1\",\n  \"password\": \"Dev#2026\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Wajib",
+      "item": [
         {
           "name": "Me",
           "request": {
             "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-            "url": { "raw": "{{baseUrl}}/me", "host": ["{{baseUrl}}"], "path": ["me"] }
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me"
+              ]
+            }
           }
         },
         {
           "name": "Daftar permintaan",
           "request": {
             "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
             "url": {
               "raw": "{{baseUrl}}/permintaan?status=diverifikasi&page=1&per_page=10",
-              "host": ["{{baseUrl}}"],
-              "path": ["permintaan"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan"
+              ],
               "query": [
-                { "key": "status", "value": "diverifikasi", "disabled": true },
-                { "key": "page", "value": "1" },
-                { "key": "per_page", "value": "10" }
+                {
+                  "key": "status",
+                  "value": "diverifikasi",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
               ]
             }
           }
@@ -71,75 +292,419 @@
           "name": "Detail permintaan",
           "request": {
             "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-            "url": { "raw": "{{baseUrl}}/permintaan/{{id}}", "host": ["{{baseUrl}}"], "path": ["permintaan", "{{id}}"] }
-          }
-        },
-        {
-          "name": "Logout",
-          "request": {
-            "method": "POST",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-            "url": { "raw": "{{baseUrl}}/logout", "host": ["{{baseUrl}}"], "path": ["logout"] }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Tambahan (nilai tambah)",
-      "item": [
-        {
-          "name": "Buat permintaan (operator)",
-          "request": {
-            "method": "POST",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"judul\": \"Aplikasi uji tambahan\",\n  \"jenis\": \"aplikasi_baru\",\n  \"deskripsi\": \"Permintaan uji fiktif untuk menguji endpoint tambahan.\",\n  \"target_tanggal\": \"2027-03-01\"\n}"
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
             },
-            "url": { "raw": "{{baseUrl}}/permintaan", "host": ["{{baseUrl}}"], "path": ["permintaan"] }
-          }
-        },
-        {
-          "name": "Ubah status",
-          "request": {
-            "method": "POST",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"diverifikasi\"\n}"
-            },
-            "url": { "raw": "{{baseUrl}}/permintaan/{{id}}/status", "host": ["{{baseUrl}}"], "path": ["permintaan", "{{id}}", "status"] }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Uji kasus galat",
-      "item": [
-        {
-          "name": "401 tanpa token",
-          "request": {
-            "method": "GET",
-            "url": { "raw": "{{baseUrl}}/permintaan", "host": ["{{baseUrl}}"], "path": ["permintaan"] }
-          }
-        },
-        {
-          "name": "403 operator mengakses PD lain",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"username\": \"operator.kecamatan\",\n  \"password\": \"Operator#2026\"\n}" },
-            "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+            "url": {
+              "raw": "{{baseUrl}}/permintaan/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan",
+                "{{id}}"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.collectionVariables.set('token', pm.response.json().data.token);"]
+                "exec": [
+                  "pm.test('status 200 dan struktur benar', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.be.true;",
+                  "  pm.expect(json.data).to.have.property('riwayat');",
+                  "  if (json.data.lampiran && json.data.lampiran.length) {",
+                  "    pm.collectionVariables.set('lampiranUrl', json.data.lampiran[0].url);",
+                  "    pm.collectionVariables.set('idLampiran', json.data.lampiran[0].id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Tambahan (nilai tambah)",
+      "item": [
+        {
+          "name": "Buat permintaan (operator)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOperatorDinas}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Aplikasi uji tambahan\",\n  \"jenis\": \"aplikasi_baru\",\n  \"deskripsi\": \"Permintaan uji fiktif untuk menguji endpoint tambahan.\",\n  \"target_tanggal\": \"2027-03-01\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permintaan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201 dan nomor otomatis', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.data.nomor).to.be.a('string');",
+                  "  pm.collectionVariables.set('idBuatan', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah permintaan (operator)",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOperatorDinas}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permintaan/{{idBuatan}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan",
+                "{{idBuatan}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Aplikasi uji tambahan (diubah)\",\n  \"jenis\": \"pengembangan_fitur\",\n  \"deskripsi\": \"Deskripsi hasil koreksi melalui koleksi Postman.\",\n  \"target_tanggal\": \"20-03-2027\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "target_tanggal sengaja dikirim format Indonesia DD-MM-YYYY; backend menormalisasinya ke YYYY-MM-DD."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 dan tanggal dinormalisasi backend', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.target_tanggal).to.eql('2027-03-20');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat permintaan sementara (untuk dihapus)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOperatorDinas}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permintaan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Permintaan sementara untuk dihapus\",\n  \"jenis\": \"perbaikan_bug\",\n  \"deskripsi\": \"Permintaan sementara yang akan langsung dihapus.\",\n  \"target_tanggal\": \"2027-04-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201 dan idHapus tersimpan', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('idHapus', pm.response.json().data.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus permintaan sementara (operator)",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOperatorDinas}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permintaan/{{idHapus}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan",
+                "{{idHapus}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah status",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"diverifikasi\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permintaan/{{idBuatan}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan",
+                "{{idBuatan}}",
+                "status"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('status kini diverifikasi', function () {",
+                  "  pm.expect(pm.response.json().data.status).to.eql('diverifikasi');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar developer (admin)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/developers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "developers"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 berupa array', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buka lampiran via URL signed (tanpa token)",
+          "request": {
+            "method": "GET",
+            "url": "{{lampiranUrl}}",
+            "description": "lampiranUrl diisi otomatis test script Detail/Buat bila respons memuat lampiran. Tanda tangan URL berlaku 60 menit; tanpa login tambahan karena URL itulah otorisasinya."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('lampiran terbuka bila URL ada', function () {",
+                  "  var url = pm.collectionVariables.get('lampiranUrl');",
+                  "  if (url) { pm.response.to.have.status(200); }",
+                  "  else { pm.expect.fail('lampiranUrl kosong: jalankan Detail permintaan untuk permintaan ber-lampiran'); }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Uji kasus galat",
+      "item": [
+        {
+          "name": "401 tanpa token",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/permintaan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 operator mengakses PD lain",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOperatorKecamatan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permintaan/{{idBuatan}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan",
+                "{{idBuatan}}"
+              ]
+            },
+            "description": "Memakai {{idBuatan}} (milik operator.dinas dari folder Tambahan) dengan token operator.kecamatan; harus 403 karena beda perangkat daerah."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('success false', function () { pm.expect(pm.response.json().success).to.be.false; });"
+                ]
               }
             }
           ]
@@ -148,22 +713,99 @@
           "name": "404 data tidak ada",
           "request": {
             "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-            "url": { "raw": "{{baseUrl}}/permintaan/9999", "host": ["{{baseUrl}}"], "path": ["permintaan", "9999"] }
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permintaan/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan",
+                "9999"
+              ]
+            }
           }
         },
         {
           "name": "422 parameter tidak valid",
           "request": {
             "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
             "url": {
               "raw": "{{baseUrl}}/permintaan?status=bootstrap",
-              "host": ["{{baseUrl}}"],
-              "path": ["permintaan"],
-              "query": [{ "key": "status", "value": "bootstrap" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permintaan"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "bootstrap"
+                }
+              ]
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "5. Penutup (jalankan terakhir)",
+      "item": [
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

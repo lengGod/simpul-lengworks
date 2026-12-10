@@ -484,10 +484,12 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
     .jalur { min-width: 100px; }
 }
 
-/* ---------- Progress bar Turbo: gradien emas tema aplikasi ---------- */
+/* ---------- Progress bar Turbo: gradien tema aplikasi ----------
+   Hijau tua di pangkal, emas di ujung yang bertambah — sama seperti
+   aksen topbar dan tab aktif aplikasi. */
 #turbo-progress-bar {
-    background: linear-gradient(90deg, var(--gold-dark), var(--gold), #f4c95d) !important;
-    height: 3px !important;
+    background: linear-gradient(90deg, var(--ink) 0%, var(--gold-dark) 55%, var(--gold) 100%) !important;
+    height: 4px !important;
     box-shadow: 0 0 10px rgba(233, 162, 0, .55);
 }
 

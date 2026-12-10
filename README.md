@@ -152,12 +152,14 @@ dalam jaringan Wi-Fi yang sama. Untuk emulator Android, gunakan
 
 ### Memasang APK
 
-1. Letakkan file APK di `/release/` (misalnya `release/permintaan-apk.apk`).
+1. Ambil file `release/simpul-release.apk` (build release lokal, ±79 MB,
+   paket `com.diskominfo.simpul`, dapat dipasang di Android 7.0+).
 2. Salin ke ponsel Android 10+, buka file, izinkan instal dari sumber tidak dikenal.
 3. Di aplikasi, tekan tombol pengaturan server bila alamat API perlu diganti.
 
-> Status build APK dicantumkan jujur di Bab 7. Bila build cloud tidak selesai,
-> source mobile tetap dapat dijalankan lewat Expo Go.
+> APK dibangun lokal dari source ini (`npx expo prebuild --platform android`
+> lalu `gradlew assembleRelease`). Source Expo juga tetap dapat dijalankan
+> lewat Expo Go untuk pengembangan.
 
 ---
 
@@ -276,8 +278,8 @@ Contoh respons galat 403:
 - Web dan mobile memakai tema UI `UiProyek` (hijau tua, krem, kartu pastel).
 
 ### Belum selesai / dicatat jujur
-- APK belum termasuk dalam snapshot bila proses build cloud tidak selesai; source
-  Expo tetap lengkap dan dapat dijalankan.
+- APK release sudah termasuk di `release/simpul-release.apk` (build lokal,
+  bukan EAS cloud); source Expo dapat dibangun ulang lewat prebuild + Gradle.
 - Pengiriman notifikasi email/WA tidak dibuat karena tidak diminta dokumen.
 - Fitur kamera/GPS tidak dibuat (opsional sesuai dokumen).
 - Endpoint API untuk menghapus permintaan tidak dibuat; penghapusan tersedia di web.

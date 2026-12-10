@@ -383,6 +383,26 @@
     });
   }
 
+  /* ---------- Ikon mata field password (login web) ----------
+     Tombol [data-toggle-password="<id input>"] menukar tipe input
+     password <-> text dan ikon mata terbuka/tertutup. */
+  function initMataPassword() {
+    document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+      if (btn.dataset.terpasang) return;
+      btn.dataset.terpasang = '1';
+      btn.addEventListener('click', function () {
+        var target = document.getElementById(btn.getAttribute('data-toggle-password'));
+        if (!target) return;
+        var tampil = target.type === 'password';
+        target.type = tampil ? 'text' : 'password';
+        btn.innerHTML = '<i class="bi ' + (tampil ? 'bi-eye-slash' : 'bi-eye') + '" aria-hidden="true"></i>';
+        btn.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Lihat password');
+        btn.title = tampil ? 'Sembunyikan password' : 'Lihat password';
+        target.focus();
+      });
+    });
+  }
+
   /* ---------- Pemilih tanggal field target waktu ----------
      Field tampil DD-MM-YYYY (teks, bisa diketik manual); tombol kalender
      membuka picker native tersembunyi lewat showPicker(), lalu hasilnya
@@ -431,6 +451,7 @@
     initSelectCerdas();
     initPemilihTanggal();
     initPratinjauLampiran();
+    initMataPassword();
     bukaModalOtomatis();
     document.querySelectorAll('.topnav').forEach(perbaruiHintGeser);
   }

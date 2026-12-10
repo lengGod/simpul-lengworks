@@ -331,6 +331,58 @@
     });
   });
 
+  /* ---------- Pratinjau lampiran di modal ----------
+     Klik nama berkas membuka modal berisi gambar/PDF dari route
+     pratinjau (inline). Isi modal dibersihkan saat ditutup agar
+     pencarian/PDF halaman berikutnya tidak tertahan di memori. */
+  function initPratinjauLampiran() {
+    var modalEl = document.getElementById('modal-pratinjau');
+    if (!modalEl || modalEl.dataset.terpasang) return;
+    modalEl.dataset.terpasang = '1';
+
+    var isi = document.getElementById('pratinjauIsi');
+    var judul = document.getElementById('pratinjauJudul');
+    var unduh = document.getElementById('pratinjauUnduh');
+
+    document.addEventListener('click', function (e) {
+      var pemicu = e.target.closest ? e.target.closest('[data-pratinjau]') : null;
+      if (!pemicu) return;
+      e.preventDefault();
+
+      var url = pemicu.getAttribute('data-url');
+      var nama = pemicu.getAttribute('data-nama') || 'Lampiran';
+      var tipe = (pemicu.getAttribute('data-tipe') || '').toLowerCase();
+      if (!url || !isi) return;
+
+      if (judul) judul.textContent = nama;
+      if (unduh) unduh.href = pemicu.getAttribute('data-unduh') || url;
+
+      isi.innerHTML = '';
+      if (tipe.indexOf('image/') === 0) {
+        var img = document.createElement('img');
+        img.src = url;
+        img.alt = nama;
+        img.className = 'img-fluid';
+        img.style.maxHeight = '70vh';
+        isi.appendChild(img);
+      } else {
+        var frame = document.createElement('iframe');
+        frame.src = url;
+        frame.title = 'Pratinjau ' + nama;
+        frame.style.cssText = 'width:100%;height:min(70vh,560px);border:0;';
+        isi.appendChild(frame);
+      }
+
+      if (window.bootstrap && bootstrap.Modal) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      }
+    });
+
+    modalEl.addEventListener('hidden.bs.modal', function () {
+      if (isi) isi.innerHTML = '';
+    });
+  }
+
   /* ---------- Pemilih tanggal field target waktu ----------
      Field tampil DD-MM-YYYY (teks, bisa diketik manual); tombol kalender
      membuka picker native tersembunyi lewat showPicker(), lalu hasilnya
@@ -378,6 +430,7 @@
     initDataTables();
     initSelectCerdas();
     initPemilihTanggal();
+    initPratinjauLampiran();
     bukaModalOtomatis();
     document.querySelectorAll('.topnav').forEach(perbaruiHintGeser);
   }

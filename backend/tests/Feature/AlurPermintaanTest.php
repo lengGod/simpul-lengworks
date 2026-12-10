@@ -203,6 +203,34 @@ class AlurPermintaanTest extends TestCase
         $this->assertDatabaseMissing('lampiran', ['id' => $idLampiranLama]);
     }
 
+    public function test_pratinjau_lampiran_hanya_untuk_yang_berhak(): void
+    {
+        $operator = User::where('username', 'operator.dinas')->firstOrFail();
+        $tokenDinas = $operator->createToken('test')->plainTextToken;
+
+        $buat = $this->withToken($tokenDinas)->post('/api/permintaan', [
+            'judul' => 'Permintaan untuk pratinjau lampiran',
+            'jenis' => 'perbaikan_bug',
+            'deskripsi' => 'Deskripsi uji pratinjau lampiran inline.',
+            'target_tanggal' => now()->addMonth()->toDateString(),
+            'lampiran' => \Illuminate\Http\UploadedFile::fake()->create('pratinjau.pdf', 100, 'application/pdf'),
+        ])->assertCreated();
+
+        $idLampiran = $buat->json('data.lampiran.0.id');
+
+        // Route pratinjau adalah route web (sesi), bukan API token.
+        $this->actingAs($operator)
+            ->get('/permintaan/lampiran/'.$idLampiran.'/pratinjau')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $operatorLain = User::where('username', 'operator.kecamatan')->firstOrFail();
+
+        $this->actingAs($operatorLain)
+            ->get('/permintaan/lampiran/'.$idLampiran.'/pratinjau')
+            ->assertForbidden();
+    }
+
     public function test_api_menerima_target_tanggal_format_indonesia(): void
     {
         $operator = User::where('username', 'operator.dinas')->firstOrFail();

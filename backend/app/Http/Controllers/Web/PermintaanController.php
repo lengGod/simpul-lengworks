@@ -267,6 +267,30 @@ class PermintaanController extends Controller
         );
     }
 
+    /**
+     * Pratinjau lampiran di dalam halaman (gambar/PDF), tetap terproteksi
+     * authorize view yang sama dengan unduhan. Disposisi inline + nosniff
+     * + CSP sandbox agar berkas tidak bisa mengeksekusi apa pun dari
+     * origin aplikasi.
+     */
+    public function pratinjauLampiran(Lampiran $lampiran)
+    {
+        $this->authorize('view', $lampiran->permintaan);
+
+        $tipeBoleh = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+
+        if (! in_array($lampiran->tipe, $tipeBoleh, true)
+            || ! Storage::disk('public')->exists($lampiran->path)) {
+            abort(404, 'Berkas lampiran tidak ditemukan.');
+        }
+
+        return Storage::disk('public')->response($lampiran->path, $lampiran->nama_file, [
+            'Content-Type' => $lampiran->tipe,
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+        ]);
+    }
+
     private function simpanLampiran(Request $request, Permintaan $permintaan): void
     {
         if (! $request->hasFile('lampiran')) {

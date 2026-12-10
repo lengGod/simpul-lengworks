@@ -32,8 +32,16 @@
                 <dt class="col-4 text-muted">Lampiran</dt>
                 <dd class="col-8">
                     @forelse ($permintaan->lampiran as $lampiran)
-                        <a href="{{ route('permintaan.lampiran', $lampiran) }}"><i class="bi bi-paperclip" aria-hidden="true"></i>{{ $lampiran->nama_file }}</a>
-                        <span class="text-muted">({{ number_format($lampiran->ukuran / 1024, 0) }} KB)</span>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <a href="{{ route('permintaan.lampiran.pratinjau', $lampiran) }}"
+                               data-pratinjau
+                               data-url="{{ route('permintaan.lampiran.pratinjau', $lampiran) }}"
+                               data-unduh="{{ route('permintaan.lampiran', $lampiran) }}"
+                               data-nama="{{ $lampiran->nama_file }}"
+                               data-tipe="{{ $lampiran->tipe }}"><i class="bi bi-paperclip" aria-hidden="true"></i>{{ $lampiran->nama_file }}</a>
+                            <span class="text-muted">({{ number_format($lampiran->ukuran / 1024, 0) }} KB)</span>
+                            <a href="{{ route('permintaan.lampiran', $lampiran) }}" class="small text-decoration-none" title="Unduh berkas"><i class="bi bi-download" aria-hidden="true"></i>Unduh</a>
+                        </div>
                     @empty
                         <span class="text-muted">Tidak ada</span>
                     @endforelse
@@ -145,5 +153,30 @@
         @endif
     </div>
 </div>
+{{-- Modal pratinjau lampiran: gambar/PDF tampil di sini, unduh tetap lewat tombol di footer. --}}
+<div class="modal fade modal-tema" id="modal-pratinjau" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:min(860px, calc(100vw - 32px))">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="modal-ico" aria-hidden="true"><i class="bi bi-paperclip"></i></span>
+                    <div>
+                        <h5 class="modal-title" id="pratinjauJudul">Lampiran</h5>
+                        <p class="modal-sub">Pratinjau berkas</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <div id="pratinjauIsi" class="text-center"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-outline-dark" data-bs-dismiss="modal"><i class="bi bi-x-lg" aria-hidden="true"></i>Tutup</button>
+                <a href="#" id="pratinjauUnduh" class="btn-gold"><i class="bi bi-download" aria-hidden="true"></i>Unduh</a>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
-{{-- Handler tombol prioritas, ubah status (Fetch), dan SweetAlert ada di public/js/app.js. --}}
+{{-- Handler tombol prioritas, ubah status (Fetch), SweetAlert, dan pratinjau lampiran ada di public/js/app.js. --}}

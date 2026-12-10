@@ -21,6 +21,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('permintaan')->name('permintaan.')->group(function () {
         Route::get('/data', [PermintaanController::class, 'data'])->name('data');
         Route::get('/lampiran/{lampiran}', [PermintaanController::class, 'unduhLampiran'])->name('lampiran');
+        Route::get('/lampiran/{lampiran}/pratinjau', [PermintaanController::class, 'pratinjauLampiran'])->name('lampiran.pratinjau');
         Route::get('/create', [PermintaanController::class, 'create'])
             ->middleware('role:operator')->name('create');
         Route::post('/', [PermintaanController::class, 'store'])

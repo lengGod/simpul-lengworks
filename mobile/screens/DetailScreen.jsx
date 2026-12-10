@@ -3,7 +3,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -63,6 +65,7 @@ export default function DetailScreen({ route, navigation }) {
   const [daftarDeveloper, setDaftarDeveloper] = useState([]);
   const [tampilKonfirmasiHapus, setTampilKonfirmasiHapus] = useState(false);
   const [mengunduhId, setMengunduhId] = useState(null);
+  const [pratinjauLampiran, setPratinjauLampiran] = useState(null);
 
   const muat = useCallback(async () => {
     setGalat('');
@@ -115,6 +118,15 @@ export default function DetailScreen({ route, navigation }) {
     if (!ukuran) return '';
     if (ukuran < 1024 * 1024) return `${Math.round(ukuran / 1024)} KB`;
     return `${(ukuran / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+  }
+
+  // Gambar dibuka sebagai pratinjau in-app; PDF tetap lewat browser.
+  function bukaLampiran(lampiran) {
+    if (lampiran.tipe?.startsWith('image/')) {
+      setPratinjauLampiran(lampiran);
+    } else {
+      lihatLampiran(lampiran);
+    }
   }
 
   async function lihatLampiran(lampiran) {
@@ -310,7 +322,7 @@ export default function DetailScreen({ route, navigation }) {
                     </View>
                     <TouchableOpacity
                       style={styles.tombolIkon}
-                      onPress={() => lihatLampiran(lampiran)}
+                      onPress={() => bukaLampiran(lampiran)}
                       accessibilityRole="button"
                       accessibilityLabel={`Lihat lampiran ${lampiran.nama_file}`}
                     >
@@ -511,6 +523,64 @@ export default function DetailScreen({ route, navigation }) {
         ikon="trash-outline"
         labelYa="Ya, hapus"
       />
+
+      {/* Pratinjau gambar in-app; PDF tetap dibuka lewat browser (tombol mata). */}
+      <Modal
+        visible={!!pratinjauLampiran}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPratinjauLampiran(null)}
+      >
+        <View style={styles.latarPratinjau}>
+          <View style={styles.kartuPratinjau}>
+            <View style={styles.kepalaPratinjau}>
+              <Text style={styles.judulPratinjau} numberOfLines={1}>
+                {pratinjauLampiran?.nama_file}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setPratinjauLampiran(null)}
+                accessibilityRole="button"
+                accessibilityLabel="Tutup pratinjau"
+                style={styles.tombolTutupPratinjau}
+              >
+                <Ionicons name="close" size={20} color="#173A34" />
+              </TouchableOpacity>
+            </View>
+            {pratinjauLampiran && (
+              <Image
+                source={{ uri: pratinjauLampiran.url }}
+                style={styles.gambarPratinjau}
+                resizeMode="contain"
+                accessibilityLabel={`Pratinjau ${pratinjauLampiran.nama_file}`}
+              />
+            )}
+            <View style={styles.barisTombolPratinjau}>
+              <TouchableOpacity
+                style={[styles.tombolPratinjau, styles.tombolPratinjauTutup]}
+                onPress={() => setPratinjauLampiran(null)}
+                accessibilityRole="button"
+                accessibilityLabel="Tutup pratinjau"
+              >
+                <Text style={styles.teksTombolPratinjauTutup}>Tutup</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.tombolPratinjau, styles.tombolPratinjauUnduh]}
+                disabled={!pratinjauLampiran || mengunduhId === pratinjauLampiran?.id}
+                onPress={() => {
+                  const lampiran = pratinjauLampiran;
+                  setPratinjauLampiran(null);
+                  if (lampiran) unduhLampiran(lampiran);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Unduh lampiran"
+              >
+                <Ionicons name="download-outline" size={16} color="#FFFFFF" />
+                <Text style={styles.teksTombolPratinjauUnduh}>Unduh</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -580,6 +650,44 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tombolUnduh: { backgroundColor: '#E9A200', borderColor: '#E9A200' },
+  latarPratinjau: {
+    flex: 1,
+    backgroundColor: 'rgba(26, 42, 38, 0.55)',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
+  kartuPratinjau: {
+    backgroundColor: '#FFFEFB',
+    borderWidth: 1.5,
+    borderColor: '#173A34',
+    borderRadius: 16,
+    padding: 16,
+  },
+  kepalaPratinjau: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+  judulPratinjau: { flex: 1, color: '#173A34', fontSize: 14, fontWeight: '700' },
+  tombolTutupPratinjau: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#EEF3F1',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gambarPratinjau: { width: '100%', height: 320, borderRadius: 10, backgroundColor: '#EEF3F1' },
+  barisTombolPratinjau: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  tombolPratinjau: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    borderRadius: 12,
+    paddingVertical: 12,
+  },
+  tombolPratinjauTutup: { backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#173A34' },
+  teksTombolPratinjauTutup: { color: '#173A34', fontWeight: '700', fontSize: 13.5 },
+  tombolPratinjauUnduh: { backgroundColor: '#E9A200' },
+  teksTombolPratinjauUnduh: { color: '#FFFFFF', fontWeight: '700', fontSize: 13.5 },
   kartuAksi: { backgroundColor: '#173A34', borderRadius: 14, padding: 16, marginTop: 16 },
   kepalaAksi: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 12 },
   labelAksi: { color: '#E9A200', fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.6 },

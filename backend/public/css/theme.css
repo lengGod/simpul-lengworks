@@ -347,6 +347,14 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
     text-decoration: none; cursor: pointer;
 }
 .btn-gold:hover { background: var(--gold-dark); color: #fff; }
+/* Merah destruktif — disamakan dengan tombol Ya, keluar / Ya, hapus di mobile. */
+.btn-danger-tema {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #b23a3a; color: #fff; border: 1.5px solid #992f2f;
+    border-radius: 10px; padding: 11px 17px; font-weight: 700; font-size: 13px;
+    text-decoration: none; cursor: pointer;
+}
+.btn-danger-tema:hover { background: #992f2f; color: #fff; }
 .btn-outline-dark {
     display: inline-flex; align-items: center; justify-content: center;
     background: transparent; color: var(--ink); border: 1.5px solid var(--ink);
@@ -486,7 +494,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
 /* ---------- Ikon Bootstrap Icons: perataan umum ---------- */
 .bi { line-height: 1; }
 .topnav a .bi { margin-right: 7px; font-size: 15px; }
-.btn-dark .bi, .btn-gold .bi, .btn-outline-dark .bi, .btn-outline-light .bi, .chip .bi { margin-right: 7px; }
+.btn-dark .bi, .btn-gold .bi, .btn-danger-tema .bi, .btn-outline-dark .bi, .btn-outline-light .bi, .chip .bi { margin-right: 7px; }
 
 /* Ikon kecil di pojok kanan atas kartu statistik beranda. */
 .stat { position: relative; }

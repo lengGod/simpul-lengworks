@@ -143,7 +143,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn-outline-dark" data-bs-dismiss="modal"><i class="bi bi-x-lg" aria-hidden="true"></i>Batal</button>
-                    <button type="submit" class="btn-gold"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Ya, keluar</button>
+                    <button type="submit" class="btn-danger-tema"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Ya, keluar</button>
                 </div>
             </form>
         </div>

@@ -124,11 +124,14 @@ Lihat Bab 4 untuk cara mengubah alamat API dan memasang APK.
 
 ```bash
 docker compose up -d --build
-docker compose exec app php artisan migrate:fresh --seed
-docker compose exec app php artisan storage:link
+docker compose logs -f app
 ```
 
-Aplikasi web tersedia di `http://localhost:8000`, database di port `3307`.
+Tidak perlu perintah manual: entrypoint container otomatis membuat
+`.env` dari `.env.example`, membangkitkan `APP_KEY`, menjalankan migrasi,
+dan mengisi seed hanya saat database masih kosong. Aplikasi web tersedia
+di `http://localhost:8000`, database di port `3307`. Untuk mulai ulang
+dari nol (data hilang): `docker compose down -v && docker compose up -d --build`.
 
 ---
 

@@ -1,0 +1,12 @@
+.git
+backend/.env
+backend/vendor
+backend/storage/logs/*
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+mobile/
+UiProyek/
+release/
+docs/
+*.pdf

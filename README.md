@@ -16,16 +16,16 @@ atau data pemerintah asli.
 
 ## Cuplikan tampilan
 
-Web — dashboard dan daftar permintaan:
+Web — login, dashboard, dan daftar permintaan:
 
+<p>
+  <img src="docs/screenshots/web-login.png" alt="Login web" width="720">
+</p>
 <p>
   <img src="docs/screenshots/web-dashboard.png" alt="Dashboard web" width="720">
 </p>
 <p>
   <img src="docs/screenshots/web-permintaan.png" alt="Daftar permintaan web" width="720">
-</p>
-<p>
-  <img src="docs/screenshots/web-login.png" alt="Login web" width="720">
 </p>
 
 Mobile (mockup perangkat dari emulator Pixel 7):

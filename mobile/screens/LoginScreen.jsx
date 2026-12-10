@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   Image,
   ImageBackground,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -13,6 +14,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  findNodeHandle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
@@ -33,6 +35,35 @@ export default function LoginScreen() {
   const [serverAktif, setServerAktif] = useState('');
   const [serverInput, setServerInput] = useState('');
   const [tampilServer, setTampilServer] = useState(false);
+  const scrollRef = useRef(null);
+  const usernameRef = useRef(null);
+  const passwordRef = useRef(null);
+  const fokusRef = useRef(null);
+
+  // Layout login terkunci space-between: saat keyboard tinggi membuka,
+  // field di kartu bawah tertutup karena halaman mentok dan tidak
+  // otomatis bergeser. Gulir tepat ke field yang sedang diketik setelah
+  // inset keyboard diterapkan (event keyboardDidShow), bukan hanya
+  // sesaat setelah fokus.
+  function gulirKeField(jeda = 650) {
+    setTimeout(() => {
+      const field = fokusRef.current;
+      const scr = scrollRef.current;
+      if (!field || !scr) return;
+      try {
+        field.measureLayout(findNodeHandle(scr), (_x, y) => {
+          scr.scrollTo({ y: Math.max(0, y - 110), animated: true });
+        }, () => scr.scrollToEnd({ animated: true }));
+      } catch (e) {
+        scr.scrollToEnd({ animated: true });
+      }
+    }, jeda);
+  }
+
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () => gulirKeField(150));
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     getApiUrl().then((url) => {
@@ -80,6 +111,7 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
     <ScrollView
+      ref={scrollRef}
       contentContainerStyle={[
         styles.isi,
         { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 20 },
@@ -105,9 +137,11 @@ export default function LoginScreen() {
 
         <Text style={styles.label}>Username atau email</Text>
         <TextInput
+          ref={usernameRef}
           style={styles.input}
           value={username}
           onChangeText={setUsername}
+          onFocus={() => { fokusRef.current = usernameRef.current; gulirKeField(); }}
           placeholder="contoh: operator.dinas"
           placeholderTextColor="#8A978F"
           autoCapitalize="none"
@@ -117,9 +151,11 @@ export default function LoginScreen() {
         <Text style={styles.label}>Password</Text>
         <View style={styles.kotakPassword}>
           <TextInput
+            ref={passwordRef}
             style={styles.inputDalamPassword}
             value={password}
             onChangeText={setPassword}
+            onFocus={() => { fokusRef.current = passwordRef.current; gulirKeField(); }}
             placeholder="Password"
             placeholderTextColor="#8A978F"
             autoCapitalize="none"
